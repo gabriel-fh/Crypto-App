@@ -1,56 +1,55 @@
-# Welcome to your Expo app 👋
+# Crypto App - Teste Técnico React Native
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+App mobile de acompanhamento de criptomoedas, construído com React Native e Expo, consumindo a API pública da CoinGecko.
 
-## Get started
+Desafio técnico do Grupo Goold para a vaga de Desenvolvedor React Native Pleno.
 
-1. Install dependencies
+> **Obs:** Esta é a versão inicial, escrita antes do desenvolvimento começar. Registra o plano de arquitetura e a stack pretendida. Estando sujeito a mudança conforme o projeto avança. As mudanças de rumo ficam registradas no [Histórico de decisões](#histórico-de-decisões).
 
-   ```bash
-   npm install
-   ```
+---
 
-2. Start the app
+## Stack pretendida
 
-   ```bash
-   npx expo start
-   ```
+| Camada | Escolha | Motivo |
+| --- | --- | --- |
+| Framework | Expo (React Native) | Requisito do teste |
+| Linguagem | TypeScript | Tipagem das respostas da API e segurança em refatoração |
+| Navegação | Expo Router | Rotas por arquivo, rotas dinâmicas e modais com pouca configuração |
+| Estilo | NativeWind | Iteração rápida sobre o design, com tokens centralizados |
+| Conexão com a API | Axios | Cliente HTTP com suporte a interceptors e cancelamento de requisições |
+| Dados remotos | TanStack Query | Cache, paginação infinita e estado de rede numa camada só |
+| Verificação de rede | NetInfo | Observa o estado de rede e retoma requisições na reconexão |
+| Estado local | Zustand | Store pequena para favoritos e alertas, com leitura seletiva para evitar re-render em listas |
+| Persistência | AsyncStorage, com migração planejada para MMKV | Ver abaixo |
+| Listas | FlashList | Performance em listas longas com paginação infinita |
 
-In the output, you'll find options to open the app in a
+---
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Arquitetura
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### Estratégia de dados: cache-first com fallback offline
 
-## Get a fresh project
+A estratégia escolhida é cache-first com fallback offline, e não offline-first. Pois a API da CoinGecko é somente leitura: sem mutation remota, não existe fila de sincronização ou conflitos a resolver, o que é justamente o que o offline-first se propõe a resolver. Adotar esse modelo aqui seria complexidade sem contrapartida.
 
-When you're ready, run:
+As respostas ficarão persistidas localmente, a UI hidrata a partir do cache e revalida em background. Sem conexão, o app segue navegável com os dados já cacheados garantindo a usabilidade no modo off-line. O estado de rede é observado e retoma as requisições na reconexão.
 
-```bash
-npm run reset-project
-```
+Favoritos e alertas não passam pela camada de cache. São estado local do usuário, sem contraparte no servidor, e ficam em stores próprias.
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+### Persistência
 
-### Other setup steps
+O MMKV é a escolha ideal devido sua velocidade, eficiência e segurança, o que o torna a melhor opção para armazenamento local de dados, além de ter se tornado o padrão moderno de persistência em aplicações React Native. Porém ele exige development build e não roda no Expo Go. Para não bloquear o início, o projeto vai começar com AsyncStorage por trás de uma abstração própria com interface assíncrona. A migração troca apenas a implementação, sem tocar nos pontos de consumo.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+---
 
-## Learn more
+## Histórico de decisões
 
-To learn more about developing your project with Expo, look at the following resources:
+| Data | Decisão | Motivo |
+| --- | --- | --- |
+| 22/09/2026 | Versão inicial deste documento | Plano definido antes do início do desenvolvimento |
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+---
 
-## Join the community
+## Links
 
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- [Design no Figma](https://figma.com/design/rMI8ter2CP02dHBbpTU20J)
+- [Documentação da API CoinGecko](https://www.coingecko.com/en/api/documentation)
