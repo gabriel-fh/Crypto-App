@@ -1,11 +1,15 @@
 import { QueryClient } from "@tanstack/react-query";
+import { isApiError } from "./api/errors";
 
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 60_000,
-      retry: 1,
-      refetchOnReconnect: true,
+      retry: (failureCount, error) => {
+        if (isApiError(error) && (error.kind === "auth" || error.kind === "not-found")) return false;
+        return failureCount < 2;
+      },
+      retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 10000),
     },
   },
 });
