@@ -1,20 +1,27 @@
 import { api, CURRENCY } from "./client";
 import type { Coin } from "@/types/coin";
 
+type MarketsOrder = "market_cap_desc" | "market_cap_asc" | "volume_desc" | "volume_asc" | "id_asc" | "id_desc";
+
 type GetCoinsMarketsParams = {
   page?: number;
   perPage?: number;
+  order?: MarketsOrder;
   signal?: AbortSignal;
 };
 
-export const getCoinsMarkets = async ({ page = 1, perPage = 250, signal }: GetCoinsMarketsParams): Promise<Coin[]> => {
+export const getCoinsMarkets = async ({
+  page = 1,
+  perPage = 250,
+  order = "market_cap_desc",
+  signal,
+}: GetCoinsMarketsParams = {}): Promise<Coin[]> => {
   const response = await api.get<Coin[]>("/coins/markets", {
     params: {
       page,
+      order,
       per_page: perPage,
       vs_currency: CURRENCY,
-      order: "market_cap_desc",
-      price_change_percentage: "1h,24h,7d",
     },
     signal,
   });
