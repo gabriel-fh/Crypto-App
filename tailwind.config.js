@@ -5,6 +5,14 @@ module.exports = {
   presets: [require("nativewind/preset")],
   theme: {
     extend: {
+      fontFamily: {
+        // Fonte principal do design (Figma usa Circular Std em alguns
+        // elementos, sem licenca disponivel para o projeto — ver README).
+        sans: ["Montserrat_400Regular"],
+        medium: ["Montserrat_500Medium"],
+        semibold: ["Montserrat_600SemiBold"],
+        bold: ["Montserrat_700Bold"],
+      },
       colors: {
         // O Figma nao usa variaveis, entao as cores foram extraidas manualmente e
         // renomeadas pelo papel que cumprem no app. O nome original do arquivo de

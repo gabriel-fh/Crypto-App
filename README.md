@@ -45,6 +45,10 @@ Parte das cores do Figma está nomeada como variável e parte é aplicada direta
 
 A paleta mantém pares de verde e vermelho em intensidades diferentes porque o design os usa em contextos distintos, chegando a combiná-los na mesma tela. Unificá-los deixaria o código mais enxuto, mas quebraria a fidelidade ao design.
 
+### Tipografia
+
+O design usa Montserrat como fonte principal e Circular Std em alguns elementos. A Circular Std é uma fonte comercial sem licença disponível para este projeto, então esses elementos usam Montserrat. A substituição é visualmente próxima por serem ambas geométricas sem serifa.
+
 ---
 
 ## Histórico de decisões
