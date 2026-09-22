@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "coingecko",
-    "slug": "coingecko",
+    "name": "crypto-app",
+    "slug": "crypto-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "coingecko",
+    "scheme": "crypto-app",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon"
