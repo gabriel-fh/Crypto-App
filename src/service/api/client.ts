@@ -26,10 +26,21 @@ function kindFromStatus(status: number): ApiErrorKind {
 api.interceptors.response.use(
   (response) => response,
   (error: AxiosError) => {
+    if (axios.isCancel(error)) return Promise.reject(error);
+
     const status = error.response?.status;
 
     if (__DEV__) {
-      console.warn("[CoinGecko]", error.config?.url, status ?? "sem resposta", error.response?.data ?? error.message);
+      console.warn(
+        "[CoinGecko]",
+        error.config?.url,
+        status ?? error.code ?? "sem resposta",
+        error.response?.data ?? error.message,
+      );
+    }
+
+    if (error.code === "ECONNABORTED") {
+      return Promise.reject(new ApiError("timeout", { original: error }));
     }
 
     if (!error.response) {

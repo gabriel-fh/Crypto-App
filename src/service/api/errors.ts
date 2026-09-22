@@ -1,7 +1,8 @@
-export type ApiErrorKind = "network" | "auth" | "rate-limit" | "not-found" | "unknown";
+export type ApiErrorKind = "network" | "timeout" | "auth" | "rate-limit" | "not-found" | "unknown";
 
 const DEFAULT_MESSAGES: Record<ApiErrorKind, string> = {
   network: "Sem conexão. Verifique sua internet e tente novamente.",
+  timeout: "A consulta demorou demais. Tente novamente.",
   auth: "Não foi possível carregar os dados. Tente novamente mais tarde.",
   "rate-limit": "Muitas consultas seguidas. Aguarde alguns instantes.",
   "not-found": "Não encontramos o que você procurou.",
