@@ -39,6 +39,12 @@ Favoritos e alertas não passam pela camada de cache. São estado local do usuá
 
 O MMKV é a escolha ideal devido sua velocidade, eficiência e segurança, o que o torna a melhor opção para armazenamento local de dados, além de ter se tornado o padrão moderno de persistência em aplicações React Native. Porém ele exige development build e não roda no Expo Go. Para não bloquear o início, o projeto vai começar com AsyncStorage por trás de uma abstração própria com interface assíncrona. A migração troca apenas a implementação, sem tocar nos pontos de consumo.
 
+### Tokens de design
+
+Parte das cores do Figma está nomeada como variável e parte é aplicada diretamente nos elementos. Para ter uma fonte única, todas foram extraídas e centralizadas no `tailwind.config`, renomeadas pelo papel semântico que cumprem no app, com o nome original do design registrado em comentário.
+
+A paleta mantém pares de verde e vermelho em intensidades diferentes porque o design os usa em contextos distintos, chegando a combiná-los na mesma tela. Unificá-los deixaria o código mais enxuto, mas quebraria a fidelidade ao design.
+
 ---
 
 ## Histórico de decisões
