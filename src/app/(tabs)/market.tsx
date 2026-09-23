@@ -1,5 +1,5 @@
 import { useAllCoins } from "@/hooks/useAllCoins";
-import { ActivityIndicator, FlatList, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, Text } from "react-native";
 import CoinCard from "@/components/ui/Coincard";
 
 export default function Market() {
