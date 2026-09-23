@@ -2,6 +2,8 @@ import { View, Text, TouchableOpacity } from "react-native";
 import type { Coin } from "@/types/coin";
 import { Image } from "expo-image";
 import { cssInterop } from "nativewind";
+import { Sparkline } from "../home/Sparkline";
+import { colors } from "@/theme/colors";
 
 cssInterop(Image, { className: "style" });
 
@@ -20,44 +22,47 @@ const Coincard = ({ coin, onPress }: CoincardProps) => {
   const isUp = (change ?? 0) >= 0;
 
   return (
-    <TouchableOpacity
-      onPress={onPress}
-      activeOpacity={0.7}
-      className="flex-row items-center gap-3 rounded-2xl bg-surface px-4 py-4 shadow-md"
-    >
-      <Image
-        source={{ uri: coin.image }}
-        className="h-11 w-11 rounded-full"
-        contentFit="contain"
-        cachePolicy="disk"
-        transition={150}
-      />
+    <View className="px-4">
+      <TouchableOpacity
+        onPress={onPress}
+        activeOpacity={0.7}
+        className="flex-row items-center gap-2.5 rounded-2xl bg-surface px-4 py-[22px] shadow-md"
+      >
+        <Image
+          source={{ uri: coin.image }}
+          className="h-12 w-12 rounded-full"
+          contentFit="contain"
+          cachePolicy="disk"
+          transition={150}
+        />
 
-      <View className="min-w-0 flex-1">
-        <Text className="font-semibold text-base text-ink" numberOfLines={1}>
-          {coin.name}
-        </Text>
-        <Text className="font-medium text-xs text-ink-muted">
-          {coin.symbol.toUpperCase()}
-        </Text>
-      </View>
-
-      <View className="h-8 w-16 shrink-0" />
-
-      <View className="shrink-0 items-end">
-        <Text className="font-semibold text-base text-ink-soft" numberOfLines={1}>
-          {priceFormatter.format(coin.current_price)}
-        </Text>
-        {change !== null && (
-          <Text
-            className={`font-medium text-xs ${isUp ? "text-up" : "text-down"}`}
-          >
-            {isUp ? "+" : ""}
-            {change.toFixed(2)}%
+        <View className="min-w-0 flex-1">
+          <Text className="font-semibold text-base leading-tight text-ink" numberOfLines={1}>
+            {coin.name}
           </Text>
-        )}
-      </View>
-    </TouchableOpacity>
+          <Text className="mt-0.5 font-medium text-[13px] text-ink-muted">{coin.symbol.toUpperCase()}</Text>
+        </View>
+
+        <Sparkline
+          data={coin.sparkline_in_7d?.price ?? []}
+          color={isUp ? colors.up.DEFAULT : colors.down.DEFAULT}
+          width={60}
+          height={37}
+        />
+
+        <View className="shrink-0 items-end">
+          <Text className="font-semibold text-[15px] leading-tight text-ink-soft" numberOfLines={1}>
+            {priceFormatter.format(coin.current_price)}
+          </Text>
+          {change !== null && (
+            <Text className={`mt-0.5 font-medium text-[13px] ${isUp ? "text-up" : "text-down"}`}>
+              {isUp ? "+" : ""}
+              {change.toFixed(2)}%
+            </Text>
+          )}
+        </View>
+      </TouchableOpacity>
+    </View>
   );
 };
 

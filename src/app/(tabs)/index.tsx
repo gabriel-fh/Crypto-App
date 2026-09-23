@@ -24,7 +24,7 @@ export default function Index() {
   console.log("Top Gainers:", data);
 
   return (
-    <View className="flex-1 px-4">
+    <View className="flex-1 ">
       <FlatList
         data={data}
         keyExtractor={(coin) => coin.id}

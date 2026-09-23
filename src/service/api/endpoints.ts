@@ -8,6 +8,7 @@ type GetCoinsMarketsParams = {
   perPage?: number;
   order?: MarketsOrder;
   signal?: AbortSignal;
+  sparkline?: boolean;
 };
 
 export const getCoinsMarkets = async ({
@@ -15,11 +16,13 @@ export const getCoinsMarkets = async ({
   perPage = 250,
   order = "market_cap_desc",
   signal,
+  sparkline = false,
 }: GetCoinsMarketsParams = {}): Promise<Coin[]> => {
   const response = await api.get<Coin[]>("/coins/markets", {
     params: {
       page,
       order,
+      sparkline,
       per_page: perPage,
       vs_currency: CURRENCY,
     },
