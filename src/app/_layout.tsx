@@ -39,10 +39,11 @@ export default function RootLayout() {
       <StatusBar barStyle={"dark-content"} />
       <Stack
         screenOptions={{
+          headerShown: false,
           contentStyle: { backgroundColor: colors.background },
         }}
       >
-        <Stack.Screen name="(tabs)" options={{ headerShown: true }} />
+        <Stack.Screen name="(tabs)" />
       </Stack>
     </QueryClientProvider>
   );
