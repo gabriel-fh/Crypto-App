@@ -3,13 +3,13 @@ import { getCoinsMarkets } from "../api/endpoints";
 
 export const coinsMarketsQuery = queryOptions({
   queryKey: ["coins", "markets", "top-250"],
-  queryFn: ({ signal }) => getCoinsMarkets({ page: 1, perPage: 250, signal, sparkline: true }),
+  queryFn: ({ signal }) => getCoinsMarkets({ signal, sparkline: true }),
 });
 
 export const coinsMarketsInfiniteQuery = infiniteQueryOptions({
   queryKey: ["coins", "markets", "infinite"],
   initialPageParam: 1,
-  queryFn: ({ pageParam, signal }) => getCoinsMarkets({ page: pageParam, perPage: 50, signal, sparkline: true }),
-  getNextPageParam: (lastPage, allPages) => (lastPage.length < 50 ? undefined : allPages.length + 1),
+  queryFn: ({ pageParam, signal }) =>
+    getCoinsMarkets({ page: pageParam, signal, sparkline: true }),
+  getNextPageParam: (lastPage, allPages) => (lastPage.length < 250 ? undefined : allPages.length + 1),
 });
-
