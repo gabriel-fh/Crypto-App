@@ -8,8 +8,8 @@ export const coinsMarketsQuery = queryOptions({
 
 export const coinsMarketsInfiniteQuery = infiniteQueryOptions({
   queryKey: ["coins", "markets", "infinite"],
-  queryFn: ({ pageParam, signal }) => getCoinsMarkets({ page: pageParam, perPage: 50, signal, sparkline: true }),
   initialPageParam: 1,
+  queryFn: ({ pageParam, signal }) => getCoinsMarkets({ page: pageParam, perPage: 50, signal, sparkline: true }),
   getNextPageParam: (lastPage, allPages) => (lastPage.length < 50 ? undefined : allPages.length + 1),
 });
 

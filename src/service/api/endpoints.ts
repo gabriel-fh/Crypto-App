@@ -1,5 +1,7 @@
 import { api, CURRENCY } from "./client";
 import type { Coin } from "@/types/coin";
+import type { GlobalMarketData } from "@/types/market";
+
 
 type MarketsOrder = "market_cap_desc" | "market_cap_asc" | "volume_desc" | "volume_asc" | "id_asc" | "id_desc";
 
@@ -10,6 +12,8 @@ type GetCoinsMarketsParams = {
   signal?: AbortSignal;
   sparkline?: boolean;
 };
+
+type GlobalResponse = { data: GlobalMarketData };
 
 export const getCoinsMarkets = async ({
   page = 1,
@@ -29,4 +33,9 @@ export const getCoinsMarkets = async ({
     signal,
   });
   return response.data;
+};
+
+export const getGlobalMarket = async () => {
+  const { data } = await api.get<GlobalResponse>("/global");
+  return data.data;
 };
