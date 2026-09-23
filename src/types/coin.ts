@@ -4,10 +4,7 @@ export type Coin = {
   name: string;
   image: string;
   current_price: number;
-  market_cap: number;
-  market_cap_rank: number;
+  market_cap_rank: number | null;
   price_change_percentage_24h: number | null;
-  price_change_percentage_1h_in_currency: number | null;
-  price_change_percentage_24h_in_currency: number | null;
-  price_change_percentage_7d_in_currency: number | null;
+  sparkline_in_7d?: { price: number[] };
 };

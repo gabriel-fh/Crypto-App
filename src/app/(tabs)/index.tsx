@@ -1,3 +1,4 @@
+import Coincard from "@/components/ui/Coincard";
 import { useTopGainers } from "@/hooks/useTopGainers";
 import { Text, View, FlatList, ActivityIndicator } from "react-native";
 
@@ -23,14 +24,14 @@ export default function Index() {
   console.log("Top Gainers:", data);
 
   return (
-    <View>
+    <View className="flex-1 px-4">
       <FlatList
         data={data}
         keyExtractor={(coin) => coin.id}
+        contentContainerClassName="gap-3 py-4"
+        showsVerticalScrollIndicator={false}
         renderItem={({ item }) => (
-          <Text>
-            {item.market_cap_rank} - {item.name} - {item.current_price}
-          </Text>
+          <Coincard coin={item} onPress={() => {}} />
         )}
       />
     </View>
