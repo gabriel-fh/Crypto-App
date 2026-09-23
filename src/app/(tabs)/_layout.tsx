@@ -1,9 +1,7 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { Tabs } from "expo-router";
 import { ColorValue, View } from "react-native";
-
-const ACTIVE_COLOR = "#0063F5";
-const INACTIVE_COLOR = "#6C757D";
+import { colors } from "@/theme/colors";
 
 const CurrencyIcon = ({ color, size }: { color: ColorValue; size: number }) => {
   return (
@@ -13,11 +11,11 @@ const CurrencyIcon = ({ color, size }: { color: ColorValue; size: number }) => {
         width: size,
         height: size,
         borderRadius: size / 2,
-        borderWidth: 1.5,
+        borderWidth: 2,
         borderColor: color,
       }}
     >
-      <MaterialCommunityIcons name="currency-usd" size={size * 0.65} color={color} />
+      <MaterialCommunityIcons name="currency-usd" size={size * 0.75} color={color} />
     </View>
   );
 }
@@ -27,8 +25,9 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: ACTIVE_COLOR,
-        tabBarInactiveTintColor: INACTIVE_COLOR,
+        tabBarActiveTintColor: colors.primary.DEFAULT,
+        tabBarInactiveTintColor: colors.ink.muted,
+        sceneStyle: { backgroundColor: colors.background },
       }}
     >
       <Tabs.Screen
@@ -36,7 +35,7 @@ export default function TabLayout() {
         options={{
           title: "Início",
           tabBarIcon: ({ color, size }) => (
-            <MaterialCommunityIcons name="home-outline" size={size} color={color} />
+            <MaterialCommunityIcons name="home-outline" size={size * 1.15} color={color} />
           ),
         }}
       />

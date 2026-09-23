@@ -10,6 +10,7 @@ import {
   Montserrat_700Bold,
 } from "@expo-google-fonts/montserrat";
 import { queryClient } from "@/service/query-client";
+import { colors } from "@/theme/colors";
 import { StatusBar } from "react-native";
 import "@/global.css";
 
@@ -36,7 +37,11 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <StatusBar barStyle={"dark-content"} />
-      <Stack>
+      <Stack
+        screenOptions={{
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      >
         <Stack.Screen name="(tabs)" options={{ headerShown: true }} />
       </Stack>
     </QueryClientProvider>
