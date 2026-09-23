@@ -1,9 +1,18 @@
-import { Text, View } from "react-native";
+import { useAllCoins } from "@/hooks/useAllCoins";
+import { ActivityIndicator, FlatList, Text, View } from "react-native";
+import CoinCard from "@/components/ui/Coincard";
 
 export default function Market() {
+  const { coins, isLoading, isError, refetch } = useAllCoins();
+
+  if (isLoading) return <ActivityIndicator />;
+  if (isError) return <Text onPress={() => refetch()}>Erro. Toque para tentar de novo.</Text>;
+
   return (
-    <View className="flex-1 items-center justify-center bg-background">
-      <Text className="font-sans text-ink">Mercado</Text>
-    </View>
+    <FlatList
+      data={coins}
+      keyExtractor={(item) => item.id}
+      renderItem={({ item }) => <CoinCard coin={item} onPress={() => {}} />}
+    />
   );
 }
