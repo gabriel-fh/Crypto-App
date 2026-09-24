@@ -20,6 +20,27 @@ export const formatSignedDecimal = (value: number) =>
 
 export const formatPercent = (value: number) => `${decimalFormatter.format(value)}%`;
 
+const integerFormatter = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
+
+const COMPACT_UNITS = [
+  { value: 1e12, singular: "trilhão", plural: "trilhões" },
+  { value: 1e9, singular: "bilhão", plural: "bilhões" },
+  { value: 1e6, singular: "milhão", plural: "milhões" },
+];
+
+/** Escreve valores grandes por extenso: `formatCompact(20_090_000)` → "20,09 milhões". */
+const toCompact = (value: number, formatNumber: (value: number) => string) => {
+  const unit = COMPACT_UNITS.find(({ value: unitValue }) => Math.abs(value) >= unitValue);
+  if (!unit) return null;
+  const scaled = value / unit.value;
+  return `${formatNumber(scaled)} ${Math.abs(scaled) < 2 ? unit.singular : unit.plural}`;
+};
+
+export const formatCompact = (value: number) =>
+  toCompact(value, (scaled) => decimalFormatter.format(scaled)) ?? integerFormatter.format(value);
+
+export const formatCompactCurrency = (value: number) => toCompact(value, formatCurrency) ?? formatCurrency(value);
+
 const pad = (value: number) => String(value).padStart(2, "0");
 
 export const formatChartTick = (timestamp: number, days: ChartDays) => {

@@ -1,5 +1,6 @@
 import CoinChart from "@/components/coinDetails/CoinChart";
 import CoinDetailsHeader from "@/components/coinDetails/CoinDetailsHeader";
+import CoinMarketStats from "@/components/coinDetails/CoinMarketStats";
 import ChartRangeFilter, { CHART_RANGE_DAYS } from "@/components/coinDetails/ChartRangeFilter";
 import CoinPriceSummary from "@/components/coinDetails/CoinPriceSummary";
 import { useCoinById } from "@/hooks/useCoinById";
@@ -44,6 +45,13 @@ export default function CoinDetails() {
           <Text className="font-sans text-ink" onPress={() => refetch()}>
             Erro. Toque para tentar de novo.
           </Text>
+        ) : coin ? (
+          <CoinMarketStats
+            marketCap={coin.market_data.market_cap[CURRENCY]}
+            volume={coin.market_data.total_volume[CURRENCY]}
+            circulatingSupply={coin.market_data.circulating_supply}
+            rank={coin.market_cap_rank}
+          />
         ) : null}
       </ScrollView>
     </SafeAreaView>
