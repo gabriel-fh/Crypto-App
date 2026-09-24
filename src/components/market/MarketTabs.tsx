@@ -1,8 +1,14 @@
 import { useEffect, useRef } from "react";
 import { View, Text, Pressable, LayoutChangeEvent } from "react-native";
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, Easing } from "react-native-reanimated";
+import type { MarketTab } from "@/types/market";
 
-export type MarketTab = "all" | "gainers" | "losers" | "favorites";
+type Layout = { x: number; width: number };
+
+type MarketTabsProps = {
+  value: MarketTab;
+  onChange: (tab: MarketTab) => void;
+};
 
 const MARKET_TABS: { key: MarketTab; label: string }[] = [
   { key: "all", label: "Todas" },
@@ -12,13 +18,6 @@ const MARKET_TABS: { key: MarketTab; label: string }[] = [
 ];
 
 const TIMING = { duration: 280, easing: Easing.bezier(0.25, 0.1, 0.25, 1) };
-
-type Layout = { x: number; width: number };
-
-type MarketTabsProps = {
-  value: MarketTab;
-  onChange: (tab: MarketTab) => void;
-};
 
 const MarketTabs = ({ value, onChange }: MarketTabsProps) => {
   const layouts = useRef<Partial<Record<MarketTab, Layout>>>({});

@@ -1,20 +1,17 @@
-import { useAllCoins, useGainers, useLosers } from "@/hooks/useMarketsList";
-import { ActivityIndicator, FlatList, Text } from "react-native";
-import CoinCard from "@/components/ui/Coincard";
-import { SafeAreaView } from "react-native-safe-area-context";
-import MarketHeader from "@/components/market/MarketHeader";
-import MarketTabs, { MarketTab } from "@/components/market/MarketTabs";
 import { useState } from "react";
+import { ActivityIndicator, FlatList, Text } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import CoinCard from "@/components/ui/Coincard";
+import MarketHeader from "@/components/market/MarketHeader";
+import MarketTabs from "@/components/market/MarketTabs";
+import { useMarketsList } from "@/hooks/useMarketsList";
+import type { MarketTab } from "@/types/market";
+import { FlashList } from "@shopify/flash-list";
 
 export default function Market() {
   const [tab, setTab] = useState<MarketTab>("all");
 
-  const all = useAllCoins(tab === "all" || tab === "favorites");
-  const gainers = useGainers(tab === "gainers");
-  const losers = useLosers(tab === "losers");
-
-  const list = tab === "gainers" ? gainers : tab === "losers" ? losers : all;
-  const { coins, isLoading, isError, refetch, loadMore, isFetchingMore } = list;
+  const { coins, isLoading, isError, refetch, loadMore, isFetchingMore } = useMarketsList(tab);
 
   return (
     <SafeAreaView edges={["top"]} className="flex-1">
@@ -25,7 +22,7 @@ export default function Market() {
       ) : isError ? (
         <Text onPress={() => refetch()}>Erro. Toque para tentar de novo.</Text>
       ) : (
-        <FlatList
+        <FlashList
           data={coins}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => <CoinCard coin={item} onPress={() => {}} />}

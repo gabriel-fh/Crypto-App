@@ -1,60 +1,36 @@
 import { coinsMarketsInfiniteQuery } from "@/service/queries/coins.queries";
 import type { Coin } from "@/types/coin";
-import { useInfiniteQuery, type InfiniteData } from "@tanstack/react-query";
+import type { MarketTab } from "@/types/market";
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { useCallback, useMemo } from "react";
 
-type MarketsData = InfiniteData<Coin[], number>;
-type MarketsSelect = (data: MarketsData) => Coin[];
+const change = (coin: Coin) => coin.price_change_percentage_24h ?? 0;
 
-const selectUniqueCoins = (data: MarketsData) => {
+const dedupe = (coins: Coin[]) => {
   const seen = new Set<string>();
-
-  return data.pages.flat().filter((coin) => {
+  return coins.filter((coin) => {
     if (seen.has(coin.id)) return false;
     seen.add(coin.id);
     return true;
   });
 };
 
-const change = (coin: Coin) => coin.price_change_percentage_24h ?? 0;
-
-const selectMovers = (data: MarketsData, isGainer: boolean) => {
-  const result: Coin[] = [];
-  const seen = new Set<string>();
-
-  const keep = (coin: Coin) => (isGainer ? change(coin) > 0 : change(coin) < 0);
-  const compare = (a: Coin, b: Coin) => (isGainer ? change(b) - change(a) : change(a) - change(b));
-
-  for (const page of data.pages) {
-    const coins = page.filter((coin) => keep(coin) && !seen.has(coin.id)).sort(compare);
-
-    for (const coin of coins) {
-      seen.add(coin.id);
-      result.push(coin);
-    }
-  }
-
-  return result;
+const filterByTab = (coins: Coin[], tab: MarketTab) => {
+  if (tab === "gainers") return coins.filter((c) => change(c) > 0).sort((a, b) => change(b) - change(a));
+  if (tab === "losers") return coins.filter((c) => change(c) < 0).sort((a, b) => change(a) - change(b));
+  return coins;
 };
 
-const selectGainers = (data: MarketsData) => selectMovers(data, true);
-const selectLosers = (data: MarketsData) => selectMovers(data, false);
+export const useMarketsList = (tab: MarketTab) => {
+  const { data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    useInfiniteQuery(coinsMarketsInfiniteQuery);
 
-const useMarketsList = (select: MarketsSelect, enabled = true) => {
-  const { data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
-    ...coinsMarketsInfiniteQuery,
-    select,
-    enabled,
-  });
+  const allCoins = useMemo(() => (data ? dedupe(data.pages.flat()) : []), [data]);
+  const coins = useMemo(() => filterByTab(allCoins, tab), [allCoins, tab]);
 
-  const loadMore = () => {
-    if (hasNextPage && !isFetchingNextPage) {
-      fetchNextPage();
-    }
-  };
+  const loadMore = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) fetchNextPage();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  return { coins: data ?? [], isLoading, isError, refetch, loadMore, isFetchingMore: isFetchingNextPage };
+  return { coins, isLoading, isError, refetch, loadMore, isFetchingMore: isFetchingNextPage };
 };
-
-export const useAllCoins = (enabled = true) => useMarketsList(selectUniqueCoins, enabled);
-export const useGainers = (enabled = true) => useMarketsList(selectGainers, enabled);
-export const useLosers = (enabled = true) => useMarketsList(selectLosers, enabled);

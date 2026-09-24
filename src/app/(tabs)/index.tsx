@@ -23,8 +23,6 @@ export default function Index() {
     );
   }
 
-  console.log("Top Gainers:", data);
-
   return (
     <SafeAreaView edges={["top"]} className="flex-1">
       <ScreenHeader title="Moedas em Alta" />
