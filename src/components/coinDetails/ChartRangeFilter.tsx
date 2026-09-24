@@ -22,7 +22,8 @@ export const CHART_RANGE_DAYS: Record<ChartRange, ChartDays> = {
   "30d": 30,
   "180d": 180,
   "1y": 365,
-  max: "max",
+  // A chave Demo da CoinGecko limita o histórico a 365 dias.
+  max: 365,
 };
 
 const ChartRangeFilter = ({ value, onChange }: ChartRangeFilterProps) => {
@@ -45,7 +46,13 @@ const ChartRangeFilter = ({ value, onChange }: ChartRangeFilterProps) => {
               active ? "border-primary bg-primary-subtle" : "border-outline bg-background"
             }`}
           >
-            <Text className={`font-semibold text-sm ${active ? "text-primary" : "text-ink-muted"}`}>{range.label}</Text>
+            <Text
+              numberOfLines={1}
+              textBreakStrategy="simple"
+              className={`font-semibold text-sm ${active ? "text-primary" : "text-ink-muted"}`}
+            >
+              {range.label}
+            </Text>
           </Pressable>
         );
       })}
