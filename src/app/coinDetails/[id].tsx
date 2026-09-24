@@ -5,7 +5,7 @@ import { useCoinById } from "@/hooks/useCoinById";
 import { CURRENCY } from "@/service/api/client";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function CoinDetails() {
@@ -23,23 +23,22 @@ export default function CoinDetails() {
         onToggleFavorite={() => setIsFavorite((current) => !current)}
       />
 
-      <CoinPriceSummary
-        price={coin?.market_data.current_price[CURRENCY]}
-        change={coin?.market_data.price_change_24h_in_currency[CURRENCY]}
-        changePercentage={coin?.market_data.price_change_percentage_24h}
-      />
+      <ScrollView className="flex-1" contentContainerStyle={{ flexGrow: 1 }}>
+        <CoinPriceSummary
+          price={coin?.market_data.current_price[CURRENCY]}
+          change={coin?.market_data.price_change_24h_in_currency[CURRENCY]}
+          changePercentage={coin?.market_data.price_change_percentage_24h}
+        />
 
-      <CoinChart id={id} />
-
-      {isLoading ? (
-        <ActivityIndicator style={{ marginVertical: 16 }} />
-      ) : isError ? (
-        <Text className="px-4 font-sans text-ink" onPress={() => refetch()}>
-          Erro. Toque para tentar de novo.
-        </Text>
-      ) : (
-        <View className="flex-1" />
-      )}
+        <CoinChart id={id} />
+        {isLoading ? (
+          <ActivityIndicator style={{ marginVertical: 16 }} />
+        ) : isError ? (
+          <Text className="font-sans text-ink" onPress={() => refetch()}>
+            Erro. Toque para tentar de novo.
+          </Text>
+        ) : null}
+      </ScrollView>
     </SafeAreaView>
   );
 }

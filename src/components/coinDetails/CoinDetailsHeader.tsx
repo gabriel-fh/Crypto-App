@@ -1,4 +1,3 @@
-import Feather from "@expo/vector-icons/Feather";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { colors } from "@/theme/colors";
 import { Image } from "expo-image";
@@ -36,9 +35,9 @@ const CoinDetailsHeader = ({
   };
 
   return (
-    <View className="flex-row items-center gap-2.5 bg-background px-4 pb-2 pt-4">
+    <View className="flex-row items-center gap-2.5 bg-background pb-2 pt-4 px-2">
       <TouchableOpacity onPress={goBack} activeOpacity={0.7}>
-        <Feather name="chevron-left" size={24} color={colors.ink.DEFAULT} />
+        <MaterialCommunityIcons name="chevron-left" size={26} color={colors.ink.DEFAULT} />
       </TouchableOpacity>
 
       <View className="min-w-0 flex-1 flex-row items-center gap-2">

@@ -11,7 +11,7 @@ const CoinPriceSummary = ({ price, change, changePercentage }: CoinPriceSummaryP
   const isUp = (changePercentage ?? change ?? 0) >= 0;
 
   return (
-    <View className="flex-row flex-wrap items-baseline gap-x-2 px-4 pb-3 pt-1">
+    <View className="flex-row flex-wrap items-baseline gap-x-2 pb-3 pt-1 px-4">
       {price != null ? (
         <Text
           className="shrink font-bold text-[25px] text-ink"
