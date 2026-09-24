@@ -1,3 +1,4 @@
+import CoinChart from "@/components/coinDetails/CoinChart";
 import CoinDetailsHeader from "@/components/coinDetails/CoinDetailsHeader";
 import CoinPriceSummary from "@/components/coinDetails/CoinPriceSummary";
 import { useCoinById } from "@/hooks/useCoinById";
@@ -27,6 +28,8 @@ export default function CoinDetails() {
         change={coin?.market_data.price_change_24h_in_currency[CURRENCY]}
         changePercentage={coin?.market_data.price_change_percentage_24h}
       />
+
+      <CoinChart id={id} />
 
       {isLoading ? (
         <ActivityIndicator style={{ marginVertical: 16 }} />

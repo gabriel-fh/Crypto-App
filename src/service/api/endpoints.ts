@@ -69,3 +69,14 @@ export const getCoinById = async (id: string, signal?: AbortSignal): Promise<Coi
   });
   return data;
 };
+
+export const getCoinChartById = async (id: string, days: number, signal?: AbortSignal) => {
+  const { data } = await api.get(`/coins/${id}/market_chart`, {
+    params: {
+      days,
+      vs_currency: CURRENCY,
+    },
+    signal,
+  });
+  return data;
+};

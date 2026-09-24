@@ -1,5 +1,5 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
-import { getCoinById, getCoinsMarkets, MARKETS_PER_PAGE } from "../api/endpoints";
+import { getCoinById, getCoinChartById, getCoinsMarkets, MARKETS_PER_PAGE } from "../api/endpoints";
 
 export const coinsMarketsInfiniteQuery = infiniteQueryOptions({
   queryKey: ["coins", "markets", "infinite"],
@@ -14,3 +14,11 @@ export const coinByIdQuery = (id: string) =>
     queryFn: ({ signal }) => getCoinById(id, signal),
     enabled: !!id,
   });
+
+export const coinChartByIdQuery = (id: string, days: number) => {
+  return queryOptions({
+    queryKey: ["coins", "chart", id, days],
+    queryFn: ({ signal }) => getCoinChartById(id, days, signal),
+    enabled: !!id && !!days,
+  });
+};
