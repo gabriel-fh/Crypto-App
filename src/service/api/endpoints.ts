@@ -2,6 +2,7 @@ import { CURRENCY, MARKETS_PER_PAGE, SPARKLINE_POINTS } from "@/constants/api";
 import { api } from "./client";
 import type { ChartDays, Coin, CoinDetailsResponse } from "@/types/coin";
 import type { GlobalMarketData } from "@/types/market";
+import { downsampleEvenly } from "@/utils/downsample";
 
 type MarketsOrder = "market_cap_desc" | "market_cap_asc" | "volume_desc" | "volume_asc" | "id_asc" | "id_desc";
 
@@ -14,15 +15,6 @@ type GetCoinsMarketsParams = {
 };
 
 type GlobalResponse = { data: GlobalMarketData };
-
-const downsample = (prices: number[]) => {
-  if (prices.length <= SPARKLINE_POINTS) return prices;
-  const stride = prices.length / SPARKLINE_POINTS;
-  const out: number[] = [];
-  for (let i = 0; i < SPARKLINE_POINTS; i++) out.push(prices[Math.floor(i * stride)]);
-  out.push(prices[prices.length - 1]);
-  return out;
-};
 
 export const getCoinsMarkets = async ({
   page = 1,
@@ -42,7 +34,7 @@ export const getCoinsMarkets = async ({
     signal,
   });
   return response.data.map((coin) =>
-    coin.sparkline_in_7d ? { ...coin, sparkline_in_7d: { price: downsample(coin.sparkline_in_7d.price) } } : coin,
+    coin.sparkline_in_7d ? { ...coin, sparkline_in_7d: { price: downsampleEvenly(coin.sparkline_in_7d.price, SPARKLINE_POINTS) } } : coin,
   );
 };
 

@@ -1,5 +1,6 @@
 import { colors } from "@/theme/colors";
 import { formatCurrency } from "@/utils/format";
+import { clamp } from "@/utils/math";
 import { measureTextWidth } from "@/utils/skia";
 import { Text as SkiaText, type SkFont } from "@shopify/react-native-skia";
 import type { ChartBounds, PointsArray } from "victory-native";
@@ -43,7 +44,7 @@ const ExtremeLabel = ({ point, position, chartBounds, font }: ExtremeLabelProps)
   const width = measureTextWidth(font, text);
   const minX = chartBounds.left + LABEL_EDGE_INSET;
   const maxX = chartBounds.right - width - LABEL_EDGE_INSET;
-  const x = Math.min(Math.max(point.x - width / 2, minX), maxX);
+  const x = clamp(point.x - width / 2, minX, maxX);
   const y = position === "above" ? point.y - LABEL_GAP : point.y + LABEL_GAP + EXTREME_LABEL_FONT_SIZE;
 
   return <SkiaText x={x} y={y} text={text} font={font} color={colors.ink.muted} />;
