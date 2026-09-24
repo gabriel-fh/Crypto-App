@@ -1,14 +1,42 @@
+import CoinDetailsHeader from "@/components/coinDetails/CoinDetailsHeader";
+import CoinPriceSummary from "@/components/coinDetails/CoinPriceSummary";
 import { useCoinById } from "@/hooks/useCoinById";
+import { CURRENCY } from "@/service/api/client";
 import { useLocalSearchParams } from "expo-router";
-import { Text, View } from "react-native";
+import { useState } from "react";
+import { ActivityIndicator, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function CoinDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { coin, isLoading, isError, refetch } = useCoinById(id);
-  console.log("coin", coin);
+  const [isFavorite, setIsFavorite] = useState(false);
+
   return (
-    <View className="flex-1 items-center justify-center">
-      <Text className="font-sans text-ink">Detalhes da moeda {id}</Text>
-    </View>
+    <SafeAreaView edges={["top"]} className="flex-1">
+      <CoinDetailsHeader
+        name={coin?.name}
+        symbol={coin?.symbol}
+        image={coin?.image.small}
+        isFavorite={isFavorite}
+        onToggleFavorite={() => setIsFavorite((current) => !current)}
+      />
+
+      <CoinPriceSummary
+        price={coin?.market_data.current_price[CURRENCY]}
+        change={coin?.market_data.price_change_24h_in_currency[CURRENCY]}
+        changePercentage={coin?.market_data.price_change_percentage_24h}
+      />
+
+      {isLoading ? (
+        <ActivityIndicator style={{ marginVertical: 16 }} />
+      ) : isError ? (
+        <Text className="px-4 font-sans text-ink" onPress={() => refetch()}>
+          Erro. Toque para tentar de novo.
+        </Text>
+      ) : (
+        <View className="flex-1" />
+      )}
+    </SafeAreaView>
   );
 }

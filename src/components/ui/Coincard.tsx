@@ -1,4 +1,5 @@
 import { colors } from "@/theme/colors";
+import { formatCurrency } from "@/utils/format";
 import type { Coin } from "@/types/coin";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
@@ -12,11 +13,6 @@ cssInterop(Image, { className: "style" });
 type CoincardProps = {
   coin: Coin;
 };
-
-const priceFormatter = new Intl.NumberFormat("pt-BR", {
-  style: "currency",
-  currency: "BRL",
-});
 
 const EMPTY_SPARKLINE: number[] = [];
 
@@ -60,7 +56,7 @@ const Coincard = ({ coin }: CoincardProps) => {
 
         <View className="shrink-0 items-end">
           <Text className="font-semibold text-[15px] leading-tight text-ink-soft" numberOfLines={1}>
-            {priceFormatter.format(coin.current_price)}
+            {formatCurrency(coin.current_price)}
           </Text>
           {change !== null && (
             <Text className={`mt-0.5 font-medium text-[13px] ${isUp ? "text-up" : "text-down"}`}>
