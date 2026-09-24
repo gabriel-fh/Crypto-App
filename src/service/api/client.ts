@@ -1,10 +1,8 @@
 import axios, { AxiosError } from "axios";
+import { BASE_URL } from "@/constants/api";
 import { ApiError, ApiErrorKind } from "./errors";
 
-const BASE_URL = "https://api.coingecko.com/api/v3";
 const API_KEY = process.env.EXPO_PUBLIC_CG_API_KEY;
-
-export const CURRENCY = "brl";
 
 if (__DEV__ && !API_KEY) {
   console.warn("[CoinGecko] EXPO_PUBLIC_CG_API_KEY não definida");

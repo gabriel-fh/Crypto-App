@@ -1,6 +1,6 @@
-import { CHART_RANGE_DAYS } from "@/components/coinDetails/ChartRangeFilter";
 import { useCoinChart } from "@/hooks/useCoinChart";
-import { CURRENCY } from "@/service/api/client";
+import { CURRENCY } from "@/constants/api";
+import { CHART_RANGE_DAYS } from "@/constants/chart";
 import type { ChartRange, CoinDetailsResponse } from "@/types/coin";
 
 type PriceChange = {

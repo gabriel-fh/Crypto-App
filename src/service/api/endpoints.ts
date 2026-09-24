@@ -1,11 +1,7 @@
-import { api, CURRENCY } from "./client";
+import { CURRENCY, MARKETS_PER_PAGE, SPARKLINE_POINTS } from "@/constants/api";
+import { api } from "./client";
 import type { ChartDays, Coin, CoinDetailsResponse } from "@/types/coin";
 import type { GlobalMarketData } from "@/types/market";
-
-export const MARKETS_PER_PAGE = 250;
-
-/** Pontos mantidos do sparkline de 7d. A API envia 168 (1/hora); o gráfico tem 60px de largura. */
-const SPARKLINE_POINTS = 56;
 
 type MarketsOrder = "market_cap_desc" | "market_cap_asc" | "volume_desc" | "volume_asc" | "id_asc" | "id_desc";
 

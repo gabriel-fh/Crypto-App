@@ -1,7 +1,6 @@
-import { CURRENCY } from "@/service/api/client";
+import { CURRENCY } from "@/constants/api";
+import { LOCALE } from "@/constants/locale";
 import type { ChartDays } from "@/types/coin";
-
-const LOCALE = "pt-BR";
 
 const currencyFormatter = new Intl.NumberFormat(LOCALE, {
   style: "currency",

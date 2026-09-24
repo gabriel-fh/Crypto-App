@@ -1,11 +1,12 @@
 import CoinChart from "@/components/coinDetails/CoinChart";
 import CoinDetailsHeader from "@/components/coinDetails/CoinDetailsHeader";
 import CoinMarketStats from "@/components/coinDetails/CoinMarketStats";
-import ChartRangeFilter, { CHART_RANGE_DAYS } from "@/components/coinDetails/ChartRangeFilter";
+import ChartRangeFilter from "@/components/coinDetails/ChartRangeFilter";
 import CoinPriceSummary from "@/components/coinDetails/CoinPriceSummary";
 import { useCoinById } from "@/hooks/useCoinById";
 import { usePeriodPriceChange } from "@/hooks/usePeriodPriceChange";
-import { CURRENCY } from "@/service/api/client";
+import { CURRENCY } from "@/constants/api";
+import { CHART_RANGE_DAYS } from "@/constants/chart";
 import type { ChartRange } from "@/types/coin";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
