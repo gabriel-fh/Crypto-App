@@ -5,6 +5,7 @@ import { coinKeyExtractor, renderCoinItem } from "@/components/ui/Coincard";
 import MarketHeader from "@/components/market/MarketHeader";
 import MarketTabs from "@/components/market/MarketTabs";
 import { useMarketsList } from "@/hooks/useMarketsList";
+import { useTabPressScrollToTop } from "@/hooks/useTabPressScrollToTop";
 import type { MarketTab } from "@/types/market";
 import type { Coin } from "@/types/coin";
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
@@ -23,6 +24,8 @@ export default function Market() {
   useEffect(() => {
     listRef.current?.scrollToTop({ animated: false });
   }, [tab]);
+
+  useTabPressScrollToTop(listRef);
 
   return (
     <SafeAreaView edges={["top"]} className="flex-1">

@@ -2,6 +2,7 @@ import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { Tabs } from "expo-router";
 import { ColorValue, View } from "react-native";
 import { colors } from "@/theme/colors";
+import { tabPressHaptic } from "@/utils/haptics";
 
 const CurrencyIcon = ({ color, size }: { color: ColorValue; size: number }) => {
   return (
@@ -23,6 +24,12 @@ const CurrencyIcon = ({ color, size }: { color: ColorValue; size: number }) => {
 export default function TabLayout() {
   return (
     <Tabs
+      screenListeners={({ navigation }) => ({
+        tabPress: () => {
+          if (!navigation.isFocused()) return;
+          tabPressHaptic();
+        },
+      })}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.primary.DEFAULT,
