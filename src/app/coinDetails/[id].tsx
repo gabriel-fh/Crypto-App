@@ -3,6 +3,7 @@ import CoinDetailsHeader from "@/components/coinDetails/CoinDetailsHeader";
 import ChartRangeFilter, { CHART_RANGE_DAYS } from "@/components/coinDetails/ChartRangeFilter";
 import CoinPriceSummary from "@/components/coinDetails/CoinPriceSummary";
 import { useCoinById } from "@/hooks/useCoinById";
+import { usePeriodPriceChange } from "@/hooks/usePeriodPriceChange";
 import { CURRENCY } from "@/service/api/client";
 import type { ChartRange } from "@/types/coin";
 import { useLocalSearchParams } from "expo-router";
@@ -15,6 +16,7 @@ export default function CoinDetails() {
   const { coin, isLoading, isError, refetch } = useCoinById(id);
   const [isFavorite, setIsFavorite] = useState(false);
   const [chartRange, setChartRange] = useState<ChartRange>("24h");
+  const { change, changePercentage, isLoading: isChangeLoading } = usePeriodPriceChange(id, chartRange, coin);
 
   return (
     <SafeAreaView edges={["top"]} className="flex-1">
@@ -29,8 +31,9 @@ export default function CoinDetails() {
       <ScrollView className="flex-1" contentContainerStyle={{ flexGrow: 1 }}>
         <CoinPriceSummary
           price={coin?.market_data.current_price[CURRENCY]}
-          change={coin?.market_data.price_change_24h_in_currency[CURRENCY]}
-          changePercentage={coin?.market_data.price_change_percentage_24h}
+          change={change}
+          changePercentage={changePercentage}
+          isChangeLoading={isChangeLoading}
         />
 
         <CoinChart id={id} days={CHART_RANGE_DAYS[chartRange]} />

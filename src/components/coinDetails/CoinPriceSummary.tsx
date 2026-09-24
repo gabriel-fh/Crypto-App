@@ -1,13 +1,15 @@
 import { formatCurrency, formatPercent, formatSignedDecimal } from "@/utils/format";
-import { Text, View } from "react-native";
+import { colors } from "@/theme/colors";
+import { ActivityIndicator, Text, View } from "react-native";
 
 type CoinPriceSummaryProps = {
   price?: number;
   change?: number | null;
   changePercentage?: number | null;
+  isChangeLoading?: boolean;
 };
 
-const CoinPriceSummary = ({ price, change, changePercentage }: CoinPriceSummaryProps) => {
+const CoinPriceSummary = ({ price, change, changePercentage, isChangeLoading = false }: CoinPriceSummaryProps) => {
   const isUp = (changePercentage ?? change ?? 0) >= 0;
 
   return (
@@ -24,7 +26,14 @@ const CoinPriceSummary = ({ price, change, changePercentage }: CoinPriceSummaryP
         <View className="h-8 w-44 rounded-md bg-outline" />
       )}
 
-      {(change != null || changePercentage != null) && (
+      {isChangeLoading ? (
+        <ActivityIndicator
+          size="small"
+          color={colors.ink.muted}
+          className="self-center"
+          accessibilityLabel="Carregando variação do período"
+        />
+      ) : (change != null || changePercentage != null) && (
         <Text className={`font-medium text-base ${isUp ? "text-up" : "text-down"}`}>
           {change != null && formatSignedDecimal(change)}
           {change != null && changePercentage != null && " "}
