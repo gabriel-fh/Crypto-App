@@ -25,12 +25,26 @@ export const useMarketsList = (tab: MarketTab) => {
   const { data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useInfiniteQuery(coinsMarketsInfiniteQuery);
 
-  const allCoins = useMemo(() => (data ? dedupe(data.pages.flat()) : []), [data]);
-  const coins = useMemo(() => filterByTab(allCoins, tab), [allCoins, tab]);
+  const isPaginated = tab === "all";
+
+  const pool = useMemo(() => {
+    if (!data) return [];
+    return isPaginated ? dedupe(data.pages.flat()) : (data.pages[0] ?? []);
+  }, [data, isPaginated]);
+
+  const coins = useMemo(() => filterByTab(pool, tab), [pool, tab]);
 
   const loadMore = useCallback(() => {
-    if (hasNextPage && !isFetchingNextPage) fetchNextPage();
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+    if (!isPaginated || !hasNextPage || isFetchingNextPage) return;
+    fetchNextPage();
+  }, [isPaginated, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-  return { coins, isLoading, isError, refetch, loadMore, isFetchingMore: isFetchingNextPage };
+  return {
+    coins,
+    isLoading,
+    isError,
+    refetch,
+    loadMore,
+    isFetchingMore: isPaginated && isFetchingNextPage,
+  };
 };
