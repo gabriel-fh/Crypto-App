@@ -1,8 +1,10 @@
 import CoinChart from "@/components/coinDetails/CoinChart";
 import CoinDetailsHeader from "@/components/coinDetails/CoinDetailsHeader";
+import ChartRangeFilter, { CHART_RANGE_DAYS } from "@/components/coinDetails/ChartRangeFilter";
 import CoinPriceSummary from "@/components/coinDetails/CoinPriceSummary";
 import { useCoinById } from "@/hooks/useCoinById";
 import { CURRENCY } from "@/service/api/client";
+import type { ChartRange } from "@/types/coin";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, ScrollView, Text } from "react-native";
@@ -12,6 +14,7 @@ export default function CoinDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { coin, isLoading, isError, refetch } = useCoinById(id);
   const [isFavorite, setIsFavorite] = useState(false);
+  const [chartRange, setChartRange] = useState<ChartRange>("24h");
 
   return (
     <SafeAreaView edges={["top"]} className="flex-1">
@@ -30,7 +33,8 @@ export default function CoinDetails() {
           changePercentage={coin?.market_data.price_change_percentage_24h}
         />
 
-        <CoinChart id={id} />
+        <CoinChart id={id} days={CHART_RANGE_DAYS[chartRange]} />
+        <ChartRangeFilter value={chartRange} onChange={setChartRange} />
         {isLoading ? (
           <ActivityIndicator style={{ marginVertical: 16 }} />
         ) : isError ? (

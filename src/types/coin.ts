@@ -83,6 +83,9 @@ export type CoinDetails = Coin & {
 /** Períodos do seletor do gráfico. */
 export type ChartRange = "24h" | "7d" | "30d" | "180d" | "1y" | "max";
 
+/** Valor aceito pelo parâmetro `days` de /coins/{id}/market_chart. */
+export type ChartDays = number | "max";
+
 /** Resposta crua de /coins/{id}/market_chart: tuplas [timestampMs, valor]. */
 export type MarketChartResponse = {
   prices: [number, number][];

@@ -6,6 +6,7 @@ import ChartExtremeLabels, {
 import { createXAxisLabelRenderer } from "@/components/coinDetails/chartXAxisLabelRenderer";
 import { useCoinChart } from "@/hooks/useCoinChart";
 import { colors } from "@/theme/colors";
+import type { ChartDays } from "@/types/coin";
 import { formatChartTick } from "@/utils/format";
 import { Shadow, useFont } from "@shopify/react-native-skia";
 import { ActivityIndicator, Text, View } from "react-native";
@@ -17,7 +18,7 @@ const CHART_FONT = require("@expo-google-fonts/montserrat/500Medium/Montserrat_5
 
 type CoinChartProps = {
   id: string;
-  days?: number;
+  days?: ChartDays;
 };
 
 const CoinChart = ({ id, days = 1 }: CoinChartProps) => {

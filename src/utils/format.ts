@@ -1,4 +1,5 @@
 import { CURRENCY } from "@/service/api/client";
+import type { ChartDays } from "@/types/coin";
 
 const LOCALE = "pt-BR";
 
@@ -21,9 +22,9 @@ export const formatPercent = (value: number) => `${decimalFormatter.format(value
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
-export const formatChartTick = (timestamp: number, days: number) => {
+export const formatChartTick = (timestamp: number, days: ChartDays) => {
   const date = new Date(timestamp);
-  return days <= 1
-    ? `${pad(date.getHours())}:${pad(date.getMinutes())}`
-    : `${pad(date.getDate())}/${pad(date.getMonth() + 1)}`;
+  if (days !== "max" && days <= 1) return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  if (days !== "max" && days <= 180) return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}`;
+  return `${pad(date.getMonth() + 1)}/${String(date.getFullYear()).slice(-2)}`;
 };
