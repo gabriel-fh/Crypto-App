@@ -1,5 +1,6 @@
 import { colors } from "@/theme/colors";
 import { formatCurrency } from "@/utils/format";
+import { measureTextWidth } from "@/utils/skia";
 import { Text as SkiaText, type SkFont } from "@shopify/react-native-skia";
 import type { ChartBounds, PointsArray } from "victory-native";
 
@@ -35,14 +36,11 @@ const findExtremes = (points: PointsArray) => {
   return { max, min };
 };
 
-const measureText = (font: SkFont, text: string) =>
-  font.getGlyphWidths(font.getGlyphIDs(text)).reduce((sum, glyphWidth) => sum + glyphWidth, 0);
-
 const ExtremeLabel = ({ point, position, chartBounds, font }: ExtremeLabelProps) => {
   if (point.y == null || point.yValue == null) return null;
 
   const text = formatCurrency(point.yValue);
-  const width = measureText(font, text);
+  const width = measureTextWidth(font, text);
   const minX = chartBounds.left + LABEL_EDGE_INSET;
   const maxX = chartBounds.right - width - LABEL_EDGE_INSET;
   const x = Math.min(Math.max(point.x - width / 2, minX), maxX);

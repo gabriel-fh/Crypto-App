@@ -1,8 +1,9 @@
-import ChartBaseline from "@/components/coinDetails/ChartBaseline";
+import ChartBaseline, { BASELINE_TICK_LENGTH } from "@/components/coinDetails/ChartBaseline";
 import ChartExtremeLabels, {
   EXTREME_LABEL_FONT_SIZE,
   EXTREME_LABEL_SPACE,
 } from "@/components/coinDetails/ChartExtremeLabels";
+import { createXAxisLabelRenderer } from "@/components/coinDetails/chartXAxisLabelRenderer";
 import { useCoinChart } from "@/hooks/useCoinChart";
 import { colors } from "@/theme/colors";
 import { formatChartTick } from "@/utils/format";
@@ -23,6 +24,7 @@ const CoinChart = ({ id, days = 1 }: CoinChartProps) => {
   const { points: data, isLoading, isError, refetch } = useCoinChart(id, days);
   const labelFont = useFont(CHART_FONT, EXTREME_LABEL_FONT_SIZE);
   const tickFont = useFont(CHART_FONT, TICK_FONT_SIZE);
+  const formatTick = (timestamp: number) => formatChartTick(timestamp, days);
 
   if (isLoading || !labelFont || !tickFont) {
     return (
@@ -52,16 +54,24 @@ const CoinChart = ({ id, days = 1 }: CoinChartProps) => {
         domainPadding={{ top: EXTREME_LABEL_SPACE, bottom: EXTREME_LABEL_SPACE }}
         xAxis={{
           font: tickFont,
+          labelRenderer: createXAxisLabelRenderer(tickFont),
           tickCount: 5,
           lineWidth: 0,
           labelColor: colors.ink.soft,
-          labelOffset: 8,
-          formatXLabel: (timestamp) => formatChartTick(timestamp, days),
+          labelOffset: BASELINE_TICK_LENGTH + 6,
+          formatXLabel: formatTick,
         }}
         yAxis={[{ lineWidth: 0 }]}
-        renderOutside={({ chartBounds, points }) => (
+        renderOutside={({ chartBounds, canvasSize, points, xTicks, xScale }) => (
           <>
-            <ChartBaseline chartBounds={chartBounds} />
+            <ChartBaseline
+              chartBounds={chartBounds}
+              canvasWidth={canvasSize.width}
+              xTicks={xTicks}
+              xScale={xScale}
+              labelFont={tickFont}
+              formatLabel={formatTick}
+            />
             <ChartExtremeLabels points={points.price} chartBounds={chartBounds} font={labelFont} />
           </>
         )}

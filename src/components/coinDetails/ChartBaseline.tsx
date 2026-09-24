@@ -1,14 +1,33 @@
+import { getXAxisLabelLeft } from "@/components/coinDetails/chartXAxisLabelRenderer";
 import { colors } from "@/theme/colors";
-import { Line, vec } from "@shopify/react-native-skia";
-import type { ChartBounds } from "victory-native";
+import { measureTextWidth } from "@/utils/skia";
+import { Group, Line, vec, type SkFont } from "@shopify/react-native-skia";
+import type { ChartBounds, Scale } from "victory-native";
 
-const ChartBaseline = ({ chartBounds }: { chartBounds: ChartBounds }) => (
-  <Line
-    p1={vec(chartBounds.left, chartBounds.bottom)}
-    p2={vec(chartBounds.right, chartBounds.bottom)}
-    color={colors.outline}
-    strokeWidth={1}
-  />
-);
+export const BASELINE_TICK_LENGTH = 6;
+
+type ChartBaselineProps = {
+  chartBounds: ChartBounds;
+  canvasWidth: number;
+  xTicks: number[];
+  xScale: Scale;
+  labelFont: SkFont;
+  formatLabel: (tick: number) => string;
+};
+
+const ChartBaseline = ({ chartBounds, canvasWidth, xTicks, xScale, labelFont, formatLabel }: ChartBaselineProps) => {
+  const { bottom } = chartBounds;
+
+  return (
+    <Group color={colors.outline} strokeWidth={2}>
+      <Line p1={vec(0, bottom)} p2={vec(canvasWidth, bottom)} />
+      {xTicks.map((tick) => {
+        const labelWidth = measureTextWidth(labelFont, formatLabel(tick));
+        const x = getXAxisLabelLeft(xScale(tick), labelWidth, chartBounds) + labelWidth / 2;
+        return <Line key={tick} p1={vec(x, bottom)} p2={vec(x, bottom + BASELINE_TICK_LENGTH)} />;
+      })}
+    </Group>
+  );
+};
 
 export default ChartBaseline;
