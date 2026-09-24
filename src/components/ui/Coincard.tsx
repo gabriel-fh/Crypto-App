@@ -1,15 +1,16 @@
-import { View, Text, TouchableOpacity } from "react-native";
+import { colors } from "@/theme/colors";
 import type { Coin } from "@/types/coin";
 import { Image } from "expo-image";
+import { useRouter } from "expo-router";
 import { cssInterop } from "nativewind";
+import { Text, TouchableOpacity, View } from "react-native";
 import { Sparkline } from "../home/Sparkline";
-import { colors } from "@/theme/colors";
+import { memo } from "react";
 
 cssInterop(Image, { className: "style" });
 
 type CoincardProps = {
   coin: Coin;
-  onPress: () => void;
 };
 
 const priceFormatter = new Intl.NumberFormat("pt-BR", {
@@ -17,9 +18,16 @@ const priceFormatter = new Intl.NumberFormat("pt-BR", {
   currency: "BRL",
 });
 
-const Coincard = ({ coin, onPress }: CoincardProps) => {
+const EMPTY_SPARKLINE: number[] = [];
+
+const Coincard = ({ coin }: CoincardProps) => {
   const change = coin.price_change_percentage_24h;
   const isUp = (change ?? 0) >= 0;
+  const router = useRouter();
+
+  const onPress = () => {
+    router.push({ pathname: "/coinDetails/[id]", params: { id: coin.id } });
+  };
 
   return (
     <View className="px-4">
@@ -44,7 +52,7 @@ const Coincard = ({ coin, onPress }: CoincardProps) => {
         </View>
 
         <Sparkline
-          data={coin.sparkline_in_7d?.price ?? []}
+          data={coin.sparkline_in_7d?.price ?? EMPTY_SPARKLINE}
           color={isUp ? colors.up.DEFAULT : colors.down.DEFAULT}
           width={60}
           height={37}
@@ -66,4 +74,10 @@ const Coincard = ({ coin, onPress }: CoincardProps) => {
   );
 };
 
-export default Coincard;
+const MemoizedCoincard = memo(Coincard);
+
+export default MemoizedCoincard;
+
+export const coinKeyExtractor = (coin: Coin) => coin.id;
+
+export const renderCoinItem = ({ item }: { item: Coin }) => <MemoizedCoincard coin={item} />;

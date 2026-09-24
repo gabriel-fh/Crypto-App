@@ -2,6 +2,11 @@ import { api, CURRENCY } from "./client";
 import type { Coin } from "@/types/coin";
 import type { GlobalMarketData } from "@/types/market";
 
+export const MARKETS_PER_PAGE = 250;
+
+/** Pontos mantidos do sparkline de 7d. A API envia 168 (1/hora); o gráfico tem 60px de largura. */
+const SPARKLINE_POINTS = 56;
+
 type MarketsOrder = "market_cap_desc" | "market_cap_asc" | "volume_desc" | "volume_asc" | "id_asc" | "id_desc";
 
 type GetCoinsMarketsParams = {
@@ -15,17 +20,17 @@ type GetCoinsMarketsParams = {
 type GlobalResponse = { data: GlobalMarketData };
 
 const downsample = (prices: number[]) => {
-  if (prices.length <= 56) return prices;
-  const stride = prices.length / 56;
+  if (prices.length <= SPARKLINE_POINTS) return prices;
+  const stride = prices.length / SPARKLINE_POINTS;
   const out: number[] = [];
-  for (let i = 0; i < 56; i++) out.push(prices[Math.floor(i * stride)]);
+  for (let i = 0; i < SPARKLINE_POINTS; i++) out.push(prices[Math.floor(i * stride)]);
   out.push(prices[prices.length - 1]);
   return out;
 };
 
 export const getCoinsMarkets = async ({
   page = 1,
-  perPage = 250,
+  perPage = MARKETS_PER_PAGE,
   order = "market_cap_desc",
   signal,
   sparkline = false,

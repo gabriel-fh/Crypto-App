@@ -39,7 +39,7 @@ const MarketTabs = ({ value, onChange }: MarketTabsProps) => {
     if (!layout) return;
     x.value = withTiming(layout.x, TIMING);
     width.value = withTiming(layout.width, TIMING);
-  }, [value]);
+  }, [value, x, width]);
 
   const indicatorStyle = useAnimatedStyle(() => ({
     width: width.value,

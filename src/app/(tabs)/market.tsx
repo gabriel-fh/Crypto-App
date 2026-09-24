@@ -1,12 +1,16 @@
 import { useState } from "react";
-import { ActivityIndicator, FlatList, Text } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import CoinCard from "@/components/ui/Coincard";
+import { coinKeyExtractor, renderCoinItem } from "@/components/ui/Coincard";
 import MarketHeader from "@/components/market/MarketHeader";
 import MarketTabs from "@/components/market/MarketTabs";
 import { useMarketsList } from "@/hooks/useMarketsList";
 import type { MarketTab } from "@/types/market";
 import { FlashList } from "@shopify/flash-list";
+
+const contentContainerStyle = { paddingVertical: 16 };
+
+const ItemSeparator = () => <View className="h-3" />;
 
 export default function Market() {
   const [tab, setTab] = useState<MarketTab>("all");
@@ -24,11 +28,12 @@ export default function Market() {
       ) : (
         <FlashList
           data={coins}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => <CoinCard coin={item} onPress={() => {}} />}
+          keyExtractor={coinKeyExtractor}
+          renderItem={renderCoinItem}
           onEndReached={loadMore}
           onEndReachedThreshold={0.5}
-          contentContainerClassName="gap-3 py-4"
+          ItemSeparatorComponent={ItemSeparator}
+          contentContainerStyle={contentContainerStyle}
           ListFooterComponent={isFetchingMore ? <ActivityIndicator style={{ marginVertical: 16 }} /> : null}
         />
       )}

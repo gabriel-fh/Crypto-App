@@ -1,4 +1,4 @@
-import Coincard from "@/components/ui/Coincard";
+import { coinKeyExtractor, renderCoinItem } from "@/components/ui/Coincard";
 import ScreenHeader from "@/components/ui/ScreenHeader";
 import { useTopGainers } from "@/hooks/useTopGainers";
 import { Text, View, FlatList, ActivityIndicator } from "react-native";
@@ -29,10 +29,10 @@ export default function Index() {
 
       <FlatList
         data={data}
-        keyExtractor={(coin) => coin.id}
+        keyExtractor={coinKeyExtractor}
         contentContainerClassName="gap-3 py-4"
         showsVerticalScrollIndicator={false}
-        renderItem={({ item }) => <Coincard coin={item} onPress={() => {}} />}
+        renderItem={renderCoinItem}
       />
     </SafeAreaView>
   );
