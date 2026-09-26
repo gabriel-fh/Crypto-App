@@ -85,7 +85,7 @@ O acesso ao MMKV continuará centralizado, agora num módulo síncrono e fino em
 
 O armazenamento local será usado em dois contextos, com responsabilidades separadas:
 
-- **Cache da API**: o cache do TanStack Query será persistido no MMKV via `persistQueryClient`, mantendo o app navegável sem conexão.
+- **Cache da API**: o cache do TanStack Query será gravado inteiro no MMKV pelo `PersistQueryClientProvider`, com o `createAsyncStoragePersister`, e restaurado na abertura do app, mantendo-o navegável sem conexão. O persister é "async" porque *aceita* storage assíncrono, não porque exige: as tipagens são `MaybePromise`, e o adaptador do MMKV continua síncrono.
 - **Dados do usuário** (favoritos e alertas): stores Zustand com o middleware `persist`, usando o adaptador do módulo de storage. Aqui o armazenamento local é a fonte da verdade, e não um cache.
 
 ### Tokens de design
@@ -109,6 +109,8 @@ O design usa Montserrat como fonte principal e Circular Std em alguns elementos.
 | 24/09/2026 | Abstração assíncrona de storage descartada | O MMKV é síncrono, e a abstração só existia para viabilizar a migração |
 | 24/09/2026 | Acesso ao MMKV centralizado num módulo síncrono, e não num hook | Zustand e TanStack Query consomem o storage fora do React, onde hooks não podem ser chamados |
 | 24/09/2026 | React Native Reorderable List escolhida para o drag-to-reorder | Mantida ativamente e roda sobre Reanimated e Gesture Handler, que já estão no projeto |
+| 25/09/2026 | Cache do Query persistido inteiro na abertura, e não query a query | Restaurar no boot entrega dados já no primeiro render; o persister por query é `experimental_` e restaura sob demanda, com loading em cada tela |
+| 25/09/2026 | `createAsyncStoragePersister` em vez do `createSyncStoragePersister` | O persister síncrono está deprecado, e o assíncrono aceita storage síncrono — o adaptador do MMKV entra sem mudança |
 
 ---
 
