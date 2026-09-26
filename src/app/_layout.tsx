@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import {
   useFonts,
   Montserrat_400Regular,
@@ -10,6 +10,7 @@ import {
   Montserrat_700Bold,
 } from "@expo-google-fonts/montserrat";
 import { queryClient } from "@/service/query-client";
+import { queryPersister } from "@/service/query-persister";
 import { colors } from "@/theme/colors";
 import { StatusBar } from "react-native";
 import "@/global.css";
@@ -35,7 +36,19 @@ export default function RootLayout() {
   }
 
   return (
-    <QueryClientProvider client={queryClient}>
+    <PersistQueryClientProvider
+      client={queryClient}
+      persistOptions={{ persister: queryPersister }}
+      onSuccess={() => {
+        if (__DEV__) {
+          const queries = queryClient.getQueryCache().getAll();
+          console.log(
+            `[persist] cache restaurado: ${queries.length} queries`,
+            queries.map((query) => query.queryKey),
+          );
+        }
+      }}
+    >
       <StatusBar barStyle={"dark-content"} />
       <Stack
         screenOptions={{
@@ -46,6 +59,6 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="coinDetails/[id]" />
       </Stack>
-    </QueryClientProvider>
+    </PersistQueryClientProvider>
   );
 }
