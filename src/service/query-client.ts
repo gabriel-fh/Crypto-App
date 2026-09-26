@@ -1,5 +1,10 @@
-import { QueryClient } from "@tanstack/react-query";
+import NetInfo from "@react-native-community/netinfo";
+import { QueryClient, onlineManager } from "@tanstack/react-query";
 import { isApiError } from "./api/errors";
+
+onlineManager.setEventListener((setOnline) =>
+  NetInfo.addEventListener((state) => setOnline(!!state.isConnected)),
+);
 
 export const queryClient = new QueryClient({
   defaultOptions: {

@@ -42,7 +42,7 @@ export default function CoinDetails() {
         <ChartRangeFilter value={chartRange} onChange={setChartRange} />
         {isLoading ? (
           <ActivityIndicator style={{ marginVertical: 16 }} />
-        ) : isError ? (
+        ) : isError && !coin ? (
           <Text className="font-sans text-ink" onPress={() => refetch()}>
             Erro. Toque para tentar de novo.
           </Text>

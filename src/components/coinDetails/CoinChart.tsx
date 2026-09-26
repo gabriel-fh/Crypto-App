@@ -27,7 +27,7 @@ type CoinChartProps = {
 };
 
 const CoinChart = ({ id, days = 1 }: CoinChartProps) => {
-  const { points, isLoading, isError, refetch } = useCoinChart(id, days);
+  const { points, isLoading, refetch } = useCoinChart(id, days);
   const { width } = useWindowDimensions();
   const data = useMemo(() => downsampleChartPoints(points, Math.round(width / PIXELS_PER_POINT)), [points, width]);
   const labelFont = useFont(CHART_FONT, EXTREME_LABEL_FONT_SIZE);
@@ -42,7 +42,7 @@ const CoinChart = ({ id, days = 1 }: CoinChartProps) => {
     );
   }
 
-  if (isError || data.length === 0) {
+  if (data.length === 0) {
     return (
       <View style={{ height: CHART_HEIGHT }} className="items-center justify-center">
         <Text className="font-sans text-ink-muted" onPress={() => refetch()}>

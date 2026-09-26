@@ -33,7 +33,7 @@ export default function Market() {
       <MarketTabs value={tab} onChange={setTab} />
       {isLoading ? (
         <ActivityIndicator style={{ marginVertical: 16 }} />
-      ) : isError ? (
+      ) : isError && coins.length === 0 ? (
         <Text onPress={() => refetch()}>Erro. Toque para tentar de novo.</Text>
       ) : (
         <FlashList

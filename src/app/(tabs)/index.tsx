@@ -22,7 +22,7 @@ export default function Index() {
     );
   }
 
-  if (isError) {
+  if (isError && !data) {
     return (
       <View>
         <Text>Error: {error.message}</Text>
