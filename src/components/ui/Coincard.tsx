@@ -48,7 +48,7 @@ const Coincard = ({ coin }: CoincardProps) => {
         </View>
 
         <Sparkline
-          data={coin.sparkline_in_7d?.price ?? EMPTY_SPARKLINE}
+          data={coin.sparkline ?? EMPTY_SPARKLINE}
           color={isUp ? colors.up.DEFAULT : colors.down.DEFAULT}
           width={60}
           height={37}

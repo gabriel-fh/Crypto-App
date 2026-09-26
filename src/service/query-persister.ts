@@ -5,6 +5,7 @@ import { cacheQueryStorage, StorageKeys, STORAGE_SCHEMA_VERSION } from "./storag
 const queryPersister = createAsyncStoragePersister({
   storage: cacheQueryStorage,
   key: StorageKeys.CACHE_QUERY,
+  throttleTime: 3000,
 });
 
 export const queryPersistOptions: PersistQueryClientProviderProps["persistOptions"] = {

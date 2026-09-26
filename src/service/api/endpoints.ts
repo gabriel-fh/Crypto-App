@@ -1,8 +1,8 @@
-import { CURRENCY, MARKETS_PER_PAGE, SPARKLINE_POINTS } from "@/constants/api";
+import { CURRENCY, MARKETS_PER_PAGE } from "@/constants/api";
 import { api } from "./client";
-import type { ChartDays, Coin, CoinDetailsResponse } from "@/types/coin";
+import type { ChartDays, Coin, CoinDetailsResponse, CoinMarketsResponse } from "@/types/coin";
 import type { GlobalMarketData } from "@/types/market";
-import { downsampleEvenly } from "@/utils/downsample";
+import { toSparklineShape } from "@/utils/sparkline";
 
 type MarketsOrder = "market_cap_desc" | "market_cap_asc" | "volume_desc" | "volume_asc" | "id_asc" | "id_desc";
 
@@ -16,6 +16,17 @@ type GetCoinsMarketsParams = {
 
 type GlobalResponse = { data: GlobalMarketData };
 
+const toCoin = (coin: CoinMarketsResponse): Coin => ({
+  id: coin.id,
+  symbol: coin.symbol,
+  name: coin.name,
+  image: coin.image,
+  current_price: coin.current_price,
+  market_cap_rank: coin.market_cap_rank,
+  price_change_percentage_24h: coin.price_change_percentage_24h,
+  sparkline: coin.sparkline_in_7d ? toSparklineShape(coin.sparkline_in_7d.price) : undefined,
+});
+
 export const getCoinsMarkets = async ({
   page = 1,
   perPage = MARKETS_PER_PAGE,
@@ -23,7 +34,7 @@ export const getCoinsMarkets = async ({
   signal,
   sparkline = false,
 }: GetCoinsMarketsParams = {}): Promise<Coin[]> => {
-  const response = await api.get<Coin[]>("/coins/markets", {
+  const response = await api.get<CoinMarketsResponse[]>("/coins/markets", {
     params: {
       page,
       order,
@@ -33,10 +44,9 @@ export const getCoinsMarkets = async ({
     },
     signal,
   });
-  return response.data.map((coin) =>
-    coin.sparkline_in_7d ? { ...coin, sparkline_in_7d: { price: downsampleEvenly(coin.sparkline_in_7d.price, SPARKLINE_POINTS) } } : coin,
-  );
+  return response.data.map(toCoin);
 };
+
 
 export const getGlobalMarket = async () => {
   const { data } = await api.get<GlobalResponse>("/global");

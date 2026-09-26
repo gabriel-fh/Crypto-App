@@ -2,10 +2,9 @@ import type { ChartPoint } from "@/types/coin";
 
 export const downsampleEvenly = (values: number[], maxPoints: number) => {
   if (values.length <= maxPoints) return values;
-  const stride = values.length / maxPoints;
+  const stride = (values.length - 1) / (maxPoints - 1);
   const out: number[] = [];
-  for (let i = 0; i < maxPoints; i++) out.push(values[Math.floor(i * stride)]);
-  out.push(values[values.length - 1]);
+  for (let i = 0; i < maxPoints; i++) out.push(values[Math.round(i * stride)]);
   return out;
 };
 

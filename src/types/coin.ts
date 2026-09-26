@@ -1,4 +1,4 @@
-/** Moeda na rota de /coins/market */
+/** Moeda da lista, já reduzida ao que as telas usam. */
 export type Coin = {
   id: string;
   symbol: string;
@@ -7,6 +7,19 @@ export type Coin = {
   current_price: number;
   market_cap_rank: number | null;
   price_change_percentage_24h: number | null;
+  /**
+   * Forma do gráfico de 7d, normalizada em inteiros de 0 a `SPARKLINE_SCALE`.
+   * Não é preço: o card só desenha o traçado, e o valor absoluto foi descartado
+   * para encolher o cache persistido.
+   */
+  sparkline?: number[];
+};
+
+/**
+ * Resposta crua de /coins/markets: o mesmo `Coin`, com o sparkline no formato que a
+ * API envia. A resposta traz outros 19 campos que o app não usa e não declara aqui.
+ */
+export type CoinMarketsResponse = Omit<Coin, "sparkline"> & {
   sparkline_in_7d?: { price: number[] };
 };
 
