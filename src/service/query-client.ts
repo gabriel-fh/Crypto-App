@@ -10,6 +10,7 @@ export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 60_000,
+      gcTime: 1000 * 60 * 60 * 24,
       retry: (failureCount, error) => {
         if (isApiError(error) && (error.kind === "auth" || error.kind === "not-found")) return false;
         return failureCount < 2;

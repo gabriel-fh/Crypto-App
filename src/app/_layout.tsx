@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
+import { useIsRestoring } from "@tanstack/react-query";
 import {
   useFonts,
   Montserrat_400Regular,
@@ -10,14 +11,14 @@ import {
   Montserrat_700Bold,
 } from "@expo-google-fonts/montserrat";
 import { queryClient } from "@/service/query-client";
-import { queryPersister } from "@/service/query-persister";
+import { queryPersistOptions } from "@/service/query-persister";
 import { colors } from "@/theme/colors";
 import { StatusBar } from "react-native";
 import "@/global.css";
 
 SplashScreen.preventAutoHideAsync();
 
-export default function RootLayout() {
+const RootNavigator = () => {
   const [fontsLoaded, fontError] = useFonts({
     Montserrat_400Regular,
     Montserrat_500Medium,
@@ -25,30 +26,21 @@ export default function RootLayout() {
     Montserrat_700Bold,
   });
 
+  const isRestoring = useIsRestoring();
+  const isReady = (fontsLoaded || fontError) && !isRestoring;
+
   useEffect(() => {
-    if (fontsLoaded || fontError) {
+    if (isReady) {
       SplashScreen.hideAsync();
     }
-  }, [fontsLoaded, fontError]);
+  }, [isReady]);
 
-  if (!fontsLoaded && !fontError) {
+  if (!isReady) {
     return null;
   }
 
   return (
-    <PersistQueryClientProvider
-      client={queryClient}
-      persistOptions={{ persister: queryPersister }}
-      onSuccess={() => {
-        if (__DEV__) {
-          const queries = queryClient.getQueryCache().getAll();
-          console.log(
-            `[persist] cache restaurado: ${queries.length} queries`,
-            queries.map((query) => query.queryKey),
-          );
-        }
-      }}
-    >
+    <>
       <StatusBar barStyle={"dark-content"} />
       <Stack
         screenOptions={{
@@ -59,6 +51,27 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="coinDetails/[id]" />
       </Stack>
+    </>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <PersistQueryClientProvider
+      client={queryClient}
+      persistOptions={queryPersistOptions}
+      onSuccess={() => {
+        if (__DEV__) {
+          const queries = queryClient.getQueryCache().getAll();
+          console.log(
+            `[persist] cache restaurado: ${queries.length} queries`,
+            queries.map((query) => query.queryKey),
+          );
+        }
+      }}
+    >
+      <RootNavigator />
     </PersistQueryClientProvider>
   );
 }
+

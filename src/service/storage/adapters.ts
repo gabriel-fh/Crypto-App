@@ -1,4 +1,4 @@
-import type { AsyncStorage } from "@tanstack/query-persist-client-core";
+import type { AsyncStorage } from "@tanstack/react-query-persist-client";
 import { cacheStorage } from "./mmkv";
 
 export const cacheQueryStorage: AsyncStorage<string> = {

@@ -5,3 +5,5 @@ export const StorageKeys = {
 } as const;
 
 export type StorageKey = (typeof StorageKeys)[keyof typeof StorageKeys];
+
+export const STORAGE_SCHEMA_VERSION = "1";
