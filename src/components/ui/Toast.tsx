@@ -1,12 +1,12 @@
 import Feather from "@expo/vector-icons/Feather";
 import { Pressable, Text } from "react-native";
 import Animated, { FadeInUp, FadeOutUp } from "react-native-reanimated";
-import { useToast } from "@/hooks/useToast";
 import { colors } from "@/theme/colors";
-import { hideToast } from "@/utils/toast";
+import { getToast, hideToast, subscribeToToast } from "@/utils/toast";
+import { useSyncExternalStore } from "react";
 
 const Toast = () => {
-  const toast = useToast();
+  const toast = useSyncExternalStore(subscribeToToast, getToast);
 
   if (toast === null) return null;
 
