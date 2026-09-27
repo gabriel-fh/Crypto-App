@@ -1,29 +1,30 @@
 import { colors } from "@/theme/colors";
 import { formatCurrency, formatPercent } from "@/utils/format";
 import type { Coin } from "@/types/coin";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { Image } from "expo-image";
-import { useRouter } from "expo-router";
 import { cssInterop } from "nativewind";
 import { Text, TouchableOpacity, View } from "react-native";
 import { Sparkline } from "../home/Sparkline";
-import { memo } from "react";
+import { memo, useCallback } from "react";
 
 cssInterop(Image, { className: "style" });
 
 type CoincardProps = {
   coin: Coin;
+  onPress?: (coin: Coin) => void;
+  draggable?: boolean;
 };
 
 const EMPTY_SPARKLINE: number[] = [];
 
-const Coincard = ({ coin }: CoincardProps) => {
+const Coincard = ({ coin, onPress, draggable = false }: CoincardProps) => {
   const change = coin.price_change_percentage_24h;
   const isUp = (change ?? 0) >= 0;
-  const router = useRouter();
 
-  const onPress = () => {
-    router.push({ pathname: "/coinDetails/[id]", params: { id: coin.id } });
-  };
+  const handlePress = useCallback(() => {
+    onPress?.(coin);
+  }, [onPress, coin]);
 
   const changeLabel =
     change === null ? "variação indisponível" : `${isUp ? "alta" : "queda"} de ${formatPercent(Math.abs(change))} em 24 horas`;
@@ -33,14 +34,25 @@ const Coincard = ({ coin }: CoincardProps) => {
   return (
     <View className="px-4">
       <TouchableOpacity
-        onPress={onPress}
+        onPress={handlePress}
+        disabled={!onPress}
         activeOpacity={0.7}
         accessible
-        accessibilityRole="button"
+        accessibilityRole={onPress ? "button" : "text"}
         accessibilityLabel={label}
-        accessibilityHint="Abre o detalhamento da moeda"
+        accessibilityHint={onPress ? "Abre o detalhamento da moeda" : undefined}
         className="flex-row items-center gap-2.5 rounded-2xl bg-surface px-4 py-[22px] shadow-md"
       >
+        {draggable && (
+          <MaterialCommunityIcons
+            name="dots-grid"
+            size={24}
+            color={colors.ink.subtle}
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+          />
+        )}
+
         <Image
           source={{ uri: coin.image }}
           className="h-12 w-12 rounded-full"
@@ -84,5 +96,3 @@ const MemoizedCoincard = memo(Coincard);
 export default MemoizedCoincard;
 
 export const coinKeyExtractor = (coin: Coin) => coin.id;
-
-export const renderCoinItem = ({ item }: { item: Coin }) => <MemoizedCoincard coin={item} />;

@@ -1,4 +1,4 @@
-import { coinKeyExtractor, renderCoinItem } from "@/components/ui/Coincard";
+import Coincard, { coinKeyExtractor } from "@/components/ui/Coincard";
 import ScreenHeader from "@/components/ui/ScreenHeader";
 import { QueryStateMessage } from "@/components/ui/StateMessage";
 import { useTabPressScrollToTop } from "@/hooks/useTabPressScrollToTop";
@@ -6,8 +6,9 @@ import { useMarketsRefresh } from "@/hooks/useMarketsRefresh";
 import { useTopGainers } from "@/hooks/useTopGainers";
 import { colors } from "@/theme/colors";
 import { refreshControlTheme } from "@/theme/refreshControl";
-import { useRef } from "react";
+import { useCallback, useRef } from "react";
 import { ActivityIndicator, FlatList, RefreshControl, View } from "react-native";
+import { useRouter } from "expo-router";
 import type { Coin } from "@/types/coin";
 
 export default function Index() {
@@ -15,6 +16,23 @@ export default function Index() {
   const { refresh, isRefreshing } = useMarketsRefresh();
 
   const listRef = useRef<FlatList<Coin>>(null);
+  const router = useRouter();
+  const onPressCoin = useCallback(
+    (coin: Coin) => {
+      router.push({ pathname: "/coinDetails/[id]", params: { id: coin.id } });
+    },
+    [router],
+  );
+
+  const renderItem = useCallback(
+    ({ item }: { item: Coin }) => (
+      <Coincard
+        coin={item}
+        onPress={onPressCoin}
+      />
+    ),
+    [onPressCoin],
+  );
 
   useTabPressScrollToTop(listRef);
 
@@ -37,7 +55,7 @@ export default function Index() {
           keyExtractor={coinKeyExtractor}
           contentContainerClassName="gap-3 py-4"
           showsVerticalScrollIndicator={false}
-          renderItem={renderCoinItem}
+          renderItem={renderItem}
           refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={refresh} {...refreshControlTheme} />}
         />
       ) : (

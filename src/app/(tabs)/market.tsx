@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
-import { coinKeyExtractor, renderCoinItem } from "@/components/ui/Coincard";
+import Coincard, { coinKeyExtractor } from "@/components/ui/Coincard";
 import MarketHeader from "@/components/market/MarketHeader";
 import MarketTabs from "@/components/market/MarketTabs";
 import { QueryStateMessage } from "@/components/ui/StateMessage";
@@ -11,6 +11,7 @@ import { useTabPressScrollToTop } from "@/hooks/useTabPressScrollToTop";
 import type { MarketTab } from "@/types/market";
 import type { Coin } from "@/types/coin";
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
+import { useRouter } from "expo-router";
 
 const contentContainerStyle = { paddingVertical: 16 };
 
@@ -23,6 +24,23 @@ export default function Market() {
   const { refresh, isRefreshing } = useMarketsRefresh();
 
   const listRef = useRef<FlashListRef<Coin>>(null);
+  const router = useRouter();
+  const onPressCoin = useCallback(
+    (coin: Coin) => {
+      router.push({ pathname: "/coinDetails/[id]", params: { id: coin.id } });
+    },
+    [router],
+  );
+  const renderItem = useCallback(
+    ({ item }: { item: Coin }) => (
+      <Coincard
+        coin={item}
+        draggable={tab === "favorites"}
+        onPress={onPressCoin}
+      />
+    ),
+    [onPressCoin, tab],
+  );
 
   useEffect(() => {
     listRef.current?.scrollToTop({ animated: false });
@@ -49,7 +67,7 @@ export default function Market() {
           ref={listRef}
           data={coins}
           keyExtractor={coinKeyExtractor}
-          renderItem={renderCoinItem}
+          renderItem={renderItem}
           onEndReached={loadMore}
           onEndReachedThreshold={0.5}
           maintainVisibleContentPosition={{ disabled: true }}
