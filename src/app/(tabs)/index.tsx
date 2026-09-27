@@ -4,7 +4,6 @@ import { useTabPressScrollToTop } from "@/hooks/useTabPressScrollToTop";
 import { useTopGainers } from "@/hooks/useTopGainers";
 import { useRef } from "react";
 import { Text, View, FlatList, ActivityIndicator } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import type { Coin } from "@/types/coin";
 
 export default function Index() {
@@ -31,7 +30,7 @@ export default function Index() {
   }
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1">
+    <View className="flex-1">
       <ScreenHeader title="Moedas em Alta" />
 
       <FlatList
@@ -42,6 +41,6 @@ export default function Index() {
         showsVerticalScrollIndicator={false}
         renderItem={renderCoinItem}
       />
-    </SafeAreaView>
+    </View>
   );
 }

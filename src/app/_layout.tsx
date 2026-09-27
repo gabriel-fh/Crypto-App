@@ -13,7 +13,9 @@ import {
 import { queryClient } from "@/service/query-client";
 import { queryPersistOptions } from "@/service/query-persister";
 import { colors } from "@/theme/colors";
-import { StatusBar } from "react-native";
+import { StatusBar, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import OfflineBanner from "@/components/ui/OfflineBanner";
 import "@/global.css";
 
 SplashScreen.preventAutoHideAsync();
@@ -26,6 +28,7 @@ const RootNavigator = () => {
     Montserrat_700Bold,
   });
 
+  const insets = useSafeAreaInsets();
   const isRestoring = useIsRestoring();
   const isReady = (fontsLoaded || fontError) && !isRestoring;
 
@@ -40,8 +43,9 @@ const RootNavigator = () => {
   }
 
   return (
-    <>
+    <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
       <StatusBar barStyle={"dark-content"} />
+      <OfflineBanner />
       <Stack
         screenOptions={{
           headerShown: false,
@@ -51,7 +55,7 @@ const RootNavigator = () => {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="coinDetails/[id]" />
       </Stack>
-    </>
+    </View>
   );
 }
 

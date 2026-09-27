@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { coinKeyExtractor, renderCoinItem } from "@/components/ui/Coincard";
 import MarketHeader from "@/components/market/MarketHeader";
 import MarketTabs from "@/components/market/MarketTabs";
@@ -28,7 +27,7 @@ export default function Market() {
   useTabPressScrollToTop(listRef);
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1">
+    <View className="flex-1">
       <MarketHeader />
       <MarketTabs value={tab} onChange={setTab} />
       {isLoading ? (
@@ -49,6 +48,6 @@ export default function Market() {
           ListFooterComponent={isFetchingMore ? <ActivityIndicator style={{ marginVertical: 16 }} /> : null}
         />
       )}
-    </SafeAreaView>
+    </View>
   );
 }

@@ -10,8 +10,7 @@ import { CHART_RANGE_DAYS } from "@/constants/chart";
 import type { ChartRange } from "@/types/coin";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, ScrollView, Text } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 
 export default function CoinDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -21,7 +20,7 @@ export default function CoinDetails() {
   const { change, changePercentage, isLoading: isChangeLoading } = usePeriodPriceChange(id, chartRange, coin);
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1">
+    <View className="flex-1">
       <CoinDetailsHeader
         name={coin?.name}
         symbol={coin?.symbol}
@@ -55,6 +54,6 @@ export default function CoinDetails() {
           />
         ) : null}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
