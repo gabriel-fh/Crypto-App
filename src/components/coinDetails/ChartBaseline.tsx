@@ -11,7 +11,7 @@ type ChartBaselineProps = {
   canvasWidth: number;
   xTicks: number[];
   xScale: Scale;
-  labelFont: SkFont;
+  labelFont: SkFont | null;
   formatLabel: (tick: number) => string;
 };
 
@@ -21,11 +21,13 @@ const ChartBaseline = ({ chartBounds, canvasWidth, xTicks, xScale, labelFont, fo
   return (
     <Group color={colors.outline} strokeWidth={2}>
       <Line p1={vec(0, bottom)} p2={vec(canvasWidth, bottom)} />
-      {xTicks.map((tick) => {
-        const labelWidth = measureTextWidth(labelFont, formatLabel(tick));
-        const x = getXAxisLabelLeft(xScale(tick), labelWidth, chartBounds) + labelWidth / 2;
-        return <Line key={tick} p1={vec(x, bottom)} p2={vec(x, bottom + BASELINE_TICK_LENGTH)} />;
-      })}
+      {labelFont == null
+        ? null
+        : xTicks.map((tick) => {
+            const labelWidth = measureTextWidth(labelFont, formatLabel(tick));
+            const x = getXAxisLabelLeft(xScale(tick), labelWidth, chartBounds) + labelWidth / 2;
+            return <Line key={tick} p1={vec(x, bottom)} p2={vec(x, bottom + BASELINE_TICK_LENGTH)} />;
+          })}
     </Group>
   );
 };
