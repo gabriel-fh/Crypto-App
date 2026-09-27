@@ -36,7 +36,13 @@ const CoinDetailsHeader = ({
 
   return (
     <View className="flex-row items-center gap-2.5 bg-background pb-2 pt-4 px-2">
-      <TouchableOpacity onPress={goBack} activeOpacity={0.7}>
+      <TouchableOpacity
+        onPress={goBack}
+        activeOpacity={0.7}
+        hitSlop={12}
+        accessibilityRole="button"
+        accessibilityLabel="Voltar"
+      >
         <MaterialCommunityIcons name="chevron-left" size={26} color={colors.ink.DEFAULT} />
       </TouchableOpacity>
 
@@ -48,13 +54,20 @@ const CoinDetailsHeader = ({
             contentFit="contain"
             cachePolicy="disk"
             transition={150}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
           />
         ) : (
-          <View className="h-7 w-7 rounded-full bg-outline" />
+          <View className="h-7 w-7 rounded-full bg-outline" importantForAccessibility="no-hide-descendants" />
         )}
 
-        <View className="min-w-0 shrink flex-row items-center gap-1.5">
-          <Text className="shrink font-semibold text-lg text-ink" numberOfLines={1} accessibilityRole="header">
+        <View
+          className="min-w-0 shrink flex-row items-center gap-1.5"
+          accessible
+          accessibilityRole="header"
+          accessibilityLabel={[name, symbol?.toUpperCase()].filter(Boolean).join(", ")}
+        >
+          <Text className="shrink font-semibold text-lg text-ink" numberOfLines={1}>
             {name ?? ""}
           </Text>
 
@@ -65,7 +78,15 @@ const CoinDetailsHeader = ({
           )}
         </View>
 
-        <TouchableOpacity onPress={onToggleFavorite} activeOpacity={0.7} className="shrink-0">
+        <TouchableOpacity
+          onPress={onToggleFavorite}
+          activeOpacity={0.7}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel={isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+          accessibilityState={{ selected: isFavorite }}
+          className="shrink-0"
+        >
           <MaterialCommunityIcons
             name={isFavorite ? "star" : "star-outline"}
             size={22}
@@ -76,6 +97,9 @@ const CoinDetailsHeader = ({
 
       <Pressable
         onPress={onComparePress}
+        accessibilityRole="button"
+        accessibilityLabel="Comparar"
+        accessibilityHint="Compara esta moeda com outra"
         className="shrink-0 flex-row items-center gap-1.5 rounded-full bg-primary-subtle px-3 py-1.5 active:opacity-70"
       >
         <MaterialCommunityIcons name="swap-horizontal-circle" size={20} color={colors.primary.DEFAULT} />
