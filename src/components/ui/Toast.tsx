@@ -15,7 +15,7 @@ const Toast = () => {
       entering={FadeInUp.duration(220)}
       exiting={FadeOutUp.duration(180)}
       accessibilityLiveRegion="polite"
-      className="absolute inset-x-0 top-0 z-10 px-4 pt-2"
+      className="absolute inset-x-0 top-7 z-10 px-4 pt-2"
     >
       <Pressable
         onPress={hideToast}
@@ -23,8 +23,10 @@ const Toast = () => {
         accessibilityLabel="Fechar aviso"
         className="flex-row items-center gap-2 rounded-xl bg-brand-dark px-4 py-3"
       >
-        {toast.icon ? <Feather name={toast.icon} size={14} color={colors.surface} /> : null}
-        <Text className="flex-1 font-medium text-xs text-surface">{toast.message}</Text>
+        {toast.icon ? <Feather name={toast.icon} size={20} color={colors.surface} /> : null}
+        <Text className="flex-1 font-medium text-sm text-surface">
+          {toast.message}
+        </Text>
       </Pressable>
     </Animated.View>
   );

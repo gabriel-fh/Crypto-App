@@ -18,6 +18,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import OfflineBanner from "@/components/ui/OfflineBanner";
 import RouteErrorFallback from "@/components/ui/RouteErrorFallback";
 import Toast from "@/components/ui/Toast";
+import { useIsOnline } from "@/hooks/useIsOnline";
 import type { ErrorBoundaryProps } from "expo-router";
 import "@/global.css";
 
@@ -36,6 +37,7 @@ const RootNavigator = () => {
   });
 
   const insets = useSafeAreaInsets();
+  const isOnline = useIsOnline();
   const isRestoring = useIsRestoring();
   const isReady = (fontsLoaded || fontError) && !isRestoring;
 
@@ -50,8 +52,8 @@ const RootNavigator = () => {
   }
 
   return (
-    <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      <StatusBar barStyle={"dark-content"} />
+    <View className="flex-1" style={{ paddingTop: insets.top, backgroundColor: isOnline ? colors.background : colors["brand-dark"] }}>
+      <StatusBar barStyle={isOnline ? "dark-content" : "light-content"} />
       <OfflineBanner />
       <Stack
         screenOptions={{

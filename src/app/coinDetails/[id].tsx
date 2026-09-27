@@ -7,6 +7,7 @@ import { QueryStateMessage } from "@/components/ui/StateMessage";
 import { useCoinById } from "@/hooks/useCoinById";
 import { useCoinDetailsRefresh } from "@/hooks/useCoinDetailsRefresh";
 import { usePeriodPriceChange } from "@/hooks/usePeriodPriceChange";
+import { useUnavailableChartRanges } from "@/hooks/useUnavailableChartRanges";
 import { CURRENCY } from "@/constants/api";
 import { CHART_RANGE_DAYS } from "@/constants/chart";
 import type { ChartRange } from "@/types/coin";
@@ -26,6 +27,7 @@ export default function CoinDetails() {
   const [chartRange, setChartRange] = useState<ChartRange>("24h");
   const { change, changePercentage, isLoading: isChangeLoading } = usePeriodPriceChange(id, chartRange, coin);
   const { refresh, isRefreshing } = useCoinDetailsRefresh(id, CHART_RANGE_DAYS[chartRange]);
+  const unavailableRanges = useUnavailableChartRanges(id);
 
   if (state !== "ok" || coin == null) {
     return (
@@ -68,7 +70,7 @@ export default function CoinDetails() {
         />
 
         <CoinChart id={id} days={CHART_RANGE_DAYS[chartRange]} />
-        <ChartRangeFilter value={chartRange} onChange={setChartRange} />
+        <ChartRangeFilter value={chartRange} onChange={setChartRange} unavailable={unavailableRanges} />
         <CoinMarketStats
           marketCap={coin.market_data.market_cap[CURRENCY]}
           volume={coin.market_data.total_volume[CURRENCY]}
