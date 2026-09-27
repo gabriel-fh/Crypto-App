@@ -17,6 +17,7 @@ import { StatusBar, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import OfflineBanner from "@/components/ui/OfflineBanner";
 import RouteErrorFallback from "@/components/ui/RouteErrorFallback";
+import Toast from "@/components/ui/Toast";
 import type { ErrorBoundaryProps } from "expo-router";
 import "@/global.css";
 
@@ -61,6 +62,7 @@ const RootNavigator = () => {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="coinDetails/[id]" />
       </Stack>
+      <Toast />
     </View>
   );
 }

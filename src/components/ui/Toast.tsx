@@ -1,0 +1,33 @@
+import Feather from "@expo/vector-icons/Feather";
+import { Pressable, Text } from "react-native";
+import Animated, { FadeInUp, FadeOutUp } from "react-native-reanimated";
+import { useToast } from "@/hooks/useToast";
+import { colors } from "@/theme/colors";
+import { hideToast } from "@/utils/toast";
+
+const Toast = () => {
+  const toast = useToast();
+
+  if (toast === null) return null;
+
+  return (
+    <Animated.View
+      entering={FadeInUp.duration(220)}
+      exiting={FadeOutUp.duration(180)}
+      accessibilityLiveRegion="polite"
+      className="absolute inset-x-0 top-0 z-10 px-4 pt-2"
+    >
+      <Pressable
+        onPress={hideToast}
+        accessibilityRole="button"
+        accessibilityLabel="Fechar aviso"
+        className="flex-row items-center gap-2 rounded-xl bg-brand-dark px-4 py-3"
+      >
+        {toast.icon ? <Feather name={toast.icon} size={14} color={colors.surface} /> : null}
+        <Text className="flex-1 font-medium text-xs text-surface">{toast.message}</Text>
+      </Pressable>
+    </Animated.View>
+  );
+};
+
+export default Toast;
