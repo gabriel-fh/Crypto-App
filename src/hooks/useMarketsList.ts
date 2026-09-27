@@ -3,6 +3,7 @@ import type { Coin } from "@/types/coin";
 import type { MarketTab } from "@/types/market";
 import { resolveQueryState } from "@/utils/queryState";
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { useFavoriteIds } from "@/store/favorites.store";
 import { useCallback, useMemo } from "react";
 
 const change = (coin: Coin) => coin.price_change_percentage_24h ?? 0;
@@ -16,15 +17,18 @@ const dedupe = (coins: Coin[]) => {
   });
 };
 
-const filterByTab = (coins: Coin[], tab: MarketTab) => {
+const filterByTab = (coins: Coin[], tab: MarketTab, favoriteIds: string[]) => {
   if (tab === "gainers") return coins.filter((c) => change(c) > 0).sort((a, b) => change(b) - change(a));
   if (tab === "losers") return coins.filter((c) => change(c) < 0).sort((a, b) => change(a) - change(b));
+  if (tab === "favorites") return coins.filter((c) => favoriteIds.includes(c.id));
   return coins;
 };
 
 export const useMarketsList = (tab: MarketTab) => {
   const { data, isPaused, isError, error, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useInfiniteQuery(coinsMarketsInfiniteQuery);
+
+  const favoriteIds = useFavoriteIds();
 
   const isPaginated = tab === "all";
 
@@ -33,7 +37,7 @@ export const useMarketsList = (tab: MarketTab) => {
     return isPaginated ? dedupe(data.pages.flat()) : (data.pages[0] ?? []);
   }, [data, isPaginated]);
 
-  const coins = useMemo(() => filterByTab(pool, tab), [pool, tab]);
+  const coins = useMemo(() => filterByTab(pool, tab, favoriteIds), [pool, tab, favoriteIds]);
 
   const loadMore = useCallback(() => {
     if (!isPaginated || !hasNextPage || isFetchingNextPage) return;

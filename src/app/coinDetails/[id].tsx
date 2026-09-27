@@ -8,6 +8,7 @@ import { useCoinById } from "@/hooks/useCoinById";
 import { useCoinDetailsRefresh } from "@/hooks/useCoinDetailsRefresh";
 import { usePeriodPriceChange } from "@/hooks/usePeriodPriceChange";
 import { useUnavailableChartRanges } from "@/hooks/useUnavailableChartRanges";
+import { useIsFavorite, useToggleFavorite } from "@/store/favorites.store";
 import { CURRENCY } from "@/constants/api";
 import { CHART_RANGES, CHART_RANGE_DAYS } from "@/constants/chart";
 import type { ChartRange } from "@/types/coin";
@@ -23,7 +24,8 @@ export { default as ErrorBoundary } from "@/components/ui/RouteErrorFallback";
 export default function CoinDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { coin, state } = useCoinById(id);
-  const [isFavorite, setIsFavorite] = useState(false);
+  const isFavorite = useIsFavorite(id);
+  const toggleFavorite = useToggleFavorite();
   const [chartRange, setChartRange] = useState<ChartRange>("24h");
   const { change, changePercentage, isLoading: isChangeLoading } = usePeriodPriceChange(id, chartRange, coin);
   const { refresh, isRefreshing } = useCoinDetailsRefresh(id, CHART_RANGE_DAYS[chartRange]);
@@ -35,7 +37,7 @@ export default function CoinDetails() {
       <View className="flex-1">
         <CoinDetailsHeader
           isFavorite={isFavorite}
-          onToggleFavorite={() => setIsFavorite((current) => !current)}
+          onToggleFavorite={() => toggleFavorite(id)}
         />
         {state === "loading" ? (
           <View className="flex-1 items-center justify-center">
@@ -59,7 +61,7 @@ export default function CoinDetails() {
         symbol={coin.symbol}
         image={coin.image.small}
         isFavorite={isFavorite}
-        onToggleFavorite={() => setIsFavorite((current) => !current)}
+        onToggleFavorite={() => toggleFavorite(id)}
       />
 
       <ScrollView
