@@ -24,7 +24,11 @@ export default function Index() {
 
       {state === "loading" ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color={colors.primary.DEFAULT} />
+          <ActivityIndicator
+            color={colors.primary.DEFAULT}
+            accessibilityLabel="Carregando as moedas em alta"
+            accessibilityLiveRegion="polite"
+          />
         </View>
       ) : state === "ok" ? (
         <FlatList

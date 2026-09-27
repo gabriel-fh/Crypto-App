@@ -30,7 +30,7 @@ const CoinPriceSummary = ({ price, change, changePercentage, isChangeLoading = f
           {formatCurrency(price)}
         </Text>
       ) : (
-        <View className="h-8 w-44 rounded-md bg-outline" />
+        <View className="h-8 w-44 rounded-md bg-outline" accessible accessibilityLabel="Carregando o preço" />
       )}
 
       {isChangeLoading ? (

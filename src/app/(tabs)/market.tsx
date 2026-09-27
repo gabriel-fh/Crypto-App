@@ -36,7 +36,11 @@ export default function Market() {
       <MarketTabs value={tab} onChange={setTab} />
       {state === "loading" ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color={colors.primary.DEFAULT} />
+          <ActivityIndicator
+            color={colors.primary.DEFAULT}
+            accessibilityLabel="Carregando as moedas"
+            accessibilityLiveRegion="polite"
+          />
         </View>
       ) : state !== "ok" ? (
         <QueryStateMessage state={state} onRetry={refresh} />
@@ -53,7 +57,11 @@ export default function Market() {
           contentContainerStyle={contentContainerStyle}
           onRefresh={refresh}
           refreshing={isRefreshing}
-          ListFooterComponent={isFetchingMore ? <ActivityIndicator style={{ marginVertical: 16 }} /> : null}
+          ListFooterComponent={
+            isFetchingMore ? (
+              <ActivityIndicator style={{ marginVertical: 16 }} accessible accessibilityLabel="Carregando mais moedas" />
+            ) : null
+          }
         />
       )}
     </View>

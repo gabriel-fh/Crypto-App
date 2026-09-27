@@ -7,7 +7,7 @@ import { useCoinChart } from "@/hooks/useCoinChart";
 import { colors } from "@/theme/colors";
 import type { ChartDays } from "@/types/coin";
 import { downsampleChartPoints } from "@/utils/downsample";
-import { formatChartTick } from "@/utils/format";
+import { formatChartTick, formatCurrency } from "@/utils/format";
 import { Shadow } from "@shopify/react-native-skia";
 import { useMemo } from "react";
 import { ActivityIndicator, useWindowDimensions, View } from "react-native";
@@ -21,19 +21,35 @@ const PIXELS_PER_POINT = 2;
 type CoinChartProps = {
   id: string;
   days?: ChartDays;
+  rangeLabel?: string;
 };
 
-const CoinChart = ({ id, days = 1 }: CoinChartProps) => {
+const CoinChart = ({ id, days = 1, rangeLabel }: CoinChartProps) => {
   const { points, state, refetch } = useCoinChart(id, days);
   const { width } = useWindowDimensions();
   const data = useMemo(() => downsampleChartPoints(points, Math.round(width / PIXELS_PER_POINT)), [points, width]);
   const { labelFont, tickFont, status: fontsStatus } = useChartFonts();
   const formatTick = (timestamp: number) => formatChartTick(timestamp, days);
 
+  const chartLabel = useMemo(() => {
+    if (data.length === 0) return "";
+    const prices = data.map((point) => point.price);
+    const parts = [
+      rangeLabel ? `Gráfico de preço, ${rangeLabel.toLocaleLowerCase()}` : "Gráfico de preço",
+      `abre em ${formatCurrency(prices[0])} e fecha em ${formatCurrency(prices[prices.length - 1])}`,
+      `mínima de ${formatCurrency(Math.min(...prices))} e máxima de ${formatCurrency(Math.max(...prices))}`,
+    ];
+    return `${parts.join(", ")}.`;
+  }, [data, rangeLabel]);
+
   if (state === "loading" || fontsStatus === "loading") {
     return (
       <View style={{ height: CHART_HEIGHT }} className="items-center justify-center">
-        <ActivityIndicator color={colors.primary.DEFAULT} />
+        <ActivityIndicator
+          color={colors.primary.DEFAULT}
+          accessibilityLabel="Carregando o gráfico"
+          accessibilityLiveRegion="polite"
+        />
       </View>
     );
   }
@@ -47,7 +63,7 @@ const CoinChart = ({ id, days = 1 }: CoinChartProps) => {
   }
 
   return (
-    <View style={{ height: CHART_HEIGHT }}>
+    <View style={{ height: CHART_HEIGHT }} accessible accessibilityRole="image" accessibilityLabel={chartLabel}>
       <CartesianChart
         data={data}
         xKey="timestamp"

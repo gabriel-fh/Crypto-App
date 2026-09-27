@@ -9,7 +9,7 @@ import { useCoinDetailsRefresh } from "@/hooks/useCoinDetailsRefresh";
 import { usePeriodPriceChange } from "@/hooks/usePeriodPriceChange";
 import { useUnavailableChartRanges } from "@/hooks/useUnavailableChartRanges";
 import { CURRENCY } from "@/constants/api";
-import { CHART_RANGE_DAYS } from "@/constants/chart";
+import { CHART_RANGES, CHART_RANGE_DAYS } from "@/constants/chart";
 import type { ChartRange } from "@/types/coin";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
@@ -28,6 +28,7 @@ export default function CoinDetails() {
   const { change, changePercentage, isLoading: isChangeLoading } = usePeriodPriceChange(id, chartRange, coin);
   const { refresh, isRefreshing } = useCoinDetailsRefresh(id, CHART_RANGE_DAYS[chartRange]);
   const unavailableRanges = useUnavailableChartRanges(id);
+  const chartRangeLabel = CHART_RANGES.find((range) => range.key === chartRange)?.spokenLabel;
 
   if (state !== "ok" || coin == null) {
     return (
@@ -38,7 +39,11 @@ export default function CoinDetails() {
         />
         {state === "loading" ? (
           <View className="flex-1 items-center justify-center">
-            <ActivityIndicator color={colors.primary.DEFAULT} />
+            <ActivityIndicator
+              color={colors.primary.DEFAULT}
+              accessibilityLabel="Carregando a moeda"
+              accessibilityLiveRegion="polite"
+            />
           </View>
         ) : (
           <QueryStateMessage state={state === "ok" ? "error-empty" : state} onRetry={refresh} />
@@ -69,7 +74,7 @@ export default function CoinDetails() {
           isChangeLoading={isChangeLoading}
         />
 
-        <CoinChart id={id} days={CHART_RANGE_DAYS[chartRange]} />
+        <CoinChart id={id} days={CHART_RANGE_DAYS[chartRange]} rangeLabel={chartRangeLabel} />
         <ChartRangeFilter value={chartRange} onChange={setChartRange} unavailable={unavailableRanges} />
         <CoinMarketStats
           marketCap={coin.market_data.market_cap[CURRENCY]}
