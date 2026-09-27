@@ -48,10 +48,10 @@ const MarketTabs = ({ value, onChange }: MarketTabsProps) => {
 
   return (
     <View className="mx-4 border-b border-outline">
-      <Text className="font-semibold text-2xl text-ink my-3" numberOfLines={1}>
-        Moedas{" "}
+      <Text className="font-semibold text-2xl text-ink my-3" numberOfLines={1} accessibilityRole="header">
+        Moedas
       </Text>
-      <View className="flex-row gap-7">
+      <View className="flex-row gap-7" accessibilityRole="tablist">
         {MARKET_TABS.map((tab) => {
           const active = tab.key === value;
           return (
@@ -60,6 +60,9 @@ const MarketTabs = ({ value, onChange }: MarketTabsProps) => {
               onPress={() => onChange(tab.key)}
               onLayout={(e) => handleLayout(tab.key, e)}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              accessibilityRole="tab"
+              accessibilityLabel={tab.label}
+              accessibilityState={{ selected: active }}
               className="pb-1.5"
             >
               <Text className={`font-semibold ${active ? "text-primary" : "text-ink-muted"}`}>{tab.label}</Text>
@@ -68,7 +71,12 @@ const MarketTabs = ({ value, onChange }: MarketTabsProps) => {
         })}
       </View>
 
-      <Animated.View className="absolute -bottom-px left-0 h-[3px] rounded-sm bg-primary" style={indicatorStyle} />
+      <Animated.View
+        className="absolute -bottom-px left-0 h-[3px] rounded-sm bg-primary"
+        style={indicatorStyle}
+        importantForAccessibility="no-hide-descendants"
+        accessibilityElementsHidden
+      />
     </View>
   );
 };
