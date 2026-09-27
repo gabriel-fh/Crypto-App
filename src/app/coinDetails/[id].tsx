@@ -16,6 +16,9 @@ import { ActivityIndicator, RefreshControl, ScrollView, View } from "react-nativ
 import { colors } from "@/theme/colors";
 import { refreshControlTheme } from "@/theme/refreshControl";
 
+
+export { default as ErrorBoundary } from "@/components/ui/RouteErrorFallback";
+
 export default function CoinDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { coin, state } = useCoinById(id);

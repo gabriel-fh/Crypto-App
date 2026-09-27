@@ -16,9 +16,15 @@ import { colors } from "@/theme/colors";
 import { StatusBar, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import OfflineBanner from "@/components/ui/OfflineBanner";
+import RouteErrorFallback from "@/components/ui/RouteErrorFallback";
+import type { ErrorBoundaryProps } from "expo-router";
 import "@/global.css";
 
 SplashScreen.preventAutoHideAsync();
+
+export function ErrorBoundary(props: ErrorBoundaryProps) {
+  return <RouteErrorFallback {...props} applyTopInset />;
+}
 
 const RootNavigator = () => {
   const [fontsLoaded, fontError] = useFonts({

@@ -20,6 +20,12 @@ const COPY: Record<EmptyQueryState, Omit<StateMessageProps, "onAction">> = {
     title: "Você está sem internet",
     description: "Não há dados salvos para mostrar aqui. Conecte-se para carregar as cotações.",
   },
+  "rate-limit-empty": {
+    icon: "clock",
+    title: "Muitas consultas seguidas",
+    description: "A CoinGecko limita quantas buscas podemos fazer por minuto. Aguarde um instante e tente de novo.",
+    actionLabel: "Tentar de novo",
+  },
   "error-empty": {
     icon: "alert-circle",
     title: "Não foi possível carregar",
@@ -38,11 +44,11 @@ const StateMessage = ({ icon, title, description, actionLabel, onAction }: State
       <Feather name={icon} size={28} color={colors.primary.DEFAULT} />
     </View>
 
-    <Text className="text-center font-semibold text-lg text-ink" accessibilityRole="header">
+    <Text className="w-full text-center font-semibold text-lg text-ink" accessibilityRole="header">
       {title}
     </Text>
 
-    <Text className="text-center font-sans text-sm text-ink-muted">{description}</Text>
+    <Text className="w-full text-center font-sans text-sm text-ink-muted">{description}</Text>
 
     {onAction && actionLabel ? (
       <TouchableOpacity
