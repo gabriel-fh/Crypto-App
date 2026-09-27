@@ -11,6 +11,13 @@ type CoinPriceSummaryProps = {
 
 const CoinPriceSummary = ({ price, change, changePercentage, isChangeLoading = false }: CoinPriceSummaryProps) => {
   const isUp = (changePercentage ?? change ?? 0) >= 0;
+  const changeLabel = [
+    isUp ? "Alta de" : "Queda de",
+    change != null ? formatCurrency(Math.abs(change)) : null,
+    changePercentage != null ? `${formatPercent(Math.abs(changePercentage))} no período` : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <View className="flex-row flex-wrap items-baseline gap-x-2 pb-3 pt-1 px-4">
@@ -34,7 +41,7 @@ const CoinPriceSummary = ({ price, change, changePercentage, isChangeLoading = f
           accessibilityLabel="Carregando variação do período"
         />
       ) : (change != null || changePercentage != null) && (
-        <Text className={`font-medium text-base ${isUp ? "text-up" : "text-down"}`}>
+        <Text className={`font-medium text-base ${isUp ? "text-up" : "text-down"}`} accessibilityLabel={changeLabel}>
           {change != null && formatSignedDecimal(change)}
           {change != null && changePercentage != null && " "}
           {changePercentage != null && `(${formatPercent(changePercentage)})`}

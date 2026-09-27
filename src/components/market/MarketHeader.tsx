@@ -14,11 +14,20 @@ const MarketHeader = ({ onSearchPress }: MarketHeaderProps) => {
   const isUp = (change ?? 0) >= 0;
   const label = isUp ? "Mercado em alta" : "Mercado em baixa";
   const formatted = change != null ? `${isUp ? "+" : "-"}${Math.abs(change).toFixed(2)}%` : "";
+  const headerLabel = isLoading
+    ? "Carregando mercado"
+    : [label, change != null ? `${Math.abs(change).toFixed(2)}% nas últimas 24 horas` : null].filter(Boolean).join(", ");
 
   return (
     <View className="flex-row items-center justify-between bg-background px-4 pb-1 pt-4">
       <View className="mr-3 min-w-0 flex-1">
-        <Text className="font-semibold text-2xl text-ink" numberOfLines={1} accessibilityRole="header">
+        <Text
+          className="font-semibold text-2xl text-ink"
+          numberOfLines={1}
+          accessibilityRole="header"
+          accessibilityLabel={headerLabel}
+          accessibilityLiveRegion="polite"
+        >
           {isLoading ? "Carregando mercado..." : label}
           {!isLoading && change != null && (
             <Text className={isUp ? "font-semibold text-xl text-up" : "font-semibold text-xl text-down"}>
@@ -27,7 +36,9 @@ const MarketHeader = ({ onSearchPress }: MarketHeaderProps) => {
             </Text>
           )}
         </Text>
-        <Text className="mt-1 font-medium text-sm text-ink-muted">Nas últimas 24 horas</Text>
+        <Text className="mt-1 font-medium text-sm text-ink-muted" importantForAccessibility="no">
+          Nas últimas 24 horas
+        </Text>
       </View>
 
       <TouchableOpacity onPress={onSearchPress} activeOpacity={0.7} hitSlop={12} accessibilityRole="button" accessibilityLabel="Buscar moedas">
