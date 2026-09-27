@@ -16,7 +16,7 @@ export const usePeriodPriceChange = (
   range: ChartRange,
   coin?: Pick<CoinDetailsResponse, "market_data">,
 ): PriceChange => {
-  const { points, isLoading } = useCoinChart(id, CHART_RANGE_DAYS[range]);
+  const { points, state } = useCoinChart(id, CHART_RANGE_DAYS[range]);
 
   if (range === "24h") {
     if (!coin) return EMPTY_CHANGE;
@@ -27,7 +27,7 @@ export const usePeriodPriceChange = (
     };
   }
 
-  if (isLoading) return { ...EMPTY_CHANGE, isLoading: true };
+  if (state === "loading") return { ...EMPTY_CHANGE, isLoading: true };
 
   const startPrice = points[0]?.price;
   const currentPrice = coin?.market_data.current_price[CURRENCY] ?? points.at(-1)?.price;

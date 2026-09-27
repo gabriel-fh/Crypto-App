@@ -1,8 +1,9 @@
 import { coinsMarketsInfiniteQuery } from "@/service/queries/coins.queries";
+import { resolveQueryState } from "@/utils/queryState";
 import { useInfiniteQuery } from "@tanstack/react-query";
 
 export function useTopGainers() {
-  return useInfiniteQuery({
+  const { data, isPaused, isError, error } = useInfiniteQuery({
     ...coinsMarketsInfiniteQuery,
     select: (data) =>
       data.pages[0]
@@ -10,4 +11,9 @@ export function useTopGainers() {
         .sort((a, b) => b.price_change_percentage_24h! - a.price_change_percentage_24h!)
         .slice(0, 10),
   });
+
+  return {
+    coins: data,
+    state: resolveQueryState({ hasData: data != null, isPaused, isError, error }),
+  };
 }

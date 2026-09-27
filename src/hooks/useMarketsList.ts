@@ -1,6 +1,7 @@
 import { coinsMarketsInfiniteQuery } from "@/service/queries/coins.queries";
 import type { Coin } from "@/types/coin";
 import type { MarketTab } from "@/types/market";
+import { resolveQueryState } from "@/utils/queryState";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 
@@ -22,7 +23,7 @@ const filterByTab = (coins: Coin[], tab: MarketTab) => {
 };
 
 export const useMarketsList = (tab: MarketTab) => {
-  const { data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
+  const { data, isPaused, isError, error, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useInfiniteQuery(coinsMarketsInfiniteQuery);
 
   const isPaginated = tab === "all";
@@ -41,8 +42,7 @@ export const useMarketsList = (tab: MarketTab) => {
 
   return {
     coins,
-    isLoading,
-    isError,
+    state: resolveQueryState({ hasData: data != null, isPaused, isError, error }),
     refetch,
     loadMore,
     isFetchingMore: isPaginated && isFetchingNextPage,

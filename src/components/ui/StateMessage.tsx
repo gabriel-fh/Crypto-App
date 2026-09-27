@@ -19,7 +19,6 @@ const COPY: Record<EmptyQueryState, Omit<StateMessageProps, "onAction">> = {
     icon: "wifi-off",
     title: "Você está sem internet",
     description: "Não há dados salvos para mostrar aqui. Conecte-se para carregar as cotações.",
-    actionLabel: "Tentar de novo",
   },
   "error-empty": {
     icon: "alert-circle",

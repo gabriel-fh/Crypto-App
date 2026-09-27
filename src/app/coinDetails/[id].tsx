@@ -3,35 +3,62 @@ import CoinDetailsHeader from "@/components/coinDetails/CoinDetailsHeader";
 import CoinMarketStats from "@/components/coinDetails/CoinMarketStats";
 import ChartRangeFilter from "@/components/coinDetails/ChartRangeFilter";
 import CoinPriceSummary from "@/components/coinDetails/CoinPriceSummary";
+import { QueryStateMessage } from "@/components/ui/StateMessage";
 import { useCoinById } from "@/hooks/useCoinById";
+import { useCoinDetailsRefresh } from "@/hooks/useCoinDetailsRefresh";
 import { usePeriodPriceChange } from "@/hooks/usePeriodPriceChange";
 import { CURRENCY } from "@/constants/api";
 import { CHART_RANGE_DAYS } from "@/constants/chart";
 import type { ChartRange } from "@/types/coin";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, RefreshControl, ScrollView, View } from "react-native";
+import { colors } from "@/theme/colors";
+import { refreshControlTheme } from "@/theme/refreshControl";
 
 export default function CoinDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { coin, isLoading, isError, refetch } = useCoinById(id);
+  const { coin, state } = useCoinById(id);
   const [isFavorite, setIsFavorite] = useState(false);
   const [chartRange, setChartRange] = useState<ChartRange>("24h");
   const { change, changePercentage, isLoading: isChangeLoading } = usePeriodPriceChange(id, chartRange, coin);
+  const { refresh, isRefreshing } = useCoinDetailsRefresh(id, CHART_RANGE_DAYS[chartRange]);
+
+  if (state !== "ok" || coin == null) {
+    return (
+      <View className="flex-1">
+        <CoinDetailsHeader
+          isFavorite={isFavorite}
+          onToggleFavorite={() => setIsFavorite((current) => !current)}
+        />
+        {state === "loading" ? (
+          <View className="flex-1 items-center justify-center">
+            <ActivityIndicator color={colors.primary.DEFAULT} />
+          </View>
+        ) : (
+          <QueryStateMessage state={state === "ok" ? "error-empty" : state} onRetry={refresh} />
+        )}
+      </View>
+    );
+  }
 
   return (
     <View className="flex-1">
       <CoinDetailsHeader
-        name={coin?.name}
-        symbol={coin?.symbol}
-        image={coin?.image.small}
+        name={coin.name}
+        symbol={coin.symbol}
+        image={coin.image.small}
         isFavorite={isFavorite}
         onToggleFavorite={() => setIsFavorite((current) => !current)}
       />
 
-      <ScrollView className="flex-1" contentContainerStyle={{ flexGrow: 1 }}>
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{ flexGrow: 1 }}
+        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={refresh} {...refreshControlTheme} />}
+      >
         <CoinPriceSummary
-          price={coin?.market_data.current_price[CURRENCY]}
+          price={coin.market_data.current_price[CURRENCY]}
           change={change}
           changePercentage={changePercentage}
           isChangeLoading={isChangeLoading}
@@ -39,20 +66,12 @@ export default function CoinDetails() {
 
         <CoinChart id={id} days={CHART_RANGE_DAYS[chartRange]} />
         <ChartRangeFilter value={chartRange} onChange={setChartRange} />
-        {isLoading ? (
-          <ActivityIndicator style={{ marginVertical: 16 }} />
-        ) : isError && !coin ? (
-          <Text className="font-sans text-ink" onPress={() => refetch()}>
-            Erro. Toque para tentar de novo.
-          </Text>
-        ) : coin ? (
-          <CoinMarketStats
-            marketCap={coin.market_data.market_cap[CURRENCY]}
-            volume={coin.market_data.total_volume[CURRENCY]}
-            circulatingSupply={coin.market_data.circulating_supply}
-            rank={coin.market_cap_rank}
-          />
-        ) : null}
+        <CoinMarketStats
+          marketCap={coin.market_data.market_cap[CURRENCY]}
+          volume={coin.market_data.total_volume[CURRENCY]}
+          circulatingSupply={coin.market_data.circulating_supply}
+          rank={coin.market_cap_rank}
+        />
       </ScrollView>
     </View>
   );

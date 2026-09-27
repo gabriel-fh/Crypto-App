@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
 import { coinKeyExtractor, renderCoinItem } from "@/components/ui/Coincard";
 import MarketHeader from "@/components/market/MarketHeader";
 import MarketTabs from "@/components/market/MarketTabs";
+import { QueryStateMessage } from "@/components/ui/StateMessage";
+import { colors } from "@/theme/colors";
 import { useMarketsList } from "@/hooks/useMarketsList";
+import { useMarketsRefresh } from "@/hooks/useMarketsRefresh";
 import { useTabPressScrollToTop } from "@/hooks/useTabPressScrollToTop";
 import type { MarketTab } from "@/types/market";
 import type { Coin } from "@/types/coin";
@@ -16,7 +19,8 @@ const ItemSeparator = () => <View className="h-3" />;
 export default function Market() {
   const [tab, setTab] = useState<MarketTab>("all");
 
-  const { coins, isLoading, isError, refetch, loadMore, isFetchingMore } = useMarketsList(tab);
+  const { coins, state, loadMore, isFetchingMore } = useMarketsList(tab);
+  const { refresh, isRefreshing } = useMarketsRefresh();
 
   const listRef = useRef<FlashListRef<Coin>>(null);
 
@@ -30,10 +34,12 @@ export default function Market() {
     <View className="flex-1">
       <MarketHeader />
       <MarketTabs value={tab} onChange={setTab} />
-      {isLoading ? (
-        <ActivityIndicator style={{ marginVertical: 16 }} />
-      ) : isError && coins.length === 0 ? (
-        <Text onPress={() => refetch()}>Erro. Toque para tentar de novo.</Text>
+      {state === "loading" ? (
+        <View className="flex-1 items-center justify-center">
+          <ActivityIndicator color={colors.primary.DEFAULT} />
+        </View>
+      ) : state !== "ok" ? (
+        <QueryStateMessage state={state} onRetry={refresh} />
       ) : (
         <FlashList
           ref={listRef}
@@ -45,6 +51,8 @@ export default function Market() {
           maintainVisibleContentPosition={{ disabled: true }}
           ItemSeparatorComponent={ItemSeparator}
           contentContainerStyle={contentContainerStyle}
+          onRefresh={refresh}
+          refreshing={isRefreshing}
           ListFooterComponent={isFetchingMore ? <ActivityIndicator style={{ marginVertical: 16 }} /> : null}
         />
       )}

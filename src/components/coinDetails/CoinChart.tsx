@@ -1,6 +1,7 @@
 import ChartBaseline, { BASELINE_TICK_LENGTH } from "@/components/coinDetails/ChartBaseline";
 import ChartExtremeLabels, { EXTREME_LABEL_SPACE } from "@/components/coinDetails/ChartExtremeLabels";
 import { createXAxisLabelRenderer } from "@/components/coinDetails/chartXAxisLabelRenderer";
+import { QueryStateMessage } from "@/components/ui/StateMessage";
 import { useChartFonts } from "@/hooks/useChartFonts";
 import { useCoinChart } from "@/hooks/useCoinChart";
 import { colors } from "@/theme/colors";
@@ -9,7 +10,7 @@ import { downsampleChartPoints } from "@/utils/downsample";
 import { formatChartTick } from "@/utils/format";
 import { Shadow } from "@shopify/react-native-skia";
 import { useMemo } from "react";
-import { ActivityIndicator, Text, useWindowDimensions, View } from "react-native";
+import { ActivityIndicator, useWindowDimensions, View } from "react-native";
 import { CartesianChart, Line } from "victory-native";
 
 const CHART_HEIGHT = 460;
@@ -23,13 +24,13 @@ type CoinChartProps = {
 };
 
 const CoinChart = ({ id, days = 1 }: CoinChartProps) => {
-  const { points, isLoading, refetch } = useCoinChart(id, days);
+  const { points, state, refetch } = useCoinChart(id, days);
   const { width } = useWindowDimensions();
   const data = useMemo(() => downsampleChartPoints(points, Math.round(width / PIXELS_PER_POINT)), [points, width]);
   const { labelFont, tickFont, status: fontsStatus } = useChartFonts();
   const formatTick = (timestamp: number) => formatChartTick(timestamp, days);
 
-  if (isLoading || fontsStatus === "loading") {
+  if (state === "loading" || fontsStatus === "loading") {
     return (
       <View style={{ height: CHART_HEIGHT }} className="items-center justify-center">
         <ActivityIndicator color={colors.primary.DEFAULT} />
@@ -37,12 +38,10 @@ const CoinChart = ({ id, days = 1 }: CoinChartProps) => {
     );
   }
 
-  if (data.length === 0) {
+  if (state !== "ok" || data.length === 0) {
     return (
-      <View style={{ height: CHART_HEIGHT }} className="items-center justify-center">
-        <Text className="font-sans text-ink-muted" onPress={() => refetch()}>
-          Erro ao carregar o gráfico. Toque para tentar de novo.
-        </Text>
+      <View style={{ height: CHART_HEIGHT }}>
+        <QueryStateMessage state={state === "ok" ? "error-empty" : state} onRetry={() => refetch()} />
       </View>
     );
   }
