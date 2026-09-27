@@ -23,7 +23,12 @@ function SparklineBase({ data, color, width = 64, height = 28 }: Props) {
   }, [data, width, height]);
 
   return (
-    <Svg width={width} height={height}>
+    <Svg
+      width={width}
+      height={height}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
       {path && <Path d={path} stroke={color} strokeWidth={1.5} fill="none" />}
     </Svg>
   );

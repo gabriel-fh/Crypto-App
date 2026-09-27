@@ -1,5 +1,5 @@
 import { colors } from "@/theme/colors";
-import { formatCurrency } from "@/utils/format";
+import { formatCurrency, formatPercent } from "@/utils/format";
 import type { Coin } from "@/types/coin";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
@@ -25,11 +25,20 @@ const Coincard = ({ coin }: CoincardProps) => {
     router.push({ pathname: "/coinDetails/[id]", params: { id: coin.id } });
   };
 
+  const changeLabel =
+    change === null ? "variação indisponível" : `${isUp ? "alta" : "queda"} de ${formatPercent(Math.abs(change))} em 24 horas`;
+
+  const label = `${coin.name}, ${coin.symbol.toUpperCase()}, ${formatCurrency(coin.current_price)}, ${changeLabel}`;
+
   return (
     <View className="px-4">
       <TouchableOpacity
         onPress={onPress}
         activeOpacity={0.7}
+        accessible
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityHint="Abre o detalhamento da moeda"
         className="flex-row items-center gap-2.5 rounded-2xl bg-surface px-4 py-[22px] shadow-md"
       >
         <Image
