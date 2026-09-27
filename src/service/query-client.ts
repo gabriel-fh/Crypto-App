@@ -1,10 +1,15 @@
 import NetInfo from "@react-native-community/netinfo";
-import { QueryClient, onlineManager } from "@tanstack/react-query";
+import { QueryClient, focusManager, onlineManager } from "@tanstack/react-query";
+import { AppState, type AppStateStatus } from "react-native";
 import { isApiError } from "./api/errors";
 
 onlineManager.setEventListener((setOnline) =>
   NetInfo.addEventListener((state) => setOnline(!!state.isConnected)),
 );
+
+AppState.addEventListener("change", (status: AppStateStatus) => {
+  focusManager.setFocused(status === "active");
+});
 
 export const queryClient = new QueryClient({
   defaultOptions: {
