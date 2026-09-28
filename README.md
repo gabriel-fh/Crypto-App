@@ -151,19 +151,30 @@ O design usa Montserrat como fonte principal e Circular Std em alguns elementos.
 
 ## Pendências
 
-### Avaliar a troca da biblioteca de drag-to-reorder
+### Limitações conhecidas do drag-to-reorder dos favoritos
 
-A `react-native-reorderable-list` remonta as células reordenadas de propósito: o `key` da célula recebe um sufixo que muda a cada reordenação, para zerar o deslocamento das células vizinhas. Como o intervalo marcado vai do índice de origem ao de destino, mover o último item de uma lista de dez para o topo remonta as dez células — e cada remontagem reinicia a imagem da moeda, o que aparece como um pisca. Não há prop para desligar, e a 0.18.1 é a última versão publicada.
+Dois defeitos visuais estão presentes e não têm ajuste por configuração. Ambos são estruturais na `react-native-reorderable-list`, na 0.18.1, que é a última versão publicada.
 
-O autoscroll é o segundo problema estrutural. Ele não é contínuo: um temporizador dispara `scrollTo(offset + increment, animated: true)` a cada `autoscrollDelay` ms. Como cada chamada inicia uma animação nativa de scroll que a chamada seguinte interrompe, o resultado é um avanço em degraus — e não há valor bom para os props: intervalo curto interrompe a animação a cada frame, intervalo longo produz saltos maiores. Os próprios padrões da lib mostram a briga, com `delay: 10`/`increment: 4` no Android Paper contra `delay: 50`/`increment: 80` no Fabric.
+**A imagem da moeda pisca ao reordenar.** A lib remonta as células reordenadas de propósito: o `key` da célula recebe um sufixo que muda a cada reordenação, para zerar o deslocamento das células vizinhas, que não é resetado de outra forma. O intervalo marcado vai do índice de origem ao de destino, então mover o último item de uma lista de dez para o topo remonta as dez células. Cada remontagem recria a view nativa da imagem, e sobra um frame sem logo. Tentativas que não resolveram: `transition={0}`, `cachePolicy="memory-disk"` e passar a imagem já decodificada (`Image.loadAsync`) como `source` — o custo está na recriação das views, não no carregamento.
 
-A candidata é a **`react-native-sortables`**: ela dá a cada item a sua própria chave e posiciona as células por `useAnimatedStyle` indexado pelo item, então reordenar não desmonta nada. O que precisa ser medido antes de decidir:
+**O autoscroll avança em degraus.** Não é um scroll contínuo: um temporizador dispara `scrollTo(offset + increment, animated: true)` a cada `autoscrollDelay` ms, e cada chamada inicia uma animação nativa que a chamada seguinte interrompe. Não existe valor bom para os props — intervalo curto aborta a animação a cada frame, intervalo longo aumenta o salto. Os próprios padrões da lib mostram a briga: `delay: 10`/`increment: 4` no Android Paper contra `delay: 50`/`increment: 80` no Fabric.
 
-- Ela não é uma `FlatList`: não tem `refreshControl` nem `onRefresh`, então o pull to refresh passa a vir de um `ScrollView` externo — e o conflito de gestos entre arrasto e refresh precisa ser resolvido de outra forma.
-- Não é virtualizada: renderiza todos os itens. Aceitável para favoritos, inviável para o Mercado com scroll infinito.
-- Qualidade do autoscroll e da alça de arraste (`Sortable.Handle`) em comparação com o que já funciona hoje.
+### Por que a lib foi mantida
 
-A `react-native-reanimated-dnd` foi descartada na análise: o `Sortable` dela usa um hash dos dados como `key` do componente inteiro, então toda reordenação remonta a lista completa — pior do que o problema atual.
+A aba de favoritos precisa continuar virtualizada, e a lib atual é uma `FlatList` por dentro — o requisito já está atendido. As alternativas avaliadas não atendem:
+
+| Lib | Virtualizada | Veredito |
+| --- | --- | --- |
+| `react-native-sortables` | Não | Melhor arrasto (chave por item, posição por `useAnimatedStyle`, sem remontagem), mas renderiza todos os itens |
+| `react-native-draggable-flatlist` | Sim | Último publish em maio/2025, anterior ao Reanimated 4 |
+| `react-native-draglist` | Sim | Sem Reanimated; o próprio README declara que não anima com a mesma suavidade |
+| `react-native-reanimated-dnd` | Não | Usa um hash dos dados como `key` do componente inteiro: toda reordenação remonta a lista completa |
+
+Não existe biblioteca de reorder para FlashList. A v2 recicla views, e uma camada de arrasto exige identidade estável de célula — que é exatamente o que a reciclagem não oferece.
+
+### Caminho se houver tempo
+
+Implementar o arrasto à mão sobre a FlashList, com Reanimated e Gesture Handler. Resolve os dois defeitos e preserva a virtualização, ao custo de tratar a reciclagem de views. Não é prioridade frente ao restante do escopo.
 
 ---
 
