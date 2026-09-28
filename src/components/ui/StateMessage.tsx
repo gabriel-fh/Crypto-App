@@ -56,9 +56,11 @@ const StateMessage = ({ icon, title, description, actionLabel, onAction }: State
         activeOpacity={0.7}
         hitSlop={8}
         accessibilityRole="button"
-        className="mt-1 rounded-full bg-primary px-5 py-2.5"
+        className="mt-1 min-w-[160px] rounded-full bg-primary px-5 py-2.5"
       >
-        <Text className="font-medium text-sm text-surface">{actionLabel}</Text>
+        <Text className="text-center font-medium text-sm text-surface" numberOfLines={1}>
+          {actionLabel}
+        </Text>
       </TouchableOpacity>
     ) : null}
   </View>
