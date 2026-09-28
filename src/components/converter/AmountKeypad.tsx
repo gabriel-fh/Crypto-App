@@ -1,21 +1,10 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { Pressable, Text, View } from "react-native";
+import { BACKSPACE_KEY, CLEAR_KEY, KEY_ROWS, type KeypadKey } from "@/constants/keypad";
 import { colors } from "@/theme/colors";
 
-export const DECIMAL_KEY = ",";
-export const BACKSPACE_KEY = "backspace";
-
-const KEY_ROWS = [
-  ["1", "2", "3"],
-  ["4", "5", "6"],
-  ["7", "8", "9"],
-  [DECIMAL_KEY, "0", BACKSPACE_KEY],
-] as const;
-
-export type KeypadKey = (typeof KEY_ROWS)[number][number];
-
 const SPOKEN_LABELS: Partial<Record<KeypadKey, string>> = {
-  [DECIMAL_KEY]: "vírgula",
+  [CLEAR_KEY]: "limpar",
   [BACKSPACE_KEY]: "apagar",
 };
 
