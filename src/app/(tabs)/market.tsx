@@ -3,7 +3,7 @@ import { ActivityIndicator, RefreshControl, View } from "react-native";
 import Coincard, { coinKeyExtractor } from "@/components/ui/Coincard";
 import MarketHeader from "@/components/market/MarketHeader";
 import MarketTabs from "@/components/market/MarketTabs";
-import { QueryStateMessage } from "@/components/ui/StateMessage";
+import StateMessage, { QueryStateMessage } from "@/components/ui/StateMessage";
 import { colors } from "@/theme/colors";
 import { refreshControlTheme } from "@/theme/refreshControl";
 import { useFavoriteCoins } from "@/hooks/useFavoriteCoins";
@@ -65,6 +65,8 @@ export default function Market() {
     [onPressCoin, isFavorites],
   );
 
+  const showAllCoins = useCallback(() => setTab("all"), []);
+
   const renderFavoriteItem = useCallback(
     ({ item }: { item: Coin }) => <DraggableCoincard coin={item} onPress={onPressCoin} />,
     [onPressCoin],
@@ -109,25 +111,35 @@ export default function Market() {
       ) : state !== "ok" ? (
         <QueryStateMessage state={state} onRetry={refresh} />
       ) : isFavorites ? (
-        <ReorderableList
-          style={reorderableStyle}
-          data={coins}
-          keyExtractor={coinKeyExtractor}
-          renderItem={renderFavoriteItem}
-          onReorder={onReorder}
-          onDragStart={onDragStart}
-          onDragEnd={onDragEnd}
-          panGesture={dragPanGesture}
-          contentContainerStyle={reorderableContentContainerStyle}
-          refreshControl={
-            <RefreshControl
-              refreshing={isRefreshing}
-              onRefresh={refresh}
-              enabled={!isDragging}
-              {...refreshControlTheme}
-            />
-          }
-        />
+        coins.length === 0 ? (
+          <StateMessage
+            icon="star"
+            title="Nenhum favorito adicionado"
+            description="Toque na estrela no detalhamento de uma moeda para acompanhá-la por aqui."
+            actionLabel="Ver mercado"
+            onAction={showAllCoins}
+          />
+        ) : (
+          <ReorderableList
+            style={reorderableStyle}
+            data={coins}
+            keyExtractor={coinKeyExtractor}
+            renderItem={renderFavoriteItem}
+            onReorder={onReorder}
+            onDragStart={onDragStart}
+            onDragEnd={onDragEnd}
+            panGesture={dragPanGesture}
+            contentContainerStyle={reorderableContentContainerStyle}
+            refreshControl={
+              <RefreshControl
+                refreshing={isRefreshing}
+                onRefresh={refresh}
+                enabled={!isDragging}
+                {...refreshControlTheme}
+              />
+            }
+          />
+        )
       ) : (
         <FlashList
           ref={listRef}

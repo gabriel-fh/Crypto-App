@@ -32,6 +32,10 @@ const Coincard = ({ coin, onPress, onLongPress, draggable = false }: CoincardPro
 
   const label = `${coin.name}, ${coin.symbol.toUpperCase()}, ${formatCurrency(coin.current_price)}, ${changeLabel}`;
 
+  const hint = [onPress ? "Abre o detalhamento da moeda" : "", onLongPress ? "Pressione e arraste para reordenar" : ""]
+    .filter(Boolean)
+    .join(". ");
+
   return (
     <View className={draggable ? "px-4 pb-3" : "px-4"}>
       <TouchableOpacity
@@ -42,7 +46,7 @@ const Coincard = ({ coin, onPress, onLongPress, draggable = false }: CoincardPro
         accessible
         accessibilityRole={onPress ? "button" : "text"}
         accessibilityLabel={label}
-        accessibilityHint={onPress ? "Abre o detalhamento da moeda" : undefined}
+        accessibilityHint={hint || undefined}
         className="flex-row items-center gap-2.5 rounded-2xl bg-surface px-4 py-[22px] shadow-md"
       >
         {draggable && (
