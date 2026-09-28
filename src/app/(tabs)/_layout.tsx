@@ -60,6 +60,7 @@ export default function TabLayout() {
         options={{
           title: "Conversor",
           tabBarIcon: ({ color, size }) => <CurrencyIcon color={color} size={size} />,
+          tabBarStyle: { display: "none" },
         }}
       />
       <Tabs.Screen

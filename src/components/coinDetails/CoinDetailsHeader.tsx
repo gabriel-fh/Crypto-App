@@ -1,7 +1,7 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { colors } from "@/theme/colors";
+import { useGoBack } from "@/hooks/useGoBack";
 import { Image } from "expo-image";
-import { useRouter } from "expo-router";
 import { cssInterop } from "nativewind";
 import { Pressable, Text, TouchableOpacity, View } from "react-native";
 
@@ -24,15 +24,7 @@ const CoinDetailsHeader = ({
   onToggleFavorite,
   onComparePress,
 }: CoinDetailsHeaderProps) => {
-  const router = useRouter();
-
-  const goBack = () => {
-    if (router.canGoBack()) {
-      router.back();
-      return;
-    }
-    router.replace("/(tabs)/market");
-  };
+  const goBack = useGoBack("/(tabs)/market");
 
   return (
     <View className="flex-row items-center gap-2.5 bg-background pb-2 pt-4 px-2">
