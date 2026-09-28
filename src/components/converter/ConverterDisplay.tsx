@@ -19,17 +19,17 @@ const ConverterDisplay = ({ amount, symbol, converted, isLoadingRate = false }: 
         : `Valor em reais: ${amount}. Equivalente a ${converted} ${symbol}.`
     }
   >
-    <Text className="font-medium text-base text-ink-muted">Digite o valor em reais</Text>
+    <Text className="font-semibold text-base text-ink-muted">Digite o valor em reais</Text>
 
-    <Text className="mt-1.5 font-semibold text-2xl leading-tight text-ink" numberOfLines={1} adjustsFontSizeToFit>
+    <Text className="mt-1.5 font-semibold text-3xl leading-tight text-ink" numberOfLines={1} adjustsFontSizeToFit>
       {amount}
     </Text>
 
     <View className="mt-2 h-6 justify-center">
       {isLoadingRate ? (
-        <ActivityIndicator size="small" color={colors.ink.muted} />
+        <ActivityIndicator size="small" color={colors.ink.soft} />
       ) : (
-        <Text className="font-medium text-base text-ink-muted" numberOfLines={1}>
+        <Text className="font-semibold text-lg text-ink-soft" numberOfLines={1}>
           {symbol}: {converted}
         </Text>
       )}

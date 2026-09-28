@@ -33,7 +33,7 @@ const ConverterHeader = ({ symbol, onSelectCoin }: ConverterHeaderProps) => {
         accessibilityRole="button"
         accessibilityLabel={`Moeda de destino: ${symbol}`}
         accessibilityHint="Escolhe a moeda para a conversão"
-        className="min-w-[92px] shrink-0 flex-row items-center justify-between gap-2 rounded-lg border border-outline bg-surface px-3 py-1.5"
+        className="shrink-0 flex-row items-center gap-10 rounded-full border border-outline bg-surface px-3 py-1.5"
       >
         <Text className="font-medium text-sm text-ink-muted" numberOfLines={1}>
           {symbol}
@@ -41,7 +41,7 @@ const ConverterHeader = ({ symbol, onSelectCoin }: ConverterHeaderProps) => {
         <MaterialCommunityIcons
           name="menu-down"
           size={20}
-          color={colors.ink.muted}
+          color={colors.ink.DEFAULT}
           accessibilityElementsHidden
           importantForAccessibility="no"
         />

@@ -1,11 +1,14 @@
-import { forwardRef, useCallback } from "react";
-import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
+import { forwardRef, useCallback, useRef, useState } from "react";
+import { ActivityIndicator, Text, TouchableOpacity, View, type ViewToken } from "react-native";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   BottomSheetBackdrop,
   BottomSheetFlatList,
   BottomSheetModal,
   type BottomSheetBackdropProps,
+  type BottomSheetFlatListMethods,
 } from "@gorhom/bottom-sheet";
 import { Image } from "expo-image";
 import { cssInterop } from "nativewind";
@@ -19,6 +22,11 @@ cssInterop(Image, { className: "style" });
 
 const SNAP_POINTS = ["85%"];
 
+const VIEWABILITY_CONFIG = { itemVisiblePercentThreshold: 50 };
+
+// Quantas moedas precisam ter passado para o atalho de voltar ao topo aparecer.
+const SCROLL_TOP_AFTER_ITEMS = 8;
+
 type CoinPickerSheetProps = {
   title: string;
   selectedId?: string;
@@ -27,7 +35,22 @@ type CoinPickerSheetProps = {
 
 const CoinPickerSheet = forwardRef<BottomSheetModal, CoinPickerSheetProps>(
   ({ title, selectedId, onSelect }, ref) => {
+    const insets = useSafeAreaInsets();
+    const modalRef = useRef<BottomSheetModal | null>(null);
+    const listRef = useRef<BottomSheetFlatListMethods>(null);
+    const [canScrollToTop, setCanScrollToTop] = useState(false);
     const { coins, state, refetch, loadMore, isFetchingMore } = useMarketsList("all");
+
+    const attachModalRef = useCallback(
+      (instance: BottomSheetModal | null) => {
+        modalRef.current = instance;
+        if (typeof ref === "function") ref(instance);
+        else if (ref) ref.current = instance;
+      },
+      [ref],
+    );
+
+    const close = useCallback(() => modalRef.current?.dismiss(), []);
 
     const renderBackdrop = useCallback(
       (props: BottomSheetBackdropProps) => (
@@ -35,6 +58,15 @@ const CoinPickerSheet = forwardRef<BottomSheetModal, CoinPickerSheetProps>(
       ),
       [],
     );
+
+    const handleViewableItemsChanged = useCallback(({ viewableItems }: { viewableItems: ViewToken[] }) => {
+      const firstVisible = viewableItems[0]?.index ?? 0;
+      setCanScrollToTop(firstVisible >= SCROLL_TOP_AFTER_ITEMS);
+    }, []);
+
+    const scrollToTop = useCallback(() => {
+      listRef.current?.scrollToOffset({ offset: 0, animated: true });
+    }, []);
 
     const renderItem = useCallback(
       ({ item }: { item: Coin }) => {
@@ -76,18 +108,33 @@ const CoinPickerSheet = forwardRef<BottomSheetModal, CoinPickerSheetProps>(
 
     return (
       <BottomSheetModal
-        ref={ref}
+        ref={attachModalRef}
         snapPoints={SNAP_POINTS}
         enableDynamicSizing={false}
         enablePanDownToClose
         backdropComponent={renderBackdrop}
         backgroundStyle={{ backgroundColor: colors.surface }}
         handleIndicatorStyle={{ backgroundColor: colors.outline }}
+        onDismiss={() => setCanScrollToTop(false)}
       >
-        <View className="border-b border-outline px-4 pb-3">
-          <Text className="font-semibold text-lg text-ink" accessibilityRole="header">
+        <View className="flex-row items-center gap-3 border-b border-outline px-4 pb-3">
+          <Text
+            className="min-w-0 flex-1 font-semibold text-lg text-ink"
+            accessibilityRole="header"
+            numberOfLines={1}
+          >
             {title}
           </Text>
+
+          <TouchableOpacity
+            onPress={close}
+            activeOpacity={0.7}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel="Fechar"
+          >
+            <MaterialCommunityIcons name="close" size={22} color={colors.ink.muted} />
+          </TouchableOpacity>
         </View>
 
         {state === "loading" ? (
@@ -97,14 +144,39 @@ const CoinPickerSheet = forwardRef<BottomSheetModal, CoinPickerSheetProps>(
         ) : state !== "ok" ? (
           <QueryStateMessage state={state} onRetry={refetch} />
         ) : (
-          <BottomSheetFlatList
-            data={coins}
-            keyExtractor={(coin: Coin) => coin.id}
-            renderItem={renderItem}
-            onEndReached={loadMore}
-            onEndReachedThreshold={0.5}
-            ListFooterComponent={isFetchingMore ? <ActivityIndicator style={{ marginVertical: 16 }} /> : null}
-          />
+          <View className="flex-1">
+            <BottomSheetFlatList
+              ref={listRef}
+              data={coins}
+              keyExtractor={(coin: Coin) => coin.id}
+              renderItem={renderItem}
+              onEndReached={loadMore}
+              onEndReachedThreshold={0.5}
+              viewabilityConfig={VIEWABILITY_CONFIG}
+              onViewableItemsChanged={handleViewableItemsChanged}
+              ListFooterComponent={isFetchingMore ? <ActivityIndicator style={{ marginVertical: 16 }} /> : null}
+            />
+
+            {canScrollToTop && (
+              <Animated.View
+                entering={FadeIn.duration(150)}
+                exiting={FadeOut.duration(150)}
+                pointerEvents="box-none"
+                className="absolute inset-x-0 items-center"
+                style={{ bottom: insets.bottom + 16 }}
+              >
+                <TouchableOpacity
+                  onPress={scrollToTop}
+                  activeOpacity={0.8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Voltar ao topo da lista"
+                  className="h-11 w-11 items-center justify-center rounded-full border border-outline bg-surface shadow-md"
+                >
+                  <MaterialCommunityIcons name="chevron-up" size={24} color={colors.ink.soft} />
+                </TouchableOpacity>
+              </Animated.View>
+            )}
+          </View>
         )}
       </BottomSheetModal>
     );
