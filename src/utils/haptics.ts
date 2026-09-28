@@ -9,12 +9,17 @@ function trigger(feedback: Promise<void>) {
   });
 }
 
+const lightTap = () =>
+  Platform.OS === "android"
+    ? Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Virtual_Key)
+    : Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+
 export function tabPressHaptic() {
-  trigger(
-    Platform.OS === "android"
-      ? Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Virtual_Key)
-      : Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light),
-  );
+  trigger(lightTap());
+}
+
+export function keyPressHaptic() {
+  trigger(lightTap());
 }
 
 export function dragStartHaptic() {

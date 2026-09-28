@@ -19,6 +19,14 @@ export const formatSignedDecimal = (value: number) =>
 
 export const formatPercent = (value: number) => `${decimalFormatter.format(value)}%`;
 
+const cryptoFormatter = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 8 });
+
+// Abaixo de 1, duas casas arredondariam tudo para 0,00: R$ 1 vale cerca de 0,000003 BTC.
+export const formatCryptoAmount = (value: number) => {
+  if (!Number.isFinite(value) || value === 0) return decimalFormatter.format(0);
+  return Math.abs(value) >= 1 ? decimalFormatter.format(value) : cryptoFormatter.format(value);
+};
+
 const integerFormatter = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
 
 const COMPACT_UNITS = [
@@ -27,7 +35,7 @@ const COMPACT_UNITS = [
   { value: 1e6, singular: "milhão", plural: "milhões" },
 ];
 
-/** Escreve valores grandes por extenso: `formatCompact(20_090_000)` → "20,09 milhões". */
+// Escreve valores grandes por extenso: `formatCompact(20_090_000)` → "20,09 milhões". 
 const toCompact = (value: number, formatNumber: (value: number) => string) => {
   const unit = COMPACT_UNITS.find(({ value: unitValue }) => Math.abs(value) >= unitValue);
   if (!unit) return null;
