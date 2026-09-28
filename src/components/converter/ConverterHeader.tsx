@@ -41,7 +41,7 @@ const ConverterHeader = ({ symbol, onSelectCoin }: ConverterHeaderProps) => {
         <MaterialCommunityIcons
           name="menu-down"
           size={20}
-          color={colors.ink.DEFAULT}
+          color={colors.ink.muted}
           accessibilityElementsHidden
           importantForAccessibility="no"
         />

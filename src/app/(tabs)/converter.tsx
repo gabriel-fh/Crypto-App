@@ -5,6 +5,7 @@ import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import AmountKeypad from "@/components/converter/AmountKeypad";
 import ConverterDisplay from "@/components/converter/ConverterDisplay";
 import ConverterHeader from "@/components/converter/ConverterHeader";
+import CoinPickerCard from "@/components/converter/CoinPickerCard";
 import CoinPickerSheet from "@/components/ui/CoinPickerSheet";
 import { QueryStateMessage } from "@/components/ui/StateMessage";
 import { useAmountInput } from "@/hooks/useAmountInput";
@@ -33,6 +34,11 @@ export default function Converter() {
     pickerRef.current?.dismiss();
   }, []);
 
+  const renderCoin = useCallback(
+    (item: Coin) => <CoinPickerCard coin={item} isSelected={item.id === coinId} onPress={selectCoin} />,
+    [coinId, selectCoin],
+  );
+
   const symbol = coin?.symbol.toUpperCase() ?? DEFAULT_SYMBOL;
 
   return (
@@ -53,7 +59,7 @@ export default function Converter() {
         <QueryStateMessage state={state} onRetry={refetch} />
       )}
 
-      <CoinPickerSheet ref={pickerRef} title="Escolher moeda" selectedId={coinId} onSelect={selectCoin} />
+      <CoinPickerSheet ref={pickerRef} title="Escolher moeda" renderCoin={renderCoin} />
     </View>
   );
 }
