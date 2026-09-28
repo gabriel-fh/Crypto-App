@@ -21,6 +21,8 @@ import { useReorderFavorites } from "@/store/favorites.store";
 
 const contentContainerStyle = { paddingVertical: 16 };
 
+const reorderableContentContainerStyle = { paddingTop: 16, paddingBottom: 4 };
+
 const ItemSeparator = () => <View className="h-3" />;
 
 export default function Market() {
@@ -101,8 +103,7 @@ export default function Market() {
           onReorder={onReorder}
           onDragStart={onDragStart}
           onDragEnd={onDragEnd}
-          ItemSeparatorComponent={ItemSeparator}
-          contentContainerStyle={contentContainerStyle}
+          contentContainerStyle={reorderableContentContainerStyle}
           refreshControl={
             <RefreshControl
               refreshing={isRefreshing}

@@ -33,7 +33,7 @@ const Coincard = ({ coin, onPress, onLongPress, draggable = false }: CoincardPro
   const label = `${coin.name}, ${coin.symbol.toUpperCase()}, ${formatCurrency(coin.current_price)}, ${changeLabel}`;
 
   return (
-    <View className="px-4">
+    <View className={draggable ? "px-4 pb-3" : "px-4"}>
       <TouchableOpacity
         onPress={handlePress}
         onLongPress={onLongPress}
@@ -59,8 +59,8 @@ const Coincard = ({ coin, onPress, onLongPress, draggable = false }: CoincardPro
           source={{ uri: coin.image }}
           className="h-12 w-12 rounded-full"
           contentFit="contain"
-          cachePolicy="disk"
-          transition={150}
+          cachePolicy="memory-disk"
+          transition={draggable ? 0 : 150}
         />
 
         <View className="min-w-0 flex-1">
