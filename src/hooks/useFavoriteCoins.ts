@@ -10,7 +10,7 @@ export const useFavoriteCoins = () => {
   const queryClient = useQueryClient();
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  const { data, isPaused, isError, error, refetch } = useQuery({
+  const { data, isPaused, isError, error, refetch, dataUpdatedAt } = useQuery({
     ...favoriteCoinsQuery(ids),
     placeholderData: () => {
       const cached = queryClient.getQueryData(coinsMarketsInfiniteQuery.queryKey);
@@ -44,5 +44,6 @@ export const useFavoriteCoins = () => {
     state: resolveQueryState({ hasData: ids.length === 0 || data != null, isPaused, isError, error }),
     refresh,
     isRefreshing,
+    updatedAt: dataUpdatedAt,
   };
 };

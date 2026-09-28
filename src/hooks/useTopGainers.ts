@@ -3,7 +3,7 @@ import { resolveQueryState } from "@/utils/queryState";
 import { useInfiniteQuery } from "@tanstack/react-query";
 
 export function useTopGainers() {
-  const { data, isPaused, isError, error } = useInfiniteQuery({
+  const { data, isPaused, isError, error, dataUpdatedAt } = useInfiniteQuery({
     ...coinsMarketsInfiniteQuery,
     select: (data) =>
       data.pages[0]
@@ -15,5 +15,6 @@ export function useTopGainers() {
   return {
     coins: data,
     state: resolveQueryState({ hasData: data != null, isPaused, isError, error }),
+    updatedAt: dataUpdatedAt,
   };
 }

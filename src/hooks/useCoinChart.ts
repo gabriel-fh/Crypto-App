@@ -7,7 +7,7 @@ const toChartPoints = (chart: MarketChartResponse): ChartPoint[] =>
   chart.prices.map(([timestamp, price]) => ({ timestamp, price }));
 
 export const useCoinChart = (id: string, days: ChartDays) => {
-  const { data, isPaused, isError, error, refetch } = useQuery({
+  const { data, isPaused, isError, error, refetch, dataUpdatedAt } = useQuery({
     ...coinChartByIdQuery(id, days),
     select: toChartPoints,
   });
@@ -16,5 +16,6 @@ export const useCoinChart = (id: string, days: ChartDays) => {
     points: data ?? [],
     state: resolveQueryState({ hasData: data != null, isPaused, isError, error }),
     refetch,
+    updatedAt: dataUpdatedAt,
   };
 };

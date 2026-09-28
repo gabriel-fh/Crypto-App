@@ -23,7 +23,7 @@ const filterByTab = (coins: Coin[], tab: MarketTab) => {
 };
 
 export const useMarketsList = (tab: MarketTab) => {
-  const { data, isPaused, isError, error, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
+  const { data, isPaused, isError, error, refetch, fetchNextPage, hasNextPage, isFetchingNextPage, dataUpdatedAt } =
     useInfiniteQuery(coinsMarketsInfiniteQuery);
 
   const isPaginated = tab === "all";
@@ -46,5 +46,6 @@ export const useMarketsList = (tab: MarketTab) => {
     refetch,
     loadMore,
     isFetchingMore: isPaginated && isFetchingNextPage,
+    updatedAt: dataUpdatedAt,
   };
 };

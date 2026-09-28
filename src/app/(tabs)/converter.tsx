@@ -9,6 +9,7 @@ import CoinPickerSheet from "@/components/ui/CoinPickerSheet";
 import { QueryStateMessage } from "@/components/ui/StateMessage";
 import { useAmountInput } from "@/hooks/useAmountInput";
 import { useCoinQuote } from "@/hooks/useCoinQuote";
+import { useReportDataAge } from "@/hooks/useReportDataAge";
 import { formatCryptoAmount } from "@/utils/format";
 import type { Coin } from "@/types/coin";
 
@@ -19,7 +20,9 @@ export default function Converter() {
   const insets = useSafeAreaInsets();
   const amount = useAmountInput();
   const [coinId, setCoinId] = useState(DEFAULT_COIN_ID);
-  const { coin, price, state, refetch } = useCoinQuote(coinId);
+  const { coin, price, state, refetch, updatedAt } = useCoinQuote(coinId);
+
+  useReportDataAge([updatedAt]);
 
   const pickerRef = useRef<BottomSheetModal>(null);
 

@@ -4,6 +4,7 @@ import { QueryStateMessage } from "@/components/ui/StateMessage";
 import { useTabPressScrollToTop } from "@/hooks/useTabPressScrollToTop";
 import { useMarketsRefresh } from "@/hooks/useMarketsRefresh";
 import { useTopGainers } from "@/hooks/useTopGainers";
+import { useReportDataAge } from "@/hooks/useReportDataAge";
 import { colors } from "@/theme/colors";
 import { refreshControlTheme } from "@/theme/refreshControl";
 import { useCallback, useRef } from "react";
@@ -12,8 +13,10 @@ import { useRouter } from "expo-router";
 import type { Coin } from "@/types/coin";
 
 export default function Index() {
-  const { coins, state } = useTopGainers();
+  const { coins, state, updatedAt } = useTopGainers();
   const { refresh, isRefreshing } = useMarketsRefresh();
+
+  useReportDataAge([updatedAt]);
 
   const listRef = useRef<FlatList<Coin>>(null);
   const router = useRouter();

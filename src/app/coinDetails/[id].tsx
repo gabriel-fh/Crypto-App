@@ -6,6 +6,7 @@ import CoinPriceSummary from "@/components/coinDetails/CoinPriceSummary";
 import { QueryStateMessage } from "@/components/ui/StateMessage";
 import { useCoinById } from "@/hooks/useCoinById";
 import { useCoinDetailsRefresh } from "@/hooks/useCoinDetailsRefresh";
+import { useReportDataAge } from "@/hooks/useReportDataAge";
 import { usePeriodPriceChange } from "@/hooks/usePeriodPriceChange";
 import { useUnavailableChartRanges } from "@/hooks/useUnavailableChartRanges";
 import { useIsFavorite, useToggleFavorite } from "@/store/favorites.store";
@@ -23,14 +24,21 @@ export { default as ErrorBoundary } from "@/components/ui/RouteErrorFallback";
 
 export default function CoinDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { coin, state } = useCoinById(id);
+  const { coin, state, updatedAt } = useCoinById(id);
   const isFavorite = useIsFavorite(id);
   const toggleFavorite = useToggleFavorite();
   const [chartRange, setChartRange] = useState<ChartRange>("24h");
-  const { change, changePercentage, isLoading: isChangeLoading } = usePeriodPriceChange(id, chartRange, coin);
+  const {
+    change,
+    changePercentage,
+    isLoading: isChangeLoading,
+    updatedAt: chartUpdatedAt,
+  } = usePeriodPriceChange(id, chartRange, coin);
   const { refresh, isRefreshing } = useCoinDetailsRefresh(id, CHART_RANGE_DAYS[chartRange]);
   const unavailableRanges = useUnavailableChartRanges(id);
   const chartRangeLabel = CHART_RANGES.find((range) => range.key === chartRange)?.spokenLabel;
+
+  useReportDataAge([updatedAt, chartUpdatedAt]);
 
   if (state !== "ok" || coin == null) {
     return (
