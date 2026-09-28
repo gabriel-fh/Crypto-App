@@ -1,7 +1,7 @@
 import type { ChartDays } from "@/types/coin";
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import { MARKETS_PER_PAGE } from "@/constants/api";
-import { getCoinById, getCoinChartById, getCoinsMarkets } from "../api/endpoints";
+import { getCoinById, getCoinChartById, getCoinsMarkets, getSimplePrice } from "../api/endpoints";
 
 export const coinsMarketsInfiniteQuery = infiniteQueryOptions({
   queryKey: ["coins", "markets", "infinite"],
@@ -31,3 +31,11 @@ export const coinChartByIdQuery = (id: string, days: ChartDays) => {
     enabled: !!id,
   });
 };
+
+export const simplePriceQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["coins", "price", id],
+    queryFn: ({ signal }) => getSimplePrice(id, signal),
+    staleTime: 0,
+    enabled: !!id,
+  });

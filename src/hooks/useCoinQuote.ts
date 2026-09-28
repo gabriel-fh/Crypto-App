@@ -1,17 +1,39 @@
 import { useMemo } from "react";
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { coinsMarketsInfiniteQuery } from "@/service/queries/coins.queries";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useIsFocused } from "expo-router";
+import { PRICE_POLL_INTERVAL } from "@/constants/api";
+import { coinsMarketsInfiniteQuery, simplePriceQuery } from "@/service/queries/coins.queries";
 import { resolveQueryState } from "@/utils/queryState";
 
-// Reaproveita a listagem do Mercado: sem requisição nova e já persistida para uso offline.
 export const useCoinQuote = (id: string) => {
-  const { data, isPaused, isError, error, refetch } = useInfiniteQuery(coinsMarketsInfiniteQuery);
+  const isFocused = useIsFocused();
 
-  const coin = useMemo(() => data?.pages.flat().find((item) => item.id === id), [data, id]);
+  const markets = useInfiniteQuery(coinsMarketsInfiniteQuery);
+
+  const live = useQuery({
+    ...simplePriceQuery(id),
+    enabled: !!id && isFocused,
+    refetchInterval: PRICE_POLL_INTERVAL,
+  });
+
+  const coin = useMemo(() => markets.data?.pages.flat().find((item) => item.id === id), [markets.data, id]);
+
+  const price = live.data ?? coin?.current_price;
+
+  const refetch = () => {
+    live.refetch();
+    markets.refetch();
+  };
 
   return {
     coin,
-    state: resolveQueryState({ hasData: data != null, isPaused, isError, error }),
+    price,
+    state: resolveQueryState({
+      hasData: price != null,
+      isPaused: markets.isPaused || live.isPaused,
+      isError: markets.isError || live.isError,
+      error: live.error ?? markets.error,
+    }),
     refetch,
   };
 };

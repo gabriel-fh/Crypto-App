@@ -23,6 +23,9 @@ export type CoinMarketsResponse = Omit<Coin, "sparkline"> & {
   sparkline_in_7d?: { price: number[] };
 };
 
+/** Resposta crua de /simple/price: `{ bitcoin: { brl: 123 } }`. */
+export type SimplePriceResponse = Record<string, Record<string, number>>;
+
 /** Mapa de valores por moeda (`brl`, `usd`, ...) que a API usa em /coins/{id}. */
 type CurrencyMap = Record<string, number>;
 

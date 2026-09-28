@@ -5,7 +5,7 @@ import { useGoBack } from "@/hooks/useGoBack";
 
 type ConverterHeaderProps = {
   symbol: string;
-  onSelectCoin?: () => void;
+  onSelectCoin: () => void;
 };
 
 const ConverterHeader = ({ symbol, onSelectCoin }: ConverterHeaderProps) => {
@@ -29,7 +29,6 @@ const ConverterHeader = ({ symbol, onSelectCoin }: ConverterHeaderProps) => {
 
       <TouchableOpacity
         onPress={onSelectCoin}
-        disabled={!onSelectCoin}
         activeOpacity={0.7}
         accessibilityRole="button"
         accessibilityLabel={`Moeda de destino: ${symbol}`}

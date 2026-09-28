@@ -16,6 +16,7 @@ import { colors } from "@/theme/colors";
 import { StatusBar, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import OfflineBanner from "@/components/ui/OfflineBanner";
 import RouteErrorFallback from "@/components/ui/RouteErrorFallback";
 import Toast from "@/components/ui/Toast";
@@ -54,20 +55,22 @@ const RootNavigator = () => {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <View className="flex-1" style={{ paddingTop: insets.top, backgroundColor: isOnline ? colors.background : colors["brand-dark"] }}>
-        <StatusBar barStyle={isOnline ? "dark-content" : "light-content"} />
-        <OfflineBanner />
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: colors.background },
-          }}
-        >
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="coinDetails/[id]" />
-        </Stack>
-        <Toast />
-      </View>
+      <BottomSheetModalProvider>
+        <View className="flex-1" style={{ paddingTop: insets.top, backgroundColor: isOnline ? colors.background : colors["brand-dark"] }}>
+          <StatusBar barStyle={isOnline ? "dark-content" : "light-content"} />
+          <OfflineBanner />
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: colors.background },
+            }}
+          >
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="coinDetails/[id]" />
+          </Stack>
+          <Toast />
+        </View>
+      </BottomSheetModalProvider>
     </GestureHandlerRootView>
   );
 }

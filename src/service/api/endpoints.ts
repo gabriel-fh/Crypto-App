@@ -1,6 +1,7 @@
 import { CURRENCY, MARKETS_PER_PAGE } from "@/constants/api";
 import { api } from "./client";
-import type { ChartDays, Coin, CoinDetailsResponse, CoinMarketsResponse } from "@/types/coin";
+import { ApiError } from "./errors";
+import type { ChartDays, Coin, CoinDetailsResponse, CoinMarketsResponse, SimplePriceResponse } from "@/types/coin";
 import type { GlobalMarketData } from "@/types/market";
 import { toSparklineShape } from "@/utils/sparkline";
 
@@ -80,4 +81,19 @@ export const getCoinChartById = async (id: string, days: ChartDays, signal?: Abo
     signal,
   });
   return data;
+};
+
+export const getSimplePrice = async (id: string, signal?: AbortSignal): Promise<number> => {
+  const { data } = await api.get<SimplePriceResponse>("/simple/price", {
+    params: {
+      ids: id,
+      vs_currencies: CURRENCY,
+    },
+    signal,
+  });
+
+  const price = data[id]?.[CURRENCY];
+  if (price == null) throw new ApiError("not-found");
+
+  return price;
 };
