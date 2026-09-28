@@ -149,6 +149,24 @@ O design usa Montserrat como fonte principal e Circular Std em alguns elementos.
 
 ---
 
+## Pendências
+
+### Avaliar a troca da biblioteca de drag-to-reorder
+
+A `react-native-reorderable-list` remonta as células reordenadas de propósito: o `key` da célula recebe um sufixo que muda a cada reordenação, para zerar o deslocamento das células vizinhas. Como o intervalo marcado vai do índice de origem ao de destino, mover o último item de uma lista de dez para o topo remonta as dez células — e cada remontagem reinicia a imagem da moeda, o que aparece como um pisca. Não há prop para desligar, e a 0.18.1 é a última versão publicada.
+
+O autoscroll é o segundo problema estrutural. Ele não é contínuo: um temporizador dispara `scrollTo(offset + increment, animated: true)` a cada `autoscrollDelay` ms. Como cada chamada inicia uma animação nativa de scroll que a chamada seguinte interrompe, o resultado é um avanço em degraus — e não há valor bom para os props: intervalo curto interrompe a animação a cada frame, intervalo longo produz saltos maiores. Os próprios padrões da lib mostram a briga, com `delay: 10`/`increment: 4` no Android Paper contra `delay: 50`/`increment: 80` no Fabric.
+
+A candidata é a **`react-native-sortables`**: ela dá a cada item a sua própria chave e posiciona as células por `useAnimatedStyle` indexado pelo item, então reordenar não desmonta nada. O que precisa ser medido antes de decidir:
+
+- Ela não é uma `FlatList`: não tem `refreshControl` nem `onRefresh`, então o pull to refresh passa a vir de um `ScrollView` externo — e o conflito de gestos entre arrasto e refresh precisa ser resolvido de outra forma.
+- Não é virtualizada: renderiza todos os itens. Aceitável para favoritos, inviável para o Mercado com scroll infinito.
+- Qualidade do autoscroll e da alça de arraste (`Sortable.Handle`) em comparação com o que já funciona hoje.
+
+A `react-native-reanimated-dnd` foi descartada na análise: o `Sortable` dela usa um hash dos dados como `key` do componente inteiro, então toda reordenação remonta a lista completa — pior do que o problema atual.
+
+---
+
 ## Links
 
 - [Design no Figma](https://figma.com/design/rMI8ter2CP02dHBbpTU20J)

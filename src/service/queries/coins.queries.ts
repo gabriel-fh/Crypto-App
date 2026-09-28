@@ -10,6 +10,13 @@ export const coinsMarketsInfiniteQuery = infiniteQueryOptions({
   getNextPageParam: (lastPage, allPages) => (lastPage.length < MARKETS_PER_PAGE ? undefined : allPages.length + 1),
 });
 
+export const favoriteCoinsQuery = (ids: string[]) =>
+  queryOptions({
+    queryKey: ["coins", "markets", "by-ids", [...ids].sort()],
+    queryFn: ({ signal }) => getCoinsMarkets({ ids, signal, sparkline: true, perPage: ids.length }),
+    enabled: ids.length > 0,
+  });
+
 export const coinByIdQuery = (id: string) =>
   queryOptions({
     queryKey: ["coins", "by-id", id],

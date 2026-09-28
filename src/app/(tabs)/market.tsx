@@ -6,6 +6,7 @@ import MarketTabs from "@/components/market/MarketTabs";
 import { QueryStateMessage } from "@/components/ui/StateMessage";
 import { colors } from "@/theme/colors";
 import { refreshControlTheme } from "@/theme/refreshControl";
+import { useFavoriteCoins } from "@/hooks/useFavoriteCoins";
 import { useMarketsList } from "@/hooks/useMarketsList";
 import { useMarketsRefresh } from "@/hooks/useMarketsRefresh";
 import { useTabPressScrollToTop } from "@/hooks/useTabPressScrollToTop";
@@ -14,6 +15,7 @@ import type { Coin } from "@/types/coin";
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useRouter } from "expo-router";
 import ReorderableList, { reorderItems, type ReorderableListReorderEvent } from "react-native-reorderable-list";
+import { Gesture } from "react-native-gesture-handler";
 import DraggableCoincard from "@/components/market/DraggableCoincard";
 import { dragEndHaptic } from "@/utils/haptics";
 import { scheduleOnRN } from "react-native-worklets";
@@ -23,14 +25,25 @@ const contentContainerStyle = { paddingVertical: 16 };
 
 const reorderableContentContainerStyle = { paddingTop: 16, paddingBottom: 4 };
 
+const reorderableStyle = { flex: 1 };
+
+const dragPanGesture = Gesture.Pan().activateAfterLongPress(520);
+
 const ItemSeparator = () => <View className="h-3" />;
 
 export default function Market() {
   const [tab, setTab] = useState<MarketTab>("all");
   const [isDragging, setIsDragging] = useState(false);
 
-  const { coins, state, loadMore, isFetchingMore } = useMarketsList(tab);
-  const { refresh, isRefreshing } = useMarketsRefresh();
+  const isFavorites = tab === "favorites";
+
+  const market = useMarketsList(tab);
+  const marketRefresh = useMarketsRefresh();
+  const favorites = useFavoriteCoins();
+
+  const { coins, state } = isFavorites ? favorites : market;
+  const { refresh, isRefreshing } = isFavorites ? favorites : marketRefresh;
+  const { loadMore, isFetchingMore } = market;
 
   const listRef = useRef<FlashListRef<Coin>>(null);
   const router = useRouter();
@@ -45,11 +58,11 @@ export default function Market() {
     ({ item }: { item: Coin }) => (
       <Coincard
         coin={item}
-        draggable={tab === "favorites"}
+        draggable={isFavorites}
         onPress={onPressCoin}
       />
     ),
-    [onPressCoin, tab],
+    [onPressCoin, isFavorites],
   );
 
   const renderFavoriteItem = useCallback(
@@ -95,14 +108,16 @@ export default function Market() {
         </View>
       ) : state !== "ok" ? (
         <QueryStateMessage state={state} onRetry={refresh} />
-      ) : tab === "favorites" ? (
+      ) : isFavorites ? (
         <ReorderableList
+          style={reorderableStyle}
           data={coins}
           keyExtractor={coinKeyExtractor}
           renderItem={renderFavoriteItem}
           onReorder={onReorder}
           onDragStart={onDragStart}
           onDragEnd={onDragEnd}
+          panGesture={dragPanGesture}
           contentContainerStyle={reorderableContentContainerStyle}
           refreshControl={
             <RefreshControl

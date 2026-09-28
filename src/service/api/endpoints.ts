@@ -12,6 +12,7 @@ type GetCoinsMarketsParams = {
   order?: MarketsOrder;
   signal?: AbortSignal;
   sparkline?: boolean;
+  ids?: string[];
 };
 
 type GlobalResponse = { data: GlobalMarketData };
@@ -33,6 +34,7 @@ export const getCoinsMarkets = async ({
   order = "market_cap_desc",
   signal,
   sparkline = false,
+  ids,
 }: GetCoinsMarketsParams = {}): Promise<Coin[]> => {
   const response = await api.get<CoinMarketsResponse[]>("/coins/markets", {
     params: {
@@ -41,6 +43,7 @@ export const getCoinsMarkets = async ({
       sparkline,
       per_page: perPage,
       vs_currency: CURRENCY,
+      ...(ids?.length ? { ids: ids.join(",") } : {}),
     },
     signal,
   });
