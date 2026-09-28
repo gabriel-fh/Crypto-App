@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, RefreshControl, View } from "react-native";
 import Coincard, { coinKeyExtractor } from "@/components/ui/Coincard";
 import MarketHeader from "@/components/market/MarketHeader";
 import MarketTabs from "@/components/market/MarketTabs";
 import { QueryStateMessage } from "@/components/ui/StateMessage";
 import { colors } from "@/theme/colors";
+import { refreshControlTheme } from "@/theme/refreshControl";
 import { useMarketsList } from "@/hooks/useMarketsList";
 import { useMarketsRefresh } from "@/hooks/useMarketsRefresh";
 import { useTabPressScrollToTop } from "@/hooks/useTabPressScrollToTop";
@@ -15,6 +16,7 @@ import { useRouter } from "expo-router";
 import ReorderableList, { reorderItems, type ReorderableListReorderEvent } from "react-native-reorderable-list";
 import DraggableCoincard from "@/components/market/DraggableCoincard";
 import { dragEndHaptic } from "@/utils/haptics";
+import { scheduleOnRN } from "react-native-worklets";
 import { useReorderFavorites } from "@/store/favorites.store";
 
 const contentContainerStyle = { paddingVertical: 16 };
@@ -23,6 +25,7 @@ const ItemSeparator = () => <View className="h-3" />;
 
 export default function Market() {
   const [tab, setTab] = useState<MarketTab>("all");
+  const [isDragging, setIsDragging] = useState(false);
 
   const { coins, state, loadMore, isFetchingMore } = useMarketsList(tab);
   const { refresh, isRefreshing } = useMarketsRefresh();
@@ -60,6 +63,16 @@ export default function Market() {
     [coins, reorderFavorites],
   );
 
+  const onDragStart = useCallback(() => {
+    "worklet";
+    scheduleOnRN(setIsDragging, true);
+  }, []);
+
+  const onDragEnd = useCallback(() => {
+    "worklet";
+    scheduleOnRN(setIsDragging, false);
+  }, []);
+
   useEffect(() => {
     listRef.current?.scrollToTop({ animated: false });
   }, [tab]);
@@ -86,10 +99,18 @@ export default function Market() {
           keyExtractor={coinKeyExtractor}
           renderItem={renderFavoriteItem}
           onReorder={onReorder}
+          onDragStart={onDragStart}
+          onDragEnd={onDragEnd}
           ItemSeparatorComponent={ItemSeparator}
           contentContainerStyle={contentContainerStyle}
-          onRefresh={refresh}
-          refreshing={isRefreshing}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefreshing}
+              onRefresh={refresh}
+              enabled={!isDragging}
+              {...refreshControlTheme}
+            />
+          }
         />
       ) : (
         <FlashList
