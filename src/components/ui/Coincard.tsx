@@ -13,12 +13,13 @@ cssInterop(Image, { className: "style" });
 type CoincardProps = {
   coin: Coin;
   onPress?: (coin: Coin) => void;
+  onLongPress?: () => void;
   draggable?: boolean;
 };
 
 const EMPTY_SPARKLINE: number[] = [];
 
-const Coincard = ({ coin, onPress, draggable = false }: CoincardProps) => {
+const Coincard = ({ coin, onPress, onLongPress, draggable = false }: CoincardProps) => {
   const change = coin.price_change_percentage_24h;
   const isUp = (change ?? 0) >= 0;
 
@@ -35,7 +36,8 @@ const Coincard = ({ coin, onPress, draggable = false }: CoincardProps) => {
     <View className="px-4">
       <TouchableOpacity
         onPress={handlePress}
-        disabled={!onPress}
+        onLongPress={onLongPress}
+        disabled={!onPress && !onLongPress}
         activeOpacity={0.7}
         accessible
         accessibilityRole={onPress ? "button" : "text"}

@@ -20,7 +20,10 @@ const dedupe = (coins: Coin[]) => {
 const filterByTab = (coins: Coin[], tab: MarketTab, favoriteIds: string[]) => {
   if (tab === "gainers") return coins.filter((c) => change(c) > 0).sort((a, b) => change(b) - change(a));
   if (tab === "losers") return coins.filter((c) => change(c) < 0).sort((a, b) => change(a) - change(b));
-  if (tab === "favorites") return coins.filter((c) => favoriteIds.includes(c.id));
+  if (tab === "favorites") {
+    const byId = new Map(coins.map((coin) => [coin.id, coin]));
+    return favoriteIds.map((id) => byId.get(id)).filter((coin): coin is Coin => coin != null);
+  }
   return coins;
 };
 

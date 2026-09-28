@@ -5,6 +5,7 @@ import { StorageKeys, userStateStorage } from "@/service/storage";
 type FavoritesState = {
   ids: string[];
   toggle: (id: string) => void;
+  reorder: (orderedIds: string[]) => void;
 };
 
 export const useFavoritesStore = create<FavoritesState>()(
@@ -15,6 +16,15 @@ export const useFavoritesStore = create<FavoritesState>()(
         set(({ ids }) => ({
           ids: ids.includes(id) ? ids.filter((current) => current !== id) : [...ids, id],
         })),
+      reorder: (orderedIds) =>
+        set(({ ids }) => {
+          const slots = ids.flatMap((id, index) => (orderedIds.includes(id) ? [index] : []));
+          const next = [...ids];
+          slots.forEach((slot, index) => {
+            next[slot] = orderedIds[index];
+          });
+          return { ids: next };
+        }),
     }),
     {
       name: StorageKeys.USER_FAVORITES,
@@ -30,3 +40,5 @@ export const useIsFavorite = (id: string) => useFavoritesStore((state) => state.
 export const useFavoriteIds = () => useFavoritesStore((state) => state.ids);
 
 export const useToggleFavorite = () => useFavoritesStore((state) => state.toggle);
+
+export const useReorderFavorites = () => useFavoritesStore((state) => state.reorder);

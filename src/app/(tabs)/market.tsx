@@ -12,6 +12,10 @@ import type { MarketTab } from "@/types/market";
 import type { Coin } from "@/types/coin";
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useRouter } from "expo-router";
+import ReorderableList, { reorderItems, type ReorderableListReorderEvent } from "react-native-reorderable-list";
+import DraggableCoincard from "@/components/market/DraggableCoincard";
+import { dragEndHaptic } from "@/utils/haptics";
+import { useReorderFavorites } from "@/store/favorites.store";
 
 const contentContainerStyle = { paddingVertical: 16 };
 
@@ -25,6 +29,7 @@ export default function Market() {
 
   const listRef = useRef<FlashListRef<Coin>>(null);
   const router = useRouter();
+  const reorderFavorites = useReorderFavorites();
   const onPressCoin = useCallback(
     (coin: Coin) => {
       router.push({ pathname: "/coinDetails/[id]", params: { id: coin.id } });
@@ -40,6 +45,19 @@ export default function Market() {
       />
     ),
     [onPressCoin, tab],
+  );
+
+  const renderFavoriteItem = useCallback(
+    ({ item }: { item: Coin }) => <DraggableCoincard coin={item} onPress={onPressCoin} />,
+    [onPressCoin],
+  );
+
+  const onReorder = useCallback(
+    ({ from, to }: ReorderableListReorderEvent) => {
+      dragEndHaptic();
+      reorderFavorites(reorderItems(coins.map((coin) => coin.id), from, to));
+    },
+    [coins, reorderFavorites],
   );
 
   useEffect(() => {
@@ -62,6 +80,17 @@ export default function Market() {
         </View>
       ) : state !== "ok" ? (
         <QueryStateMessage state={state} onRetry={refresh} />
+      ) : tab === "favorites" ? (
+        <ReorderableList
+          data={coins}
+          keyExtractor={coinKeyExtractor}
+          renderItem={renderFavoriteItem}
+          onReorder={onReorder}
+          ItemSeparatorComponent={ItemSeparator}
+          contentContainerStyle={contentContainerStyle}
+          onRefresh={refresh}
+          refreshing={isRefreshing}
+        />
       ) : (
         <FlashList
           ref={listRef}
