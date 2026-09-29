@@ -37,7 +37,7 @@ const StatRow = ({ icon, label, value }: StatRowProps) => (
 );
 
 const CoinMarketStats = ({ marketCap, volume, circulatingSupply, rank }: CoinMarketStatsProps) => (
-  <View className="px-4 pb-6 pt-4">
+  <View className="px-4 pb-3 pt-4">
     <Text className="mb-1 font-semibold text-xl text-ink" accessibilityRole="header">
       Market Stats
     </Text>

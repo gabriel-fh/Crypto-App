@@ -96,7 +96,8 @@ export default function CoinDetails() {
 
         <AlertsSection
           alerts={[]}
-          emptyDescription={`Crie um alerta para avisarmos quando ${coin.name} subir ou cair.`}
+          emptyTitle="Nenhum alerta para esta moeda"
+          emptyDescription={`Crie um alerta para acompanhar as variações de ${coin.name}.`}
           onCreate={() => router.push("/alerts")}
         />
       </ScrollView>
