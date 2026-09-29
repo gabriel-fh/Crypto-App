@@ -1,5 +1,5 @@
 import type { ChartDays } from "@/types/coin";
-import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
+import { infiniteQueryOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
 import { MARKETS_PER_PAGE } from "@/constants/api";
 import { getCoinById, getCoinChartById, getCoinsMarkets, getSimplePrice } from "../api/endpoints";
 
@@ -39,3 +39,12 @@ export const simplePriceQuery = (id: string) =>
     staleTime: 0,
     enabled: !!id,
   });
+
+// Revalidar a query infinita refaz todas as páginas abertas, uma requisição cada.
+// Descartar as extras antes deixa a atualização em uma só.
+export const collapseMarketsToFirstPage = (queryClient: QueryClient) =>
+  queryClient.setQueryData(coinsMarketsInfiniteQuery.queryKey, (previous) =>
+    previous && previous.pages.length > 1
+      ? { pages: previous.pages.slice(0, 1), pageParams: previous.pageParams.slice(0, 1) }
+      : previous,
+  );

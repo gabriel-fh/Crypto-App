@@ -11,6 +11,7 @@ import {
   Montserrat_700Bold,
 } from "@expo-google-fonts/montserrat";
 import { queryClient } from "@/service/query-client";
+import { collapseMarketsToFirstPage } from "@/service/queries/coins.queries";
 import { queryPersistOptions } from "@/service/query-persister";
 import { colors } from "@/theme/colors";
 import { StatusBar, View } from "react-native";
@@ -81,6 +82,8 @@ export default function RootLayout() {
       client={queryClient}
       persistOptions={queryPersistOptions}
       onSuccess={() => {
+        collapseMarketsToFirstPage(queryClient);
+
         if (__DEV__) {
           const queries = queryClient.getQueryCache().getAll();
           console.log(

@@ -3,14 +3,12 @@ import { QueryCache, QueryClient, focusManager, onlineManager } from "@tanstack/
 import { AppState, type AppStateStatus } from "react-native";
 import { isApiError } from "./api/errors";
 import { showToast } from "@/utils/toast";
+import { collapseMarketsToFirstPage } from "./queries/coins.queries";
 
 onlineManager.setEventListener((setOnline) =>
   NetInfo.addEventListener((state) => setOnline(!!state.isConnected)),
 );
 
-AppState.addEventListener("change", (status: AppStateStatus) => {
-  focusManager.setFocused(status === "active");
-});
 const queryCache = new QueryCache({
   onError: (error, query) => {
     if (!isApiError(error) || error.kind !== "rate-limit") return;
@@ -39,4 +37,35 @@ export const queryClient = new QueryClient({
       retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 10000),
     },
   },
+});
+
+// Ausência curta não mexe na lista. Acima disso o descarte compensa o salto,
+// porque revalidar as páginas abertas seria uma requisição cada.
+const COLLAPSE_AFTER_AWAY = 5 * 60_000;
+
+const collapseListeners = new Set<() => void>();
+
+export const onMarketsCollapsed = (listener: () => void) => {
+  collapseListeners.add(listener);
+  return () => {
+    collapseListeners.delete(listener);
+  };
+};
+
+let awayAt: number | null = null;
+
+AppState.addEventListener("change", (status: AppStateStatus) => {
+  if (status !== "active") {
+    awayAt = awayAt ?? Date.now();
+  } else {
+    const away = awayAt == null ? 0 : Date.now() - awayAt;
+    awayAt = null;
+
+    if (away >= COLLAPSE_AFTER_AWAY) {
+      collapseMarketsToFirstPage(queryClient);
+      collapseListeners.forEach((listener) => listener());
+    }
+  }
+
+  focusManager.setFocused(status === "active");
 });

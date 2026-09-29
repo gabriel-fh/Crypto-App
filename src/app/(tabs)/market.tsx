@@ -22,6 +22,7 @@ import DraggableCoincard from "@/components/market/DraggableCoincard";
 import { dragEndHaptic } from "@/utils/haptics";
 import { scheduleOnRN } from "react-native-worklets";
 import { useReorderFavorites } from "@/store/favorites.store";
+import { onMarketsCollapsed } from "@/service/query-client";
 
 const contentContainerStyle = { paddingVertical: 16 };
 
@@ -99,6 +100,8 @@ export default function Market() {
   useEffect(() => {
     listRef.current?.scrollToTop({ animated: false });
   }, [tab]);
+
+  useEffect(() => onMarketsCollapsed(() => listRef.current?.scrollToTop({ animated: false })), []);
 
   useTabPressScrollToTop(listRef);
 
