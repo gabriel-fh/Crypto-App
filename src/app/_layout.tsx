@@ -21,6 +21,7 @@ import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import OfflineBanner from "@/components/ui/OfflineBanner";
 import RouteErrorFallback from "@/components/ui/RouteErrorFallback";
 import Toast from "@/components/ui/Toast";
+import { useAlertsWatcher } from "@/hooks/useAlertsWatcher";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import type { ErrorBoundaryProps } from "expo-router";
 import "@/global.css";
@@ -42,6 +43,8 @@ const RootNavigator = () => {
   const insets = useSafeAreaInsets();
   const isOnline = useIsOnline();
   const isRestoring = useIsRestoring();
+
+  useAlertsWatcher();
   const isReady = (fontsLoaded || fontError) && !isRestoring;
 
   useEffect(() => {

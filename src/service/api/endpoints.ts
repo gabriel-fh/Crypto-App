@@ -83,16 +83,25 @@ export const getCoinChartById = async (id: string, days: ChartDays, signal?: Abo
   return data;
 };
 
-export const getSimplePrice = async (id: string, signal?: AbortSignal): Promise<number> => {
+export const getSimplePrices = async (ids: string[], signal?: AbortSignal): Promise<Record<string, number>> => {
   const { data } = await api.get<SimplePriceResponse>("/simple/price", {
     params: {
-      ids: id,
+      ids: ids.join(","),
       vs_currencies: CURRENCY,
     },
     signal,
   });
 
-  const price = data[id]?.[CURRENCY];
+  return Object.fromEntries(
+    Object.entries(data).flatMap(([id, prices]) => {
+      const price = prices[CURRENCY];
+      return price == null ? [] : [[id, price] as const];
+    }),
+  );
+};
+
+export const getSimplePrice = async (id: string, signal?: AbortSignal): Promise<number> => {
+  const price = (await getSimplePrices([id], signal))[id];
   if (price == null) throw new ApiError("not-found");
 
   return price;

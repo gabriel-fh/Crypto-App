@@ -6,9 +6,13 @@ import type { PriceAlert } from "@/types/alert";
 
 type NewAlert = Omit<PriceAlert, "id" | "createdAt" | "triggeredAt" | "triggeredPrice">;
 
+/** Disparo detectado pelo observador: o alerta e o preço que cruzou o alvo. */
+export type AlertTrigger = { id: string; price: number };
+
 type AlertsState = {
   alerts: PriceAlert[];
   add: (alert: NewAlert) => void;
+  markTriggered: (triggers: AlertTrigger[]) => void;
 };
 
 // Sem lib de uuid no projeto: o timestamp resolve a ordem e o sufixo evita colisão no mesmo ms.
@@ -22,6 +26,16 @@ export const useAlertsStore = create<AlertsState>()(
         set(({ alerts }) => ({
           alerts: [{ ...alert, id: createId(), createdAt: new Date().toISOString() }, ...alerts],
         })),
+      markTriggered: (triggers) =>
+        set(({ alerts }) => {
+          const now = new Date().toISOString();
+          return {
+            alerts: alerts.map((alert) => {
+              const trigger = alert.triggeredAt == null ? triggers.find(({ id }) => id === alert.id) : undefined;
+              return trigger ? { ...alert, triggeredAt: now, triggeredPrice: trigger.price } : alert;
+            }),
+          };
+        }),
     }),
     {
       name: StorageKeys.USER_ALERTS,
@@ -44,3 +58,5 @@ export const useCoinAlerts = (coinId: string) => {
 };
 
 export const useAddAlert = () => useAlertsStore((state) => state.add);
+
+export const useMarkAlertsTriggered = () => useAlertsStore((state) => state.markTriggered);

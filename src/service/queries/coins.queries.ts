@@ -1,7 +1,7 @@
 import type { ChartDays } from "@/types/coin";
 import { infiniteQueryOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
 import { MARKETS_PER_PAGE } from "@/constants/api";
-import { getCoinById, getCoinChartById, getCoinsMarkets, getSimplePrice } from "../api/endpoints";
+import { getCoinById, getCoinChartById, getCoinsMarkets, getSimplePrice, getSimplePrices } from "../api/endpoints";
 
 export const coinsMarketsInfiniteQuery = infiniteQueryOptions({
   queryKey: ["coins", "markets", "infinite"],
@@ -38,6 +38,15 @@ export const simplePriceQuery = (id: string) =>
     queryFn: ({ signal }) => getSimplePrice(id, signal),
     staleTime: 0,
     enabled: !!id,
+  });
+
+// Uma requisição só cobre todas as moedas com alerta pendente.
+export const simplePricesQuery = (ids: string[]) =>
+  queryOptions({
+    queryKey: ["coins", "price", "by-ids", [...ids].sort()],
+    queryFn: ({ signal }) => getSimplePrices(ids, signal),
+    staleTime: 0,
+    enabled: ids.length > 0,
   });
 
 // Revalidar a query infinita refaz todas as páginas abertas, uma requisição cada.
