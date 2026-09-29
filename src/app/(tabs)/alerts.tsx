@@ -1,13 +1,15 @@
-import { View } from "react-native";
+import { ScrollView } from "react-native";
 import { router } from "expo-router";
 import AlertsSection from "@/components/ui/AlertsSection";
 import { useAlerts } from "@/store/alerts.store";
+
+const contentContainerStyle = { flexGrow: 1 };
 
 export default function Alerts() {
   const alerts = useAlerts();
 
   return (
-    <View className="flex-1 bg-background">
+    <ScrollView className="flex-1 bg-background" contentContainerStyle={contentContainerStyle}>
       <AlertsSection
         alerts={alerts}
         showCoin
@@ -16,6 +18,6 @@ export default function Alerts() {
         emptyDescription="Crie um alerta e avisamos você quando o preço de uma moeda subir ou cair."
         onCreate={() => router.push("/newAlert")}
       />
-    </View>
+    </ScrollView>
   );
 }
