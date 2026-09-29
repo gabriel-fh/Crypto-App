@@ -56,3 +56,14 @@ export const formatChartTick = (timestamp: number, days: ChartDays) => {
   if (days !== "max" && days <= 180) return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}`;
   return `${pad(date.getMonth() + 1)}/${String(date.getFullYear()).slice(-2)}`;
 };
+
+export const formatSignedCurrency = (value: number) =>
+  `${value >= 0 ? "+" : "-"}${formatCurrency(Math.abs(value))}`;
+
+export const formatSignedPercent = (value: number) =>
+  `${value >= 0 ? "+" : "-"}${formatPercent(Math.abs(value))}`;
+
+export const formatDayLabel = (timestamp: number | string) => {
+  const date = new Date(timestamp);
+  return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`;
+};

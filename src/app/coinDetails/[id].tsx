@@ -3,6 +3,7 @@ import CoinDetailsHeader from "@/components/coinDetails/CoinDetailsHeader";
 import CoinMarketStats from "@/components/coinDetails/CoinMarketStats";
 import ChartRangeFilter from "@/components/coinDetails/ChartRangeFilter";
 import CoinPriceSummary from "@/components/coinDetails/CoinPriceSummary";
+import AlertsSection from "@/components/ui/AlertsSection";
 import { QueryStateMessage } from "@/components/ui/StateMessage";
 import { useCoinById } from "@/hooks/useCoinById";
 import { useCoinDetailsRefresh } from "@/hooks/useCoinDetailsRefresh";
@@ -13,7 +14,7 @@ import { useIsFavorite, useToggleFavorite } from "@/store/favorites.store";
 import { CURRENCY } from "@/constants/api";
 import { CHART_RANGES, CHART_RANGE_DAYS } from "@/constants/chart";
 import type { ChartRange } from "@/types/coin";
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, RefreshControl, ScrollView, View } from "react-native";
 import { colors } from "@/theme/colors";
@@ -91,6 +92,12 @@ export default function CoinDetails() {
           volume={coin.market_data.total_volume[CURRENCY]}
           circulatingSupply={coin.market_data.circulating_supply}
           rank={coin.market_cap_rank}
+        />
+
+        <AlertsSection
+          alerts={[]}
+          emptyDescription={`Crie um alerta para avisarmos quando ${coin.name} subir ou cair.`}
+          onCreate={() => router.push("/alerts")}
         />
       </ScrollView>
     </View>
