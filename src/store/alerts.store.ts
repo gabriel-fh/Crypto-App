@@ -4,7 +4,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import { StorageKeys, userStateStorage } from "@/service/storage";
 import type { PriceAlert } from "@/types/alert";
 
-type NewAlert = Omit<PriceAlert, "id" | "createdAt">;
+type NewAlert = Omit<PriceAlert, "id" | "createdAt" | "triggeredAt" | "triggeredPrice">;
 
 type AlertsState = {
   alerts: PriceAlert[];
@@ -26,7 +26,10 @@ export const useAlertsStore = create<AlertsState>()(
     {
       name: StorageKeys.USER_ALERTS,
       storage: createJSONStorage(() => userStateStorage),
-      version: 1,
+      version: 2,
+      // v1 não guardava `createdPrice`, sem o qual a variação até o disparo não pode ser medida.
+      migrate: (state, version) =>
+        version < 2 ? { alerts: [] } : (state as { alerts: PriceAlert[] }),
       partialize: ({ alerts }) => ({ alerts }),
     },
   ),

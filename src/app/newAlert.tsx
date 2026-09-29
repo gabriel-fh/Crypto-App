@@ -47,16 +47,17 @@ export default function NewAlert() {
   }, []);
 
   const createAlert = useCallback(() => {
-    if (!coin || amount.value <= 0) return;
+    if (!coin || price == null || amount.value <= 0) return;
     addAlert({
       coinId: coin.id,
       coinName: coin.name,
       coinSymbol: coin.symbol,
+      createdPrice: price,
       direction,
       targetPrice: amount.value,
     });
     goBack();
-  }, [addAlert, amount.value, coin, direction, goBack]);
+  }, [addAlert, amount.value, coin, direction, goBack, price]);
 
   const renderCoin = useCallback(
     (item: Coin) => <CoinPickerCard coin={item} isSelected={item.id === coinId} onPress={selectCoin} />,
@@ -64,7 +65,7 @@ export default function NewAlert() {
   );
 
   const symbol = coin?.symbol.toUpperCase() ?? DEFAULT_SYMBOL;
-  const canCreate = coin != null && amount.value > 0;
+  const canCreate = coin != null && price != null && amount.value > 0;
 
   return (
     <View className="flex-1" style={{ paddingBottom: insets.bottom }}>

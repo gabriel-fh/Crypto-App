@@ -3,7 +3,7 @@ import { Text, TouchableOpacity, View } from "react-native";
 import StateMessage from "@/components/ui/StateMessage";
 import { colors } from "@/theme/colors";
 import type { PriceAlert } from "@/types/alert";
-import { formatCurrency, formatDayLabel } from "@/utils/format";
+import { formatCurrency, formatDayLabel, formatSignedCurrency, formatSignedPercent } from "@/utils/format";
 
 type AlertsVariant = "screen" | "inline";
 
@@ -24,14 +24,17 @@ type AlertDay = {
 
 const ICON_SIZE = 20;
 
-// Mais recentes primeiro, agrupados pelo dia em que dispararam.
+// Um alerta disparado se organiza pela data do disparo; um pendente, pela data em que foi criado.
+const alertDate = (alert: PriceAlert) => alert.triggeredAt ?? alert.createdAt;
+
+// Mais recentes primeiro, agrupados por esse dia.
 const groupByDay = (alerts: PriceAlert[]): AlertDay[] => {
   const days = new Map<string, PriceAlert[]>();
 
   [...alerts]
-    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+    .sort((a, b) => Date.parse(alertDate(b)) - Date.parse(alertDate(a)))
     .forEach((alert) => {
-      const label = formatDayLabel(alert.createdAt);
+      const label = formatDayLabel(alertDate(alert));
       const day = days.get(label);
       if (day) day.push(alert);
       else days.set(label, [alert]);
@@ -41,16 +44,28 @@ const groupByDay = (alerts: PriceAlert[]): AlertDay[] => {
 };
 
 const AlertRow = ({ alert, showCoin }: { alert: PriceAlert; showCoin: boolean }) => {
+  const coin = showCoin ? alert.coinName : alert.coinSymbol.toUpperCase();
   const isUp = alert.direction === "up";
-  const title = isUp ? "Ao subir" : "Ao descer";
-  const target = formatCurrency(alert.targetPrice);
-  const subtitle = showCoin ? alert.coinName : alert.coinSymbol.toUpperCase();
+
+  const triggered =
+    alert.triggeredPrice == null
+      ? null
+      : {
+          change: alert.triggeredPrice - alert.createdPrice,
+          percentage: ((alert.triggeredPrice - alert.createdPrice) / alert.createdPrice) * 100,
+        };
+
+  const title = triggered ? (isUp ? "Preço aumentou" : "Preço diminuiu") : isUp ? "Ao subir" : "Ao descer";
+  const value = triggered ? formatSignedCurrency(triggered.change) : formatCurrency(alert.targetPrice);
+  const subtitle = triggered ? formatSignedPercent(triggered.percentage) : coin;
 
   return (
     <View
       className="flex-row items-center gap-3 py-3"
       accessible
-      accessibilityLabel={`${subtitle}: avisar ${title.toLowerCase()} de ${target}`}
+      accessibilityLabel={
+        triggered ? `${coin}: ${title} ${subtitle}, ${value}` : `${coin}: avisar ${title.toLowerCase()} de ${value}`
+      }
     >
       <View className="w-6 items-center">
         <Feather name={isUp ? "arrow-up" : "arrow-down"} size={ICON_SIZE} color={colors.ink.DEFAULT} />
@@ -61,12 +76,12 @@ const AlertRow = ({ alert, showCoin }: { alert: PriceAlert; showCoin: boolean })
           {title}
         </Text>
         <Text className="font-sans text-xs text-ink-muted" numberOfLines={1}>
-          {subtitle}
+          {triggered && showCoin ? `${coin} · ${subtitle}` : subtitle}
         </Text>
       </View>
 
       <Text className={`font-medium text-base ${isUp ? "text-up" : "text-down"}`} numberOfLines={1}>
-        {target}
+        {value}
       </Text>
     </View>
   );
