@@ -42,9 +42,15 @@ export const simplePriceQuery = (id: string) =>
 
 // Revalidar a query infinita refaz todas as páginas abertas, uma requisição cada.
 // Descartar as extras antes deixa a atualização em uma só.
-export const collapseMarketsToFirstPage = (queryClient: QueryClient) =>
-  queryClient.setQueryData(coinsMarketsInfiniteQuery.queryKey, (previous) =>
-    previous && previous.pages.length > 1
-      ? { pages: previous.pages.slice(0, 1), pageParams: previous.pageParams.slice(0, 1) }
-      : previous,
+export const collapseMarketsToFirstPage = (queryClient: QueryClient) => {
+  const state = queryClient.getQueryState(coinsMarketsInfiniteQuery.queryKey);
+  if (!state?.data || state.data.pages.length <= 1) return;
+
+  // O updatedAt original tem que ser preservado: sem ele o cache passa por recém-buscado
+  // e o refetch automático de montagem e de foco nunca dispara.
+  queryClient.setQueryData(
+    coinsMarketsInfiniteQuery.queryKey,
+    { pages: state.data.pages.slice(0, 1), pageParams: state.data.pageParams.slice(0, 1) },
+    { updatedAt: state.dataUpdatedAt },
   );
+};
