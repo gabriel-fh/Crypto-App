@@ -3,7 +3,7 @@ import { Text, TouchableOpacity, View } from "react-native";
 import StateMessage from "@/components/ui/StateMessage";
 import { colors } from "@/theme/colors";
 import type { PriceAlert } from "@/types/alert";
-import { formatDayLabel, formatSignedCurrency, formatSignedPercent } from "@/utils/format";
+import { formatCurrency, formatDayLabel } from "@/utils/format";
 
 type AlertsVariant = "screen" | "inline";
 
@@ -29,9 +29,9 @@ const groupByDay = (alerts: PriceAlert[]): AlertDay[] => {
   const days = new Map<string, PriceAlert[]>();
 
   [...alerts]
-    .sort((a, b) => Date.parse(b.triggeredAt) - Date.parse(a.triggeredAt))
+    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
     .forEach((alert) => {
-      const label = formatDayLabel(alert.triggeredAt);
+      const label = formatDayLabel(alert.createdAt);
       const day = days.get(label);
       if (day) day.push(alert);
       else days.set(label, [alert]);
@@ -41,16 +41,16 @@ const groupByDay = (alerts: PriceAlert[]): AlertDay[] => {
 };
 
 const AlertRow = ({ alert, showCoin }: { alert: PriceAlert; showCoin: boolean }) => {
-  const isUp = alert.changeValue >= 0;
-  const title = isUp ? "Preço aumentou" : "Preço diminuiu";
-  const percentage = formatSignedPercent(alert.changePercentage);
-  const value = formatSignedCurrency(alert.changeValue);
+  const isUp = alert.direction === "up";
+  const title = isUp ? "Ao subir" : "Ao descer";
+  const target = formatCurrency(alert.targetPrice);
+  const subtitle = showCoin ? alert.coinName : alert.coinSymbol.toUpperCase();
 
   return (
     <View
       className="flex-row items-center gap-3 py-3"
       accessible
-      accessibilityLabel={`${showCoin ? `${alert.coinName}: ` : ""}${title} ${percentage}, ${value}`}
+      accessibilityLabel={`${subtitle}: avisar ${title.toLowerCase()} de ${target}`}
     >
       <View className="w-6 items-center">
         <Feather name={isUp ? "arrow-up" : "arrow-down"} size={ICON_SIZE} color={colors.ink.DEFAULT} />
@@ -61,12 +61,12 @@ const AlertRow = ({ alert, showCoin }: { alert: PriceAlert; showCoin: boolean })
           {title}
         </Text>
         <Text className="font-sans text-xs text-ink-muted" numberOfLines={1}>
-          {showCoin ? `${alert.coinName} · ${percentage}` : percentage}
+          {subtitle}
         </Text>
       </View>
 
       <Text className={`font-medium text-base ${isUp ? "text-up" : "text-down"}`} numberOfLines={1}>
-        {value}
+        {target}
       </Text>
     </View>
   );

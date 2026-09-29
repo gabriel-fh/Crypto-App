@@ -6,9 +6,10 @@ import { useGoBack } from "@/hooks/useGoBack";
 type ConverterHeaderProps = {
   symbol: string;
   onSelectCoin: () => void;
+  title?: string;
 };
 
-const ConverterHeader = ({ symbol, onSelectCoin }: ConverterHeaderProps) => {
+const ConverterHeader = ({ symbol, onSelectCoin, title = "Conversor" }: ConverterHeaderProps) => {
   const goBack = useGoBack("/(tabs)");
 
   return (
@@ -24,7 +25,7 @@ const ConverterHeader = ({ symbol, onSelectCoin }: ConverterHeaderProps) => {
       </TouchableOpacity>
 
       <Text className="flex-1 font-semibold text-lg text-ink" accessibilityRole="header">
-        Conversor
+        {title}
       </Text>
 
       <TouchableOpacity

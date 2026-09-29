@@ -68,6 +68,7 @@ const RootNavigator = () => {
           >
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="coinDetails/[id]" />
+            <Stack.Screen name="newAlert" />
           </Stack>
           <Toast />
         </View>
