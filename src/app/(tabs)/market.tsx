@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 import Coincard, { coinKeyExtractor } from "@/components/ui/Coincard";
 import FavoritesList from "@/components/market/FavoritesList";
@@ -20,6 +20,7 @@ import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useRouter } from "expo-router";
 import { onMarketsCollapsed } from "@/service/query-client";
 import { oldestTimestamp } from "@/utils/dataAge";
+import { rankCoins } from "@/utils/search";
 import { DATA_STALE_TIME, MARKETS_STALE_TIME } from "@/constants/api";
 
 const contentContainerStyle = { paddingVertical: 16 };
@@ -48,6 +49,10 @@ export default function Market() {
   const { coins, state } = isFavorites ? favorites : market;
   const { refresh: refreshCoins, isRefreshing: isRefreshingCoins } = isFavorites ? favorites : marketRefresh;
   const { loadMore, isFetchingMore } = market;
+
+  const listCoins = useMemo(() => (isSearching ? rankCoins(coins, term) : coins), [isSearching, coins, term]);
+
+  const paginate = isSearching ? undefined : loadMore;
 
   const refresh = useCallback(() => {
     refreshCoins();
@@ -133,18 +138,20 @@ export default function Market() {
       ) : (
         <FlashList
           ref={listRef}
-          data={coins}
+          data={listCoins}
           keyExtractor={coinKeyExtractor}
           renderItem={renderItem}
-          onEndReached={loadMore}
+          onEndReached={paginate}
           onEndReachedThreshold={0.5}
           maintainVisibleContentPosition={{ disabled: true }}
           ItemSeparatorComponent={ItemSeparator}
           contentContainerStyle={contentContainerStyle}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           onRefresh={refresh}
           refreshing={isRefreshing}
           ListFooterComponent={
-            isFetchingMore ? (
+            isFetchingMore && !isSearching ? (
               <ActivityIndicator style={{ marginVertical: 16 }} accessible accessibilityLabel="Carregando mais moedas" />
             ) : null
           }
