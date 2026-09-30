@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { AccessibilityInfo, ActivityIndicator, BackHandler, View } from "react-native";
 import Coincard, { coinKeyExtractor } from "@/components/ui/Coincard";
 import FavoritesList from "@/components/market/FavoritesList";
 import MarketHeader from "@/components/market/MarketHeader";
@@ -20,7 +20,7 @@ import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useRouter } from "expo-router";
 import { onMarketsCollapsed } from "@/service/query-client";
 import { oldestTimestamp } from "@/utils/dataAge";
-import { rankCoins } from "@/utils/search";
+import { normalizeTerm, rankCoins } from "@/utils/search";
 import { DATA_STALE_TIME, MARKETS_STALE_TIME } from "@/constants/api";
 
 const contentContainerStyle = { paddingVertical: 16 };
@@ -53,6 +53,9 @@ export default function Market() {
   const listCoins = useMemo(() => (isSearching ? rankCoins(coins, term) : coins), [isSearching, coins, term]);
 
   const paginate = isSearching ? undefined : loadMore;
+
+  const hasTerm = normalizeTerm(term).length > 0;
+  const isEmptySearch = isSearching && hasTerm && listCoins.length === 0;
 
   const refresh = useCallback(() => {
     refreshCoins();
@@ -95,9 +98,37 @@ export default function Market() {
     setTerm("");
   }, []);
 
+  const clearTerm = useCallback(() => setTerm(""), []);
+
   useEffect(() => {
     listRef.current?.scrollToTop({ animated: false });
-  }, [activeTab, isSearching]);
+  }, [activeTab, isSearching, term]);
+
+  useEffect(() => {
+    if (!isSearching) return;
+
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      closeSearch();
+      return true;
+    });
+
+    return () => subscription.remove();
+  }, [isSearching, closeSearch]);
+
+  // O leitor de tela não tem como perceber a lista encolhendo, mas anunciar a cada
+  // tecla atropelaria a digitação, o aviso sai quando o termo para de mudar
+  useEffect(() => {
+    if (!isSearching || !hasTerm) return;
+
+    const timer = setTimeout(() => {
+      const count = listCoins.length;
+      AccessibilityInfo.announceForAccessibility(
+        count === 0 ? "Nenhuma moeda encontrada" : `${count} ${count === 1 ? "moeda encontrada" : "moedas encontradas"}`,
+      );
+    }, 600);
+
+    return () => clearTimeout(timer);
+  }, [isSearching, hasTerm, term, listCoins.length]);
 
   useEffect(() => onMarketsCollapsed(() => listRef.current?.scrollToTop({ animated: false })), []);
 
@@ -123,6 +154,14 @@ export default function Market() {
         </View>
       ) : state !== "ok" ? (
         <QueryStateMessage state={state} onRetry={refresh} />
+      ) : isEmptySearch ? (
+        <StateMessage
+          icon="search"
+          title="Nenhuma moeda encontrada"
+          description={`Nada corresponde a "${term.trim()}". Confira a grafia ou busque pelo símbolo, como BTC.`}
+          actionLabel="Limpar busca"
+          onAction={clearTerm}
+        />
       ) : isFavorites ? (
         coins.length === 0 ? (
           <StateMessage
