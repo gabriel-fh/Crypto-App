@@ -1,7 +1,14 @@
 import type { ChartDays } from "@/types/coin";
 import { infiniteQueryOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
-import { MARKETS_PER_PAGE, MARKETS_STALE_TIME } from "@/constants/api";
-import { getCoinById, getCoinChartById, getCoinsMarkets, getSimplePrice, getSimplePrices } from "../api/endpoints";
+import { DATA_STALE_TIME, MARKETS_PER_PAGE, MARKETS_STALE_TIME } from "@/constants/api";
+import {
+  getCoinById,
+  getCoinChartById,
+  getCoinsMarkets,
+  getSimplePrice,
+  getSimplePrices,
+  searchCoinIds,
+} from "../api/endpoints";
 
 export const coinsMarketsInfiniteQuery = infiniteQueryOptions({
   queryKey: ["coins", "markets", "infinite"],
@@ -16,6 +23,21 @@ export const favoriteCoinsQuery = (ids: string[]) =>
     queryKey: ["coins", "markets", "by-ids", [...ids].sort()],
     queryFn: ({ signal }) => getCoinsMarkets({ ids, signal, sparkline: true, perPage: ids.length }),
     enabled: ids.length > 0,
+  });
+
+// Duas requisições encadeadas porque a /search não traz preço: primeiro os ids, depois
+// a mesma /coins/markets dos favoritos. É o que faz uma moeda fora do top 250 aparecer
+// na busca com cotação.
+export const coinSearchQuery = (term: string) =>
+  queryOptions({
+    queryKey: ["coins", "search", term],
+    queryFn: async ({ signal }) => {
+      const ids = await searchCoinIds(term, signal);
+      if (ids.length === 0) return [];
+
+      return getCoinsMarkets({ ids, signal, sparkline: true, perPage: ids.length });
+    },
+    staleTime: DATA_STALE_TIME,
   });
 
 export const coinByIdQuery = (id: string) =>

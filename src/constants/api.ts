@@ -23,3 +23,9 @@ export const SPARKLINE_POINTS = 56;
 
 /** Topo da escala do sparkline persistido */
 export const SPARKLINE_SCALE = 1000;
+
+// A busca remota só sai depois que a digitação para, e a partir de duas letras:
+// uma requisição por tecla estouraria a cota em qualquer termo mais longo.
+export const SEARCH_DEBOUNCE = 400;
+
+export const MIN_SEARCH_TERM_LENGTH = 2;

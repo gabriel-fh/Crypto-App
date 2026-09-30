@@ -9,6 +9,8 @@ import StateMessage, { QueryStateMessage } from "@/components/ui/StateMessage";
 import { colors } from "@/theme/colors";
 import { useFavoriteCoins } from "@/hooks/useFavoriteCoins";
 import { useMarketsList } from "@/hooks/useMarketsList";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { useIsOnline } from "@/hooks/useIsOnline";
 import { useGlobalMarket } from "@/hooks/useGetGlobalMarket";
 import { useReportDataAge } from "@/hooks/useReportDataAge";
 import { useMarketsRefresh } from "@/hooks/useMarketsRefresh";
@@ -18,12 +20,21 @@ import type { MarketTab } from "@/types/market";
 import type { Coin } from "@/types/coin";
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useRouter } from "expo-router";
+import { useQuery } from "@tanstack/react-query";
 import { onMarketsCollapsed } from "@/service/query-client";
+import { coinSearchQuery } from "@/service/queries/coins.queries";
 import { oldestTimestamp } from "@/utils/dataAge";
 import { normalizeTerm, rankCoins } from "@/utils/search";
-import { DATA_STALE_TIME, MARKETS_STALE_TIME } from "@/constants/api";
+import {
+  DATA_STALE_TIME,
+  MARKETS_STALE_TIME,
+  MIN_SEARCH_TERM_LENGTH,
+  SEARCH_DEBOUNCE,
+} from "@/constants/api";
 
 const contentContainerStyle = { paddingVertical: 16 };
+
+const NO_COINS: Coin[] = [];
 
 const ItemSeparator = () => <View className="h-3" />;
 
@@ -36,6 +47,7 @@ export default function Market() {
   const activeTab = isSearching ? "all" : tab;
   const isFavorites = activeTab === "favorites";
 
+  const isOnline = useIsOnline();
   const market = useMarketsList(activeTab);
   const marketRefresh = useMarketsRefresh();
   const favorites = useFavoriteCoins();
@@ -50,12 +62,27 @@ export default function Market() {
   const { refresh: refreshCoins, isRefreshing: isRefreshingCoins } = isFavorites ? favorites : marketRefresh;
   const { loadMore, isFetchingMore } = market;
 
-  const listCoins = useMemo(() => (isSearching ? rankCoins(coins, term) : coins), [isSearching, coins, term]);
+  const localCoins = useMemo(() => (isSearching ? rankCoins(coins, term) : coins), [isSearching, coins, term]);
 
   const paginate = isSearching ? undefined : loadMore;
 
-  const hasTerm = normalizeTerm(term).length > 0;
-  const isEmptySearch = isSearching && hasTerm && listCoins.length === 0;
+  const searchTerm = normalizeTerm(term);
+  const debouncedTerm = useDebouncedValue(searchTerm, SEARCH_DEBOUNCE);
+  const hasTerm = searchTerm.length > 0;
+  const noLocalMatch = isSearching && hasTerm && localCoins.length === 0;
+
+  // O filtro local só enxerga as páginas já carregadas. Quando ele não acha nada, a /search
+  // alcança o catálogo inteiro e é o que faz uma moeda fora do top 250 aparecer com preço.
+  const canSearchRemotely = noLocalMatch && isOnline && searchTerm.length >= MIN_SEARCH_TERM_LENGTH;
+
+  const remoteSearch = useQuery({
+    ...coinSearchQuery(debouncedTerm),
+    enabled: canSearchRemotely && debouncedTerm === searchTerm,
+  });
+
+  const isRemoteLoading = canSearchRemotely && (debouncedTerm !== searchTerm || remoteSearch.isFetching);
+  const listCoins = noLocalMatch ? (remoteSearch.data ?? NO_COINS) : localCoins;
+  const isEmptySearch = noLocalMatch && !isRemoteLoading && listCoins.length === 0;
 
   const refresh = useCallback(() => {
     refreshCoins();
@@ -118,7 +145,7 @@ export default function Market() {
   // O leitor de tela não tem como perceber a lista encolhendo, mas anunciar a cada
   // tecla atropelaria a digitação, o aviso sai quando o termo para de mudar
   useEffect(() => {
-    if (!isSearching || !hasTerm) return;
+    if (!isSearching || !hasTerm || isRemoteLoading) return;
 
     const timer = setTimeout(() => {
       const count = listCoins.length;
@@ -128,7 +155,7 @@ export default function Market() {
     }, 600);
 
     return () => clearTimeout(timer);
-  }, [isSearching, hasTerm, term, listCoins.length]);
+  }, [isSearching, hasTerm, isRemoteLoading, term, listCoins.length]);
 
   useEffect(() => onMarketsCollapsed(() => listRef.current?.scrollToTop({ animated: false })), []);
 
@@ -154,6 +181,14 @@ export default function Market() {
         </View>
       ) : state !== "ok" ? (
         <QueryStateMessage state={state} onRetry={refresh} />
+      ) : isRemoteLoading ? (
+        <View className="flex-1 items-center justify-center">
+          <ActivityIndicator
+            color={colors.primary.DEFAULT}
+            accessibilityLabel="Buscando moedas"
+            accessibilityLiveRegion="polite"
+          />
+        </View>
       ) : isEmptySearch ? (
         <StateMessage
           icon="search"

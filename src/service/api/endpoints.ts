@@ -1,7 +1,14 @@
 import { CURRENCY, MARKETS_PER_PAGE } from "@/constants/api";
 import { api } from "./client";
 import { ApiError } from "./errors";
-import type { ChartDays, Coin, CoinDetailsResponse, CoinMarketsResponse, SimplePriceResponse } from "@/types/coin";
+import type {
+  ChartDays,
+  Coin,
+  CoinDetailsResponse,
+  CoinMarketsResponse,
+  CoinSearchResponse,
+  SimplePriceResponse,
+} from "@/types/coin";
 import type { GlobalMarketData } from "@/types/market";
 import { toSparklineShape } from "@/utils/sparkline";
 
@@ -51,6 +58,15 @@ export const getCoinsMarkets = async ({
   return response.data.map(toCoin);
 };
 
+
+// A /search devolve id, nome e rank, mas nenhum preço: o que sai daqui são os ids
+// para hidratar na /coins/markets. Moeda sem market_cap_rank não tem mercado listado
+// e voltaria de lá sem preço.
+export const searchCoinIds = async (query: string, signal?: AbortSignal): Promise<string[]> => {
+  const { data } = await api.get<CoinSearchResponse>("/search", { params: { query }, signal });
+
+  return data.coins.filter((coin) => coin.market_cap_rank != null).map((coin) => coin.id);
+};
 
 export const getGlobalMarket = async () => {
   const { data } = await api.get<GlobalResponse>("/global");

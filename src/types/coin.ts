@@ -114,3 +114,14 @@ export type ChartPoint = {
   timestamp: number;
   price: number;
 };
+
+/** Resposta crua de /search. A API devolve exchanges e NFTs junto; só `coins` interessa. */
+export type CoinSearchResponse = {
+  coins: {
+    id: string;
+    name: string;
+    symbol: string;
+    market_cap_rank: number | null;
+    thumb: string;
+  }[];
+};
