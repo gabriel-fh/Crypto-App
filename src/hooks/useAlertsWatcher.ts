@@ -1,5 +1,4 @@
 import { useEffect, useMemo } from "react";
-import { router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { ALERTS_POLL_INTERVAL } from "@/constants/api";
 import { simplePricesQuery } from "@/service/queries/coins.queries";
@@ -22,9 +21,9 @@ const notify = (triggered: PriceAlert[]) => {
     .forEach((alert) => {
       showToast({
         key: `alert.${alert.id}`,
-        icon: alert.direction === "up" ? "trending-up" : "trending-down",
-        message: `${alert.coinName} ${alert.direction === "up" ? "subiu" : "caiu"} ${formatCurrency(alert.targetChange)}.`,
-        onPress: () => router.push({ pathname: "/coinDetails/[id]", params: { id: alert.coinId } }),
+        image: alert.coinImage,
+        trend: alert.direction,
+        message: `${alert.coinName} ${alert.direction === "up" ? "subiu" : "caiu"} ${formatCurrency(alert.targetChange)}`,
       });
     });
 };

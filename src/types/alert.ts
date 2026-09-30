@@ -11,6 +11,7 @@ export type PriceAlert = {
   coinId: string;
   coinName: string;
   coinSymbol: string;
+  coinImage?: string;
   createdAt: string;
   createdPrice: number;
   direction: AlertDirection;

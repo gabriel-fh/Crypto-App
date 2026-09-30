@@ -57,6 +57,7 @@ export default function NewAlert() {
       coinId: coin.id,
       coinName: coin.name,
       coinSymbol: coin.symbol,
+      coinImage: coin.image,
       createdPrice,
       direction,
       targetChange: amount.value,

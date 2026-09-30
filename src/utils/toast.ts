@@ -1,11 +1,15 @@
 import type Feather from "@expo/vector-icons/Feather";
 
+export type ToastTrend = "up" | "down";
+
 export type ToastInput = {
   key: string;
   message: string;
   icon?: keyof typeof Feather.glyphMap;
-  /** Ação ao tocar no aviso. Sem ela, o toque apenas fecha. */
-  onPress?: () => void;
+  /** Imagem à esquerda, no lugar do ícone: a moeda a que o aviso se refere. */
+  image?: string;
+  /** Pinta a seta de variação à direita. */
+  trend?: ToastTrend;
 };
 
 export type Toast = ToastInput;
