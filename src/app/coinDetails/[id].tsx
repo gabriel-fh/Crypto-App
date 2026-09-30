@@ -11,7 +11,7 @@ import { useAutoRefreshOnFocus } from "@/hooks/useAutoRefreshOnFocus";
 import { useReportDataAge } from "@/hooks/useReportDataAge";
 import { usePeriodPriceChange } from "@/hooks/usePeriodPriceChange";
 import { useUnavailableChartRanges } from "@/hooks/useUnavailableChartRanges";
-import { useCoinAlerts } from "@/store/alerts.store";
+import { useCoinAlerts, useRemoveAlert } from "@/store/alerts.store";
 import { useIsFavorite, useToggleFavorite } from "@/store/favorites.store";
 import { CURRENCY, DATA_STALE_TIME } from "@/constants/api";
 import { CHART_RANGES, CHART_RANGE_DAYS } from "@/constants/chart";
@@ -31,6 +31,7 @@ export default function CoinDetails() {
   const isFavorite = useIsFavorite(id);
   const toggleFavorite = useToggleFavorite();
   const alerts = useCoinAlerts(id);
+  const removeAlert = useRemoveAlert();
   const [chartRange, setChartRange] = useState<ChartRange>("24h");
   const {
     change,
@@ -100,6 +101,7 @@ export default function CoinDetails() {
 
         <AlertsSection
           alerts={alerts}
+          onDelete={removeAlert}
           emptyTitle="Nenhum alerta para esta moeda"
           emptyDescription={`Crie um alerta para acompanhar as variações de ${coin.name}.`}
           onCreate={() => router.push({ pathname: "/newAlert", params: { coinId: id } })}
