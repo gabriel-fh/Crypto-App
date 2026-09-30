@@ -14,26 +14,19 @@ const hasCrossed = (alert: PriceAlert, price: number) =>
     ? price >= alert.createdPrice + alert.targetChange
     : price <= alert.createdPrice - alert.targetChange;
 
-// O toast tem um slot só: vários disparos de uma vez viram um aviso que leva à lista.
+// Um aviso por alerta, do menor pedido para o maior: a fila do toast empilha até três
+// e segura o restante, então a rajada aparece inteira em vez de ser resumida.
 const notify = (triggered: PriceAlert[]) => {
-  const [alert] = triggered;
-
-  if (triggered.length === 1) {
-    showToast({
-      key: `alert.${alert.id}`,
-      icon: alert.direction === "up" ? "trending-up" : "trending-down",
-      message: `${alert.coinName} ${alert.direction === "up" ? "subiu" : "caiu"} ${formatCurrency(alert.targetChange)}.`,
-      onPress: () => router.push({ pathname: "/coinDetails/[id]", params: { id: alert.coinId } }),
+  [...triggered]
+    .sort((a, b) => a.coinName.localeCompare(b.coinName) || a.targetChange - b.targetChange)
+    .forEach((alert) => {
+      showToast({
+        key: `alert.${alert.id}`,
+        icon: alert.direction === "up" ? "trending-up" : "trending-down",
+        message: `${alert.coinName} ${alert.direction === "up" ? "subiu" : "caiu"} ${formatCurrency(alert.targetChange)}.`,
+        onPress: () => router.push({ pathname: "/coinDetails/[id]", params: { id: alert.coinId } }),
+      });
     });
-    return;
-  }
-
-  showToast({
-    key: "alerts.triggered",
-    icon: "bell",
-    message: `${triggered.length} alertas dispararam.`,
-    onPress: () => router.push("/(tabs)/alerts"),
-  });
 };
 
 export const useAlertsWatcher = () => {
@@ -53,7 +46,6 @@ export const useAlertsWatcher = () => {
 
     const triggered = pending.filter((alert) => {
       const price = prices[alert.coinId];
-      // Uma cotação anterior à criação não diz nada sobre o que aconteceu depois dela.
       if (price == null || dataUpdatedAt < Date.parse(alert.createdAt)) return false;
       return hasCrossed(alert, price);
     });
