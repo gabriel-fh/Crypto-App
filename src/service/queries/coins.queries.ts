@@ -40,10 +40,12 @@ export const simplePriceQuery = (id: string) =>
     enabled: !!id,
   });
 
+export const alertPricesKey = ["coins", "price", "by-ids"] as const;
+
 // Uma requisição só cobre todas as moedas com alerta pendente.
 export const simplePricesQuery = (ids: string[]) =>
   queryOptions({
-    queryKey: ["coins", "price", "by-ids", [...ids].sort()],
+    queryKey: [...alertPricesKey, [...ids].sort()],
     queryFn: ({ signal }) => getSimplePrices(ids, signal),
     staleTime: 0,
     enabled: ids.length > 0,
