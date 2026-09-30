@@ -4,6 +4,7 @@ import Coincard, { coinKeyExtractor } from "@/components/ui/Coincard";
 import FavoritesList from "@/components/market/FavoritesList";
 import MarketHeader from "@/components/market/MarketHeader";
 import MarketTabs from "@/components/market/MarketTabs";
+import SearchInput from "@/components/ui/SearchInput";
 import StateMessage, { QueryStateMessage } from "@/components/ui/StateMessage";
 import { colors } from "@/theme/colors";
 import { useFavoriteCoins } from "@/hooks/useFavoriteCoins";
@@ -27,10 +28,14 @@ const ItemSeparator = () => <View className="h-3" />;
 
 export default function Market() {
   const [tab, setTab] = useState<MarketTab>("all");
+  const [isSearching, setIsSearching] = useState(false);
+  const [term, setTerm] = useState("");
 
-  const isFavorites = tab === "favorites";
+  // A busca corre sobre a lista inteira, e não sobre o recorte da aba aberta.
+  const activeTab = isSearching ? "all" : tab;
+  const isFavorites = activeTab === "favorites";
 
-  const market = useMarketsList(tab);
+  const market = useMarketsList(activeTab);
   const marketRefresh = useMarketsRefresh();
   const favorites = useFavoriteCoins();
 
@@ -78,9 +83,16 @@ export default function Market() {
 
   const showAllCoins = useCallback(() => setTab("all"), []);
 
+  const openSearch = useCallback(() => setIsSearching(true), []);
+
+  const closeSearch = useCallback(() => {
+    setIsSearching(false);
+    setTerm("");
+  }, []);
+
   useEffect(() => {
     listRef.current?.scrollToTop({ animated: false });
-  }, [tab]);
+  }, [activeTab, isSearching]);
 
   useEffect(() => onMarketsCollapsed(() => listRef.current?.scrollToTop({ animated: false })), []);
 
@@ -88,8 +100,14 @@ export default function Market() {
 
   return (
     <View className="flex-1">
-      <MarketHeader />
-      <MarketTabs value={tab} onChange={setTab} />
+      {isSearching ? (
+        <SearchInput value={term} onChangeText={setTerm} onCancel={closeSearch} autoFocus />
+      ) : (
+        <>
+          <MarketHeader onSearchPress={openSearch} />
+          <MarketTabs value={tab} onChange={setTab} />
+        </>
+      )}
       {state === "loading" ? (
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator
