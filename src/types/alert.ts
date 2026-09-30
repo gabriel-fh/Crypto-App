@@ -2,9 +2,9 @@
 export type AlertDirection = "up" | "down";
 
 /**
- * Alerta criado pelo usuário: avisa quando a moeda cruzar `targetPrice` na direção escolhida.
- * `createdPrice` é o preço no momento da criação, guardado para medir a variação até o disparo.
- * Os campos de disparo só existem depois que o alvo é cruzado.
+ * Alerta criado pelo usuário: avisa quando a moeda variar `targetChange` (sempre positivo, em reais)
+ * na direção escolhida, contado a partir de `createdPrice` — o preço no instante da criação.
+ * Os campos de disparo só existem depois que a variação é alcançada.
  */
 export type PriceAlert = {
   id: string;
@@ -14,7 +14,7 @@ export type PriceAlert = {
   createdAt: string;
   createdPrice: number;
   direction: AlertDirection;
-  targetPrice: number;
+  targetChange: number;
   triggeredAt?: string;
   triggeredPrice?: number;
 };

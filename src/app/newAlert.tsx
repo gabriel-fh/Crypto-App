@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
+import { useQuery } from "@tanstack/react-query";
 import AmountKeypad from "@/components/ui/AmountKeypad";
 import ConverterDisplay from "@/components/ui/ConverterDisplay";
 import ConverterHeader from "@/components/ui/ConverterHeader";
@@ -12,6 +13,7 @@ import { useGoBack } from "@/hooks/useGoBack";
 import { useAmountInput } from "@/hooks/useAmountInput";
 import { useCoinQuote } from "@/hooks/useCoinQuote";
 import { useReportDataAge } from "@/hooks/useReportDataAge";
+import { simplePriceQuery } from "@/service/queries/coins.queries";
 import { useAddAlert } from "@/store/alerts.store";
 import { formatCryptoAmount } from "@/utils/format";
 import type { AlertDirection } from "@/types/alert";
@@ -28,6 +30,9 @@ export default function NewAlert() {
   const [coinId, setCoinId] = useState(params.coinId ?? DEFAULT_COIN_ID);
   const [direction, setDirection] = useState<AlertDirection>("up");
   const { coin, price, state, refetch, updatedAt } = useCoinQuote(coinId);
+  // O ponto de partida do alerta tem que ser o preço ao vivo: o da lista de mercado
+  // pode estar minutos atrasado, e a variação seria contada de um preço que já passou.
+  const { data: createdPrice } = useQuery(simplePriceQuery(coinId));
   const addAlert = useAddAlert();
   const goBack = useGoBack("/(tabs)/alerts");
 
@@ -47,17 +52,17 @@ export default function NewAlert() {
   }, []);
 
   const createAlert = useCallback(() => {
-    if (!coin || price == null || amount.value <= 0) return;
+    if (!coin || createdPrice == null || amount.value <= 0) return;
     addAlert({
       coinId: coin.id,
       coinName: coin.name,
       coinSymbol: coin.symbol,
-      createdPrice: price,
+      createdPrice,
       direction,
-      targetPrice: amount.value,
+      targetChange: amount.value,
     });
     goBack();
-  }, [addAlert, amount.value, coin, direction, goBack, price]);
+  }, [addAlert, amount.value, coin, createdPrice, direction, goBack]);
 
   const renderCoin = useCallback(
     (item: Coin) => <CoinPickerCard coin={item} isSelected={item.id === coinId} onPress={selectCoin} />,
@@ -65,7 +70,7 @@ export default function NewAlert() {
   );
 
   const symbol = coin?.symbol.toUpperCase() ?? DEFAULT_SYMBOL;
-  const canCreate = coin != null && price != null && amount.value > 0;
+  const canCreate = coin != null && createdPrice != null && amount.value > 0;
 
   return (
     <View className="flex-1" style={{ paddingBottom: insets.bottom }}>

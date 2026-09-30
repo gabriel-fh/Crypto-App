@@ -3,7 +3,7 @@ import { Text, TouchableOpacity, View } from "react-native";
 import StateMessage from "@/components/ui/StateMessage";
 import { colors } from "@/theme/colors";
 import type { PriceAlert } from "@/types/alert";
-import { formatCurrency, formatDayLabel, formatSignedCurrency, formatSignedPercent } from "@/utils/format";
+import { formatDayLabel, formatSignedCurrency, formatSignedPercent } from "@/utils/format";
 
 type AlertsVariant = "screen" | "inline";
 
@@ -46,43 +46,53 @@ const groupByDay = (alerts: PriceAlert[]): AlertDay[] => {
 const AlertRow = ({ alert, showCoin }: { alert: PriceAlert; showCoin: boolean }) => {
   const coin = showCoin ? alert.coinName : alert.coinSymbol.toUpperCase();
   const isUp = alert.direction === "up";
+  const target = formatSignedCurrency(isUp ? alert.targetChange : -alert.targetChange);
 
   const triggered =
     alert.triggeredPrice == null
       ? null
       : {
-          change: alert.triggeredPrice - alert.createdPrice,
-          percentage: ((alert.triggeredPrice - alert.createdPrice) / alert.createdPrice) * 100,
+          change: formatSignedCurrency(alert.triggeredPrice - alert.createdPrice),
+          percentage: formatSignedPercent(((alert.triggeredPrice - alert.createdPrice) / alert.createdPrice) * 100),
         };
 
   const title = triggered ? (isUp ? "Preço aumentou" : "Preço diminuiu") : isUp ? "Ao subir" : "Ao descer";
-  const value = triggered ? formatSignedCurrency(triggered.change) : formatCurrency(alert.targetPrice);
-  const subtitle = triggered ? formatSignedPercent(triggered.percentage) : coin;
+  // A variação pedida no subtitulo e o que liga a linha ao alerta que a originou.
+  const subtitle = triggered ? `${coin} · pedido ${target}` : coin;
 
   return (
     <View
       className="flex-row items-center gap-3 py-3"
       accessible
       accessibilityLabel={
-        triggered ? `${coin}: ${title} ${subtitle}, ${value}` : `${coin}: avisar ${title.toLowerCase()} de ${value}`
+        triggered
+          ? `${coin}: ${title} ${triggered.percentage}, ${triggered.change}. Variação pedida de ${target}.`
+          : `${coin}: avisar ${title.toLowerCase()} ${target}`
       }
     >
       <View className="w-6 items-center">
         <Feather name={isUp ? "arrow-up" : "arrow-down"} size={ICON_SIZE} color={colors.ink.DEFAULT} />
       </View>
 
-      <View className="flex-1">
-        <Text className="font-medium text-base text-ink" numberOfLines={1}>
+      <View className="min-w-0 flex-1">
+        <Text className="font-medium text-base leading-tight text-ink" numberOfLines={1}>
           {title}
         </Text>
-        <Text className="font-sans text-xs text-ink-muted" numberOfLines={1}>
+        <Text className="mt-0.5 font-sans text-xs text-ink-muted" numberOfLines={1}>
           {subtitle}
         </Text>
       </View>
 
-      <Text className={`font-medium text-base ${isUp ? "text-up" : "text-down"}`} numberOfLines={1}>
-        {value}
-      </Text>
+      <View className="shrink-0 items-end">
+        <Text className={`font-medium text-base leading-tight ${isUp ? "text-up" : "text-down"}`} numberOfLines={1}>
+          {triggered ? triggered.change : target}
+        </Text>
+        {triggered ? (
+          <Text className="mt-0.5 font-sans text-[13px] text-ink-muted" numberOfLines={1}>
+            {triggered.percentage}
+          </Text>
+        ) : null}
+      </View>
     </View>
   );
 };

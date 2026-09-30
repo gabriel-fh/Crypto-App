@@ -40,10 +40,11 @@ export const useAlertsStore = create<AlertsState>()(
     {
       name: StorageKeys.USER_ALERTS,
       storage: createJSONStorage(() => userStateStorage),
-      version: 2,
-      // v1 não guardava `createdPrice`, sem o qual a variação até o disparo não pode ser medida.
+      version: 3,
+      // Até a v2 o valor digitado era um preço-alvo; a partir da v3 é uma variação, e os antigos
+      // guardam um número que hoje significa outra coisa.
       migrate: (state, version) =>
-        version < 2 ? { alerts: [] } : (state as { alerts: PriceAlert[] }),
+        version < 3 ? { alerts: [] } : (state as { alerts: PriceAlert[] }),
       partialize: ({ alerts }) => ({ alerts }),
     },
   ),
