@@ -1,4 +1,5 @@
-import { TextInput, Text, TouchableOpacity, View } from "react-native";
+import type { ComponentType } from "react";
+import { TextInput, Text, TouchableOpacity, View, type TextInputProps } from "react-native";
 import Feather from "@expo/vector-icons/Feather";
 import { colors } from "@/theme/colors";
 
@@ -8,6 +9,10 @@ type SearchInputProps = {
   onCancel?: () => void;
   placeholder?: string;
   autoFocus?: boolean;
+  // Dentro de um bottom sheet o campo precisa ser o BottomSheetTextInput,
+  // senão o teclado e o arraste do sheet disputam o gesto.
+  InputComponent?: ComponentType<TextInputProps>;
+  className?: string;
 };
 
 const SearchInput = ({
@@ -16,8 +21,10 @@ const SearchInput = ({
   onCancel,
   placeholder = "Pesquisar moeda",
   autoFocus = false,
+  InputComponent = TextInput,
+  className = "bg-background px-4 pb-3 pt-4",
 }: SearchInputProps) => (
-  <View className="flex-row items-center gap-3 bg-background px-4 pb-3 pt-4">
+  <View className={`flex-row items-center gap-3 ${className}`}>
     <View className="min-w-0 flex-1 flex-row items-center gap-2 rounded-xl border border-outline bg-surface px-3 py-2.5">
       <Feather
         name="search"
@@ -27,7 +34,7 @@ const SearchInput = ({
         importantForAccessibility="no"
       />
 
-      <TextInput
+      <InputComponent
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}

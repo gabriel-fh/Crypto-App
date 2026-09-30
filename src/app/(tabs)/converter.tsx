@@ -59,7 +59,7 @@ export default function Converter() {
         <QueryStateMessage state={state} onRetry={refetch} />
       )}
 
-      <CoinPickerSheet ref={pickerRef} title="Escolher moeda" renderCoin={renderCoin} />
+      <CoinPickerSheet ref={pickerRef} title="Escolher moeda" renderCoin={renderCoin} searchable />
     </View>
   );
 }
