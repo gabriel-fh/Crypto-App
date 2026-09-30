@@ -4,6 +4,8 @@ export type ToastInput = {
   key: string;
   message: string;
   icon?: keyof typeof Feather.glyphMap;
+  /** Ação ao tocar no aviso. Sem ela, o toque apenas fecha. */
+  onPress?: () => void;
 };
 
 export type Toast = ToastInput;

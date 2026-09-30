@@ -1,17 +1,38 @@
 import { useEffect, useMemo } from "react";
+import { router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { ALERTS_POLL_INTERVAL } from "@/constants/api";
 import { simplePricesQuery } from "@/service/queries/coins.queries";
 import { useAlerts, useMarkAlertsTriggered, type AlertTrigger } from "@/store/alerts.store";
 import type { PriceAlert } from "@/types/alert";
+import { formatCurrency } from "@/utils/format";
+import { showToast } from "@/utils/toast";
 
 const hasCrossed = (alert: PriceAlert, price: number) =>
   alert.direction === "up" ? price >= alert.targetPrice : price <= alert.targetPrice;
 
-/**
- * Observa o preço das moedas com alerta pendente e marca os que cruzaram o alvo.
- * Só roda com o app aberto: uma requisição para todas as moedas, e nenhuma quando não há pendentes.
- */
+// O toast tem um slot só: vários disparos de uma vez viram um aviso que leva à lista.
+const notify = (triggered: PriceAlert[]) => {
+  const [alert] = triggered;
+
+  if (triggered.length === 1) {
+    showToast({
+      key: `alert.${alert.id}`,
+      icon: alert.direction === "up" ? "trending-up" : "trending-down",
+      message: `${alert.coinName} ${alert.direction === "up" ? "passou de" : "caiu para"} ${formatCurrency(alert.targetPrice)}.`,
+      onPress: () => router.push({ pathname: "/coinDetails/[id]", params: { id: alert.coinId } }),
+    });
+    return;
+  }
+
+  showToast({
+    key: "alerts.triggered",
+    icon: "bell",
+    message: `${triggered.length} alertas dispararam.`,
+    onPress: () => router.push("/(tabs)/alerts"),
+  });
+};
+
 export const useAlertsWatcher = () => {
   const alerts = useAlerts();
   const markTriggered = useMarkAlertsTriggered();
@@ -27,11 +48,15 @@ export const useAlertsWatcher = () => {
   useEffect(() => {
     if (!prices) return;
 
-    const triggers = pending.flatMap<AlertTrigger>((alert) => {
+    const triggered = pending.filter((alert) => {
       const price = prices[alert.coinId];
-      return price != null && hasCrossed(alert, price) ? [{ id: alert.id, price }] : [];
+      return price != null && hasCrossed(alert, price);
     });
 
-    if (triggers.length > 0) markTriggered(triggers);
+    if (triggered.length === 0) return;
+
+    const triggers = triggered.map<AlertTrigger>((alert) => ({ id: alert.id, price: prices[alert.coinId] }));
+    markTriggered(triggers);
+    notify(triggered);
   }, [prices, pending, markTriggered]);
 };

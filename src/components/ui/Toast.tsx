@@ -10,6 +10,11 @@ const Toast = () => {
 
   if (toast === null) return null;
 
+  const handlePress = () => {
+    toast.onPress?.();
+    hideToast();
+  };
+
   return (
     <Animated.View
       entering={FadeInUp.duration(220)}
@@ -18,9 +23,9 @@ const Toast = () => {
       className="absolute inset-x-0 top-7 z-10 px-4 pt-2"
     >
       <Pressable
-        onPress={hideToast}
+        onPress={handlePress}
         accessibilityRole="button"
-        accessibilityLabel="Fechar aviso"
+        accessibilityLabel={toast.onPress ? `${toast.message}. Toque para abrir.` : "Fechar aviso"}
         className="flex-row items-center gap-2 rounded-xl bg-brand-dark px-4 py-3"
       >
         {toast.icon ? <Feather name={toast.icon} size={20} color={colors.surface} /> : null}

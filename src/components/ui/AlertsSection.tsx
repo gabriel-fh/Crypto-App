@@ -76,7 +76,7 @@ const AlertRow = ({ alert, showCoin }: { alert: PriceAlert; showCoin: boolean })
           {title}
         </Text>
         <Text className="font-sans text-xs text-ink-muted" numberOfLines={1}>
-          {triggered && showCoin ? `${coin} · ${subtitle}` : subtitle}
+          {subtitle}
         </Text>
       </View>
 
