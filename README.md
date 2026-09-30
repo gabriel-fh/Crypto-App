@@ -10,9 +10,9 @@ Desafio técnico do Grupo Goold para a vaga de Desenvolvedor React Native Pleno.
 
 ## Estado atual
 
-Implementado: camada de dados, listagem com paginação infinita, detalhamento com gráfico e filtro de período, cache persistido em MMKV, estados de offline e erro em todas as telas, pull-to-refresh e acessibilidade nos componentes existentes.
+Implementado: camada de dados, listagem com paginação infinita e abas de alta, baixa e favoritas, detalhamento com gráfico e filtro de período, favoritos com reordenação por arraste, alertas de variação de preço com aviso por toast, conversor com cotação ao vivo, cache persistido em MMKV, estados de offline e erro em todas as telas, pull-to-refresh, revalidação automática e acessibilidade nos componentes.
 
-Pendente: favoritos, alertas, conversor, busca e comparação de moedas. As telas de Conversor e Alertas são placeholders.
+Pendente: busca e comparação de moedas.
 
 ---
 
@@ -49,7 +49,7 @@ As pastas `android/` e `ios/` são geradas pelo Expo (Continuous Native Generati
 
 ## Stack
 
-A coluna **Status** indica o que já está integrado ao código (*em uso*) e o que está apenas como dependência, aguardando a funcionalidade correspondente (*instalado*).
+Tudo listado abaixo está integrado ao código.
 
 | Camada | Escolha | Status | Motivo |
 | --- | --- | --- | --- |
@@ -63,11 +63,11 @@ A coluna **Status** indica o que já está integrado ao código (*em uso*) e o q
 | Gráficos | Victory Native (Skia) | Em uso | Renderização do gráfico na GPU |
 | Animações | Reanimated | Em uso | Animações na UI thread |
 | Verificação de rede | NetInfo | Em uso | Alimenta o `onlineManager` do Query, que pausa e retoma as requisições conforme a rede |
-| Estado local | Zustand | Instalado | Store pequena para favoritos e alertas, com leitura seletiva para evitar re-render em listas |
+| Estado local | Zustand | Em uso | Stores de favoritos e alertas, com leitura seletiva para evitar re-render em listas |
 | Persistência | MMKV | Em uso | Leitura síncrona e rápida. Ver [Persistência](#persistência) |
 | Cache offline | TanStack Query Persist Client | Em uso | Grava o cache do TanStack Query no MMKV e o restaura ao abrir o app |
-| Reordenação | React Native Reorderable List | Instalado | Drag-to-reorder dos favoritos, sobre Reanimated e Gesture Handler |
-| Bottom sheet | @gorhom/bottom-sheet | Instalado | Modal de seleção para comparação
+| Reordenação | React Native Reorderable List | Em uso | Drag-to-reorder dos favoritos, sobre Reanimated e Gesture Handler |
+| Bottom sheet | @gorhom/bottom-sheet | Em uso | Seletor de moedas do conversor e do novo alerta |
 
 ---
 
@@ -79,21 +79,47 @@ A estratégia escolhida é cache-first com fallback offline, e não offline-firs
 
 As respostas ficam persistidas localmente: a UI hidrata a partir do cache e revalida em background. Sem conexão, o app segue navegável com os dados já cacheados.
 
-O `QueryClient` usa `staleTime` de 1 minuto, para navegar entre telas não disparar requisição nova, e `gcTime` de 24 horas, que define até quando um dado restaurado do disco continua utilizável — é ele que permite abrir o app offline no dia seguinte com conteúdo na tela. O `retry` não insiste no que não vai mudar: `auth`, `not-found` e `rate-limit` falham de imediato.
+O `QueryClient` usa `staleTime` de 2 minutos, para navegar entre telas não disparar requisição nova, e `gcTime` de 24 horas, que define até quando um dado restaurado do disco continua utilizável — é ele que permite abrir o app offline no dia seguinte com conteúdo na tela. O `retry` não insiste no que não vai mudar: `auth`, `not-found` e `rate-limit` falham de imediato.
+
+A janela de frescor é separada por custo da requisição. A lista de 250 moedas atende Home e Mercado ao mesmo tempo e é a chamada mais cara do app, então tem janela própria, mais longa: alternar entre as duas abas não deve refazê-la. Cotações ao vivo, no outro extremo, têm intervalo de atualização próprio enquanto a tela está aberta.
 
 Dois managers do TanStack Query ficam ligados ao ciclo de vida do app. O `onlineManager` escuta o NetInfo: com `networkMode: "online"`, uma query sem cache fica pausada offline em vez de falhar, e é retomada sozinha quando a rede volta, sem código de reconexão nas telas. O `focusManager` escuta o `AppState`, porque o React Native não tem evento de foco de janela e o equivalente é o app voltar do background.
 
-Favoritos e alertas não vão passar pela camada de cache. São estado local do usuário, sem contraparte no servidor, e ficarão em stores próprias.
+Favoritos e alertas não passam pela camada de cache. São estado local do usuário, sem contraparte no servidor, e ficam em stores próprias — ver [Estado do usuário](#estado-do-usuário-favoritos-e-alertas).
 
 ### Estados de tela e atualização manual
 
 Os estados de cada query são resolvidos num lugar só (`src/utils/queryState.ts`) e consumidos por todas as telas: carregando, sem cache offline, rate limit, erro e ok. O resolvedor existe por causa de uma armadilha do `networkMode: "online"`: offline e sem cache, a query não fica em erro nem em carregamento, e sim pausada — telas que ramificavam em `isLoading`/`isError` renderizavam em branco.
 
-Cada estado tem uma mensagem própria, num componente compartilhado. O de offline é o único sem botão de tentar de novo: o refetch ficaria pausado, e quando a rede volta a tela se preenche sozinha. Enquanto falta conexão, um banner fixo no topo avisa que os dados podem estar velhos; um toast cobre o caso em que o rate limit derruba uma atualização mas há cache válido na tela, quando não haveria onde a mensagem caber. Para crash de render, e não para falha de requisição, há `ErrorBoundary` de rota no detalhamento e na raiz.
+Cada estado tem uma mensagem própria, num componente compartilhado. O de offline é o único sem botão de tentar de novo: o refetch ficaria pausado, e quando a rede volta a tela se preenche sozinha. Enquanto falta conexão, um banner fixo no topo avisa que os dados podem estar velhos e informa a idade do dado mais antigo que está na tela; um toast cobre o caso em que o rate limit derruba uma atualização mas há cache válido na tela, quando não haveria onde a mensagem caber. Para crash de render, e não para falha de requisição, há `ErrorBoundary` de rota no detalhamento e na raiz.
+
+A idade é relativa enquanto é legível ("de há 12 min") e vira data e hora a partir daí, porque "há 72 horas" obriga o usuário a fazer conta. Cada tela reporta o carimbo das suas queries a uma store única, e uma tela com várias queries reporta o mais antigo: é o que garante que os dados têm pelo menos aquele tempo, sem eleger uma fonte.
 
 O gráfico tem fallback dentro da própria área, porque cada período é uma query key e é possível ter 24 h em cache e 7 d não — preço e estatísticas vêm de outra query e seguem válidos. Offline, os períodos sem cache aparecem desabilitados no filtro.
 
-O pull-to-refresh está nas três telas. No Mercado, atualizar as N páginas abertas seriam N requisições, então o refresh descarta as páginas além da primeira e refaz só ela: o usuário volta ao topo com dados novos e pagina de novo se quiser. Offline o gesto não limpa a tela — o refetch fica pausado e o cache continua visível.
+O pull-to-refresh está em todas as telas com lista: Home, Mercado, detalhamento e Alertas. No Mercado, atualizar as N páginas abertas seriam N requisições, então o refresh descarta as páginas além da primeira e refaz só ela: o usuário volta ao topo com dados novos e pagina de novo se quiser. Offline o gesto não limpa a tela — o refetch fica pausado e o cache continua visível.
+
+Fora do gesto, três situações revalidam sozinhas: voltar do background depois de um tempo longo fora, abrir o app com cache restaurado do disco já velho, e entrar numa tela cuja janela de frescor venceu. O `refetchOnWindowFocus` fica desligado porque o critério é o tempo fora, não o foco — um piscar de olhos no background não é motivo para refazer tudo. Na volta de uma ausência longa, o Mercado também descarta as páginas extras antes de revalidar, pelo mesmo motivo do pull-to-refresh, e a lista volta ao topo.
+
+### Estado do usuário: favoritos e alertas
+
+Favoritos e alertas ficam em stores Zustand com o middleware `persist` sobre o MMKV, onde o disco é a fonte da verdade, e não um cache. Os hooks expostos leem fatias pequenas, para que salvar uma moeda não re-renderize a lista inteira. Filtros que produzem um array novo a cada chamada ficam fora do seletor, memoizados: um array novo por render faria o Zustand renderizar em loop.
+
+Os favoritos guardam apenas os ids, na ordem escolhida pelo usuário, e as moedas são buscadas por id, e não filtradas da lista de mercado — filtrar limitava os favoritos às páginas já abertas. A aba de Favoritas reordena por arraste; os defeitos visuais herdados da lib estão em [Pendências](#limitações-conhecidas-do-drag-to-reorder-dos-favoritos).
+
+### Alertas
+
+O alerta é por variação, e não por preço-alvo: o usuário digita quanto a moeda precisa subir ou cair, e a conta parte do preço no instante da criação, lido de uma cotação ao vivo — o preço da lista de mercado pode estar minutos atrasado, e a variação seria contada de um valor que já passou. Essa mudança alterou o significado do número gravado, então a store é versionada e a migração descarta os alertas antigos em vez de reinterpretá-los.
+
+Um observador na raiz do app consulta só as moedas com alerta pendente, em intervalo mais folgado que o do conversor, e marca o disparo junto com o preço que cruzou o alvo. Alertas disparados continuam na lista, com o horário e o preço do disparo; excluir é arrastar a linha. O aviso é um toast dentro do app, e não notificação do sistema: sem servidor, não há como avisar com o app fechado.
+
+### Avisos em toast
+
+O que não tem lugar na tela sai num toast: o rate limit que derruba uma atualização com cache válido na tela, e o alerta que dispara. A fila vive num módulo fora do React, porque quem publica um aviso — o `QueryCache`, o observador de alertas — está fora da árvore de componentes. Ela mostra até três ao mesmo tempo e segura o restante, de modo que uma rajada de disparos não cubra a tela nem descarte aviso nenhum, e um aviso repetido com a mesma chave substitui o anterior em vez de empilhar.
+
+### Conversor
+
+O conversor e a criação de alerta compartilham cabeçalho, visor e teclado numérico: as duas telas são o mesmo gesto — escolher uma moeda e digitar um valor — com destinos diferentes. O teclado é próprio, e não o do sistema, para o visor formatar o valor em tempo real sem campo de texto. A cotação atualiza em intervalo curto enquanto a tela está aberta, e a moeda é escolhida num bottom sheet com a lista de mercado, que também serve ao novo alerta.
 
 ### Acessibilidade
 
@@ -105,14 +131,14 @@ Uma pendência conhecida: o verde de alta tem contraste de 2.27:1 sobre o fundo 
 
 O plano inicial era começar com AsyncStorage, para o app rodar no Expo Go, e migrar para o MMKV depois. Esse plano mudou: o gráfico de detalhes passou a usar Victory Native, que depende do Skia, e o projeto já exige development build. Sem o Expo Go como restrição, deixou de haver motivo para adiar o MMKV. A persistência usa MMKV direto, e o AsyncStorage não chegou a ser adotado.
 
-O MMKV é síncrono. Com ele, as stores de favoritos e alertas poderão ser reidratadas antes do primeiro render, sem mostrar um estado vazio enquanto os dados são lidos do disco. Por isso a abstração assíncrona prevista no plano inicial foi descartada: ela só existia para viabilizar a troca de AsyncStorage para MMKV.
+O MMKV é síncrono. Com ele, as stores de favoritos e alertas são reidratadas antes do primeiro render, sem mostrar um estado vazio enquanto os dados são lidos do disco. Por isso a abstração assíncrona prevista no plano inicial foi descartada: ela só existia para viabilizar a troca de AsyncStorage para MMKV.
 
-O acesso ao MMKV é centralizado num módulo síncrono e fino em `src/service/storage/`, único ponto do app a falar com o MMKV. Ele concentra as instâncias, as chaves tipadas e os adaptadores usados pelo TanStack Query e, futuramente, pelo Zustand. São duas instâncias separadas, uma para o cache e outra para os dados do usuário, para que limpar o cache nunca alcance favoritos ou alertas. A centralização fica num módulo, e não num hook, porque esses consumidores são criados fora do React e não podem chamar hooks. Os componentes não acessam o storage diretamente: usam as stores, e são elas que cuidam da persistência.
+O acesso ao MMKV é centralizado num módulo síncrono e fino em `src/service/storage/`, único ponto do app a falar com o MMKV. Ele concentra as instâncias, as chaves tipadas e os adaptadores usados pelo TanStack Query e pelo Zustand. São duas instâncias separadas, uma para o cache e outra para os dados do usuário, para que limpar o cache nunca alcance favoritos ou alertas. A centralização fica num módulo, e não num hook, porque esses consumidores são criados fora do React e não podem chamar hooks. Os componentes não acessam o storage diretamente: usam as stores, e são elas que cuidam da persistência.
 
 O armazenamento local é usado em dois contextos, com responsabilidades separadas:
 
 - **Cache da API** — em uso. O cache do TanStack Query é gravado inteiro no MMKV pelo `PersistQueryClientProvider`, com o `createAsyncStoragePersister`, e restaurado na abertura do app, o que o mantém navegável sem conexão. O persister é "async" porque *aceita* storage assíncrono, não porque exige: as tipagens são `MaybePromise`, e o adaptador do MMKV continua síncrono.
-- **Dados do usuário** (favoritos e alertas) — planejado. Stores Zustand com o middleware `persist`, usando o adaptador do módulo de storage. Aqui o armazenamento local é a fonte da verdade, e não um cache.
+- **Dados do usuário** (favoritos e alertas) — em uso. Stores Zustand com o middleware `persist`, usando o adaptador do módulo de storage. Aqui o armazenamento local é a fonte da verdade, e não um cache, e cada store é versionada para que uma mudança na forma do dado seja migrada em vez de restaurada torta.
 
 No cache persistido, a splash fica presa até a restauração terminar (`useIsRestoring`), senão o primeiro render sairia vazio e o conteúdo apareceria no frame seguinte. O cache é versionado com `buster`, para que mudar a forma dos dados invalide o disco em vez de restaurar um formato antigo. E o sparkline é normalizado antes de entrar no cache: o card desenha apenas a forma da linha, então guardar os 168 preços de cada moeda inflaria o cache sem proveito para a UI.
 
@@ -146,6 +172,16 @@ O design usa Montserrat como fonte principal e Circular Std em alguns elementos.
 | 27/09/2026 | `ErrorBoundary` de rota para crash de render, não para erro de requisição | Um boundary substitui a tela; erro de requisição precisa manter o cache visível, que é o oposto |
 | 27/09/2026 | Refresh do Mercado descarta as páginas e refaz só a primeira | Atualizar N páginas seriam N requisições, o caminho mais curto para o rate limit |
 | 27/09/2026 | `rate-limit` deixou de ser retentado e ganhou mensagem própria | A cota é por minuto e o backoff para em 10s: insistir não recupera nada e consome a cota seguinte |
+| 27/09/2026 | Favoritos buscados por id, e não filtrados da lista de mercado | Filtrar só encontrava o que já estava paginado: um favorito fora das páginas abertas desaparecia da aba |
+| 28/09/2026 | Conversor e novo alerta compartilham cabeçalho, visor e teclado | São o mesmo gesto — escolher moeda e digitar valor — com destinos diferentes |
+| 28/09/2026 | Teclado numérico próprio, e não o do sistema | O visor formata o valor a cada dígito, sem campo de texto para o sistema editar |
+| 28/09/2026 | Banner de offline passou a mostrar a idade do dado | "Sem internet" não diz se o que está na tela é de agora ou de anteontem |
+| 29/09/2026 | Alerta por variação de preço, e não por preço-alvo | Acompanha o que o usuário quer saber ("subiu R$ 500") sem ele precisar consultar a cotação antes |
+| 29/09/2026 | Store de alertas versionada, com migração que descarta os antigos | O mesmo campo passou a significar variação em vez de preço-alvo: reinterpretar dispararia alertas errados |
+| 29/09/2026 | Disparo avisa por toast, não por notificação do sistema | Sem servidor não há como avisar com o app fechado, e o observador só roda com o app aberto |
+| 29/09/2026 | Toasts empilham até três, com fila para o excedente | Uma rajada de disparos cobriria a tela; um aviso só, resumido, esconderia os demais |
+| 29/09/2026 | Revalidação ao entrar na tela com cache vencido, e `refetchOnWindowFocus` desligado | O critério é o tempo fora, não o foco: voltar do background num piscar de olhos não justifica refazer tudo |
+| 30/09/2026 | Janelas de cache separadas por custo da requisição | A lista de 250 atende Home e Mercado: com janela única, alternar as abas refazia a chamada mais cara do app |
 
 ---
 
