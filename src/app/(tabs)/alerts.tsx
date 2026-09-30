@@ -1,6 +1,7 @@
-import { RefreshControl, ScrollView } from "react-native";
+import { RefreshControl, ScrollView, View } from "react-native";
 import { router } from "expo-router";
-import AlertsSection from "@/components/ui/AlertsSection";
+import AlertsSection, { AddAlertButton } from "@/components/ui/AlertsSection";
+import ScreenHeader from "@/components/ui/ScreenHeader";
 import { useAlertsRefresh } from "@/hooks/useAlertsRefresh";
 import { useAlerts } from "@/store/alerts.store";
 import { refreshControlTheme } from "@/theme/refreshControl";
@@ -11,20 +12,26 @@ export default function Alerts() {
   const alerts = useAlerts();
   const { refresh, isRefreshing } = useAlertsRefresh();
 
+  const createAlert = () => router.push("/newAlert");
+
   return (
-    <ScrollView
-      className="flex-1 bg-background"
-      contentContainerStyle={contentContainerStyle}
-      refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={refresh} {...refreshControlTheme} />}
-    >
-      <AlertsSection
-        alerts={alerts}
-        showCoin
-        variant="screen"
-        emptyTitle="Nenhum alerta criado"
-        emptyDescription="Crie um alerta e avisamos você quando o preço de uma moeda subir ou cair."
-        onCreate={() => router.push("/newAlert")}
-      />
-    </ScrollView>
+    <View className="flex-1 bg-background">
+      <ScreenHeader title="Alertas" action={<AddAlertButton large onPress={createAlert} />} />
+
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={contentContainerStyle}
+        refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={refresh} {...refreshControlTheme} />}
+      >
+        <AlertsSection
+          alerts={alerts}
+          showCoin
+          variant="screen"
+          emptyTitle="Nenhum alerta criado"
+          emptyDescription="Crie um alerta e avisamos você quando o preço de uma moeda subir ou cair."
+          onCreate={createAlert}
+        />
+      </ScrollView>
+    </View>
   );
 }

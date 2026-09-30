@@ -1,10 +1,12 @@
+import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 
 type Props = {
   title: string;
+  action?: ReactNode;
 };
 
-const ScreenHeader = ({ title }: Props) => {
+const ScreenHeader = ({ title, action }: Props) => {
 
   return (
     <View
@@ -13,6 +15,8 @@ const ScreenHeader = ({ title }: Props) => {
       <Text className="font-semibold text-2xl text-ink" accessibilityRole="header">
         {title}
       </Text>
+
+      {action}
     </View>
   );
 }

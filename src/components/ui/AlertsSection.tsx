@@ -97,6 +97,19 @@ const AlertRow = ({ alert, showCoin }: { alert: PriceAlert; showCoin: boolean })
   );
 };
 
+export const AddAlertButton = ({ onPress, large = false }: { onPress: () => void; large?: boolean }) => (
+  <TouchableOpacity
+    onPress={onPress}
+    activeOpacity={0.7}
+    hitSlop={8}
+    accessibilityRole="button"
+    accessibilityLabel="Criar alerta"
+    className={`items-center justify-center rounded-full bg-primary ${large ? "h-10 w-10" : "h-9 w-9"}`}
+  >
+    <Feather name="plus" size={large ? 22 : 20} color={colors.surface} />
+  </TouchableOpacity>
+);
+
 const InlineEmpty = ({ title, description }: { title: string; description: string }) => (
   <View className="mt-3 items-center gap-1 rounded-2xl border border-outline px-4 py-5">
     <Feather name="bell-off" size={ICON_SIZE} color={colors.ink.subtle} />
@@ -119,26 +132,15 @@ const AlertsSection = ({
 
   return (
     <View className={`px-4 pb-6 pt-4 ${isEmptyScreen ? "flex-1" : ""}`}>
-      <View className="flex-row items-center justify-between">
-        <Text className="font-semibold text-xl text-ink" accessibilityRole="header">
-          {title}
-        </Text>
+      {variant === "inline" ? (
+        <View className="flex-row items-center justify-between">
+          <Text className="font-semibold text-xl text-ink" accessibilityRole="header">
+            {title}
+          </Text>
 
-        {onCreate ? (
-          <TouchableOpacity
-            onPress={onCreate}
-            activeOpacity={0.7}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel="Criar alerta"
-            className={`items-center justify-center rounded-full bg-primary ${
-              variant === "screen" ? "h-10 w-10" : "h-9 w-9"
-            }`}
-          >
-            <Feather name="plus" size={variant === "screen" ? 22 : 20} color={colors.surface} />
-          </TouchableOpacity>
-        ) : null}
-      </View>
+          {onCreate ? <AddAlertButton onPress={onCreate} /> : null}
+        </View>
+      ) : null}
 
       {days.length === 0 ? (
         variant === "screen" ? (
