@@ -11,6 +11,7 @@ import { useMarketsList } from "@/hooks/useMarketsList";
 import { useGlobalMarket } from "@/hooks/useGetGlobalMarket";
 import { useReportDataAge } from "@/hooks/useReportDataAge";
 import { useMarketsRefresh } from "@/hooks/useMarketsRefresh";
+import { useAutoRefreshOnFocus } from "@/hooks/useAutoRefreshOnFocus";
 import { useTabPressScrollToTop } from "@/hooks/useTabPressScrollToTop";
 import type { MarketTab } from "@/types/market";
 import type { Coin } from "@/types/coin";
@@ -37,7 +38,10 @@ export default function Market() {
   const { refresh, isRefreshing } = isFavorites ? favorites : marketRefresh;
   const { loadMore, isFetchingMore } = market;
 
-  useReportDataAge([isFavorites ? favorites.updatedAt : market.updatedAt, globalMarket.updatedAt]);
+  const updatedAt = isFavorites ? favorites.updatedAt : market.updatedAt;
+
+  useAutoRefreshOnFocus({ refresh, updatedAt, isRefreshing });
+  useReportDataAge([updatedAt, globalMarket.updatedAt]);
 
   const listRef = useRef<FlashListRef<Coin>>(null);
   const router = useRouter();

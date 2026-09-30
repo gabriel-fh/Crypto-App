@@ -2,13 +2,14 @@ import { coinsMarketsInfiniteQuery, favoriteCoinsQuery } from "@/service/queries
 import { useFavoriteIds } from "@/store/favorites.store";
 import type { Coin } from "@/types/coin";
 import { resolveQueryState } from "@/utils/queryState";
-import { onlineManager, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useMemo, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useMemo } from "react";
+import { useIsRefetching } from "./useIsRefetching";
 
 export const useFavoriteCoins = () => {
   const ids = useFavoriteIds();
   const queryClient = useQueryClient();
-  const [isRefreshing, setIsRefreshing] = useState(false);
+  const isRefreshing = useIsRefetching({ queryKey: favoriteCoinsQuery(ids).queryKey });
 
   const { data, isPaused, isError, error, refetch, dataUpdatedAt } = useQuery({
     ...favoriteCoinsQuery(ids),
@@ -25,18 +26,8 @@ export const useFavoriteCoins = () => {
     return ids.map((id) => byId.get(id)).filter((coin): coin is Coin => coin != null);
   }, [data, ids]);
 
-  const refresh = useCallback(async () => {
-    if (!onlineManager.isOnline()) {
-      refetch();
-      return;
-    }
-
-    setIsRefreshing(true);
-    try {
-      await refetch();
-    } finally {
-      setIsRefreshing(false);
-    }
+  const refresh = useCallback(() => {
+    refetch();
   }, [refetch]);
 
   return {

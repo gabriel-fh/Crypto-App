@@ -1,28 +1,20 @@
 import { coinByIdQuery, coinChartByIdQuery } from "@/service/queries/coins.queries";
 import type { ChartDays } from "@/types/coin";
-import { onlineManager, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useState } from "react";
-
+import { useQueryClient } from "@tanstack/react-query";
+import { useCallback } from "react";
+import { useIsRefetching } from "./useIsRefetching";
 
 export const useCoinDetailsRefresh = (id: string, days: ChartDays) => {
   const queryClient = useQueryClient();
-  const [isRefreshing, setIsRefreshing] = useState(false);
 
-  const refresh = useCallback(async () => {
-    const keys = [coinByIdQuery(id).queryKey, coinChartByIdQuery(id, days).queryKey];
+  const isRefreshingCoin = useIsRefetching({ queryKey: coinByIdQuery(id).queryKey });
+  const isRefreshingChart = useIsRefetching({ queryKey: coinChartByIdQuery(id, days).queryKey });
 
-    if (!onlineManager.isOnline()) {
-      keys.forEach((queryKey) => queryClient.refetchQueries({ queryKey }));
-      return;
-    }
-
-    setIsRefreshing(true);
-    try {
-      await Promise.all(keys.map((queryKey) => queryClient.refetchQueries({ queryKey })));
-    } finally {
-      setIsRefreshing(false);
-    }
+  const refresh = useCallback(() => {
+    [coinByIdQuery(id).queryKey, coinChartByIdQuery(id, days).queryKey].forEach((queryKey) => {
+      queryClient.refetchQueries({ queryKey });
+    });
   }, [queryClient, id, days]);
 
-  return { refresh, isRefreshing };
+  return { refresh, isRefreshing: isRefreshingCoin || isRefreshingChart };
 };

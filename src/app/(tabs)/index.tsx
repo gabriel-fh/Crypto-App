@@ -3,6 +3,7 @@ import ScreenHeader from "@/components/ui/ScreenHeader";
 import { QueryStateMessage } from "@/components/ui/StateMessage";
 import { useTabPressScrollToTop } from "@/hooks/useTabPressScrollToTop";
 import { useMarketsRefresh } from "@/hooks/useMarketsRefresh";
+import { useAutoRefreshOnFocus } from "@/hooks/useAutoRefreshOnFocus";
 import { useTopGainers } from "@/hooks/useTopGainers";
 import { useReportDataAge } from "@/hooks/useReportDataAge";
 import { colors } from "@/theme/colors";
@@ -16,6 +17,7 @@ export default function Index() {
   const { coins, state, updatedAt } = useTopGainers();
   const { refresh, isRefreshing } = useMarketsRefresh();
 
+  useAutoRefreshOnFocus({ refresh, updatedAt, isRefreshing });
   useReportDataAge([updatedAt]);
 
   const listRef = useRef<FlatList<Coin>>(null);

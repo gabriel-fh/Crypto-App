@@ -22,11 +22,15 @@ const queryCache = new QueryCache({
   },
 });
 
+// Navegar entre telas não refaz requisição, e é o mesmo limite que o refresh
+// automático de entrada na tela usa pra decidir se o cache já envelheceu.
+export const QUERY_STALE_TIME = 60_000;
+
 export const queryClient = new QueryClient({
   queryCache,
   defaultOptions: {
     queries: {
-      staleTime: 60_000,
+      staleTime: QUERY_STALE_TIME,
       gcTime: 1000 * 60 * 60 * 24,
       retry: (failureCount, error) => {
         if (isApiError(error) && (error.kind === "auth" || error.kind === "not-found" || error.kind === "rate-limit")) {

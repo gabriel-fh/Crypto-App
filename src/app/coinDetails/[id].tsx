@@ -7,6 +7,7 @@ import AlertsSection from "@/components/ui/AlertsSection";
 import { QueryStateMessage } from "@/components/ui/StateMessage";
 import { useCoinById } from "@/hooks/useCoinById";
 import { useCoinDetailsRefresh } from "@/hooks/useCoinDetailsRefresh";
+import { useAutoRefreshOnFocus } from "@/hooks/useAutoRefreshOnFocus";
 import { useReportDataAge } from "@/hooks/useReportDataAge";
 import { usePeriodPriceChange } from "@/hooks/usePeriodPriceChange";
 import { useUnavailableChartRanges } from "@/hooks/useUnavailableChartRanges";
@@ -41,6 +42,7 @@ export default function CoinDetails() {
   const unavailableRanges = useUnavailableChartRanges(id);
   const chartRangeLabel = CHART_RANGES.find((range) => range.key === chartRange)?.spokenLabel;
 
+  useAutoRefreshOnFocus({ refresh, updatedAt, isRefreshing });
   useReportDataAge([updatedAt, chartUpdatedAt]);
 
   if (state !== "ok" || coin == null) {
