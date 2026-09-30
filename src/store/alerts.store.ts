@@ -13,6 +13,7 @@ type AlertsState = {
   alerts: PriceAlert[];
   add: (alert: NewAlert) => void;
   markTriggered: (triggers: AlertTrigger[]) => void;
+  remove: (id: string) => void;
 };
 
 // Sem lib de uuid no projeto: o timestamp resolve a ordem e o sufixo evita colisão no mesmo ms.
@@ -36,6 +37,7 @@ export const useAlertsStore = create<AlertsState>()(
             }),
           };
         }),
+      remove: (id) => set(({ alerts }) => ({ alerts: alerts.filter((alert) => alert.id !== id) })),
     }),
     {
       name: StorageKeys.USER_ALERTS,
@@ -61,3 +63,5 @@ export const useCoinAlerts = (coinId: string) => {
 export const useAddAlert = () => useAlertsStore((state) => state.add);
 
 export const useMarkAlertsTriggered = () => useAlertsStore((state) => state.markTriggered);
+
+export const useRemoveAlert = () => useAlertsStore((state) => state.remove);

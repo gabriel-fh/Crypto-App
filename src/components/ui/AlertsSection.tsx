@@ -1,5 +1,6 @@
 import Feather from "@expo/vector-icons/Feather";
 import { Text, TouchableOpacity, View } from "react-native";
+import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import StateMessage from "@/components/ui/StateMessage";
 import { colors } from "@/theme/colors";
 import type { PriceAlert } from "@/types/alert";
@@ -9,6 +10,7 @@ type AlertsVariant = "screen" | "inline";
 
 type AlertsSectionProps = {
   alerts: PriceAlert[];
+  onDelete?: (id: string) => void;
   title?: string;
   variant?: AlertsVariant;
   showCoin?: boolean;
@@ -97,6 +99,40 @@ const AlertRow = ({ alert, showCoin }: { alert: PriceAlert; showCoin: boolean })
   );
 };
 
+const DeleteAction = ({ onPress }: { onPress: () => void }) => (
+  <TouchableOpacity
+    onPress={onPress}
+    activeOpacity={0.7}
+    accessibilityRole="button"
+    accessibilityLabel="Excluir alerta"
+    className="my-1 ml-3 w-16 items-center justify-center bg-down-accent"
+  >
+    <Feather name="trash-2" size={20} color={colors.surface} />
+  </TouchableOpacity>
+);
+
+const SwipeableAlertRow = ({
+  alert,
+  showCoin,
+  onDelete,
+}: {
+  alert: PriceAlert;
+  showCoin: boolean;
+  onDelete: (id: string) => void;
+}) => (
+  <ReanimatedSwipeable
+    friction={2}
+    rightThreshold={40}
+    overshootRight={false}
+    dragOffsetFromRightEdge={20}
+    renderRightActions={() => <DeleteAction onPress={() => onDelete(alert.id)} />}
+  >
+    <View className="bg-background">
+      <AlertRow alert={alert} showCoin={showCoin} />
+    </View>
+  </ReanimatedSwipeable>
+);
+
 export const AddAlertButton = ({ onPress, large = false }: { onPress: () => void; large?: boolean }) => (
   <TouchableOpacity
     onPress={onPress}
@@ -120,6 +156,7 @@ const InlineEmpty = ({ title, description }: { title: string; description: strin
 
 const AlertsSection = ({
   alerts,
+  onDelete,
   title = "Alertas",
   variant = "inline",
   showCoin = false,
@@ -158,9 +195,13 @@ const AlertsSection = ({
         days.map((day) => (
           <View key={day.label} className="pt-3">
             <Text className="font-medium text-sm text-ink-subtle">{day.label}</Text>
-            {day.alerts.map((alert) => (
-              <AlertRow key={alert.id} alert={alert} showCoin={showCoin} />
-            ))}
+            {day.alerts.map((alert) =>
+              onDelete ? (
+                <SwipeableAlertRow key={alert.id} alert={alert} showCoin={showCoin} onDelete={onDelete} />
+              ) : (
+                <AlertRow key={alert.id} alert={alert} showCoin={showCoin} />
+              ),
+            )}
           </View>
         ))
       )}

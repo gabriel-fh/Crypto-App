@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import AlertsSection, { AddAlertButton } from "@/components/ui/AlertsSection";
 import ScreenHeader from "@/components/ui/ScreenHeader";
 import { useAlertsRefresh } from "@/hooks/useAlertsRefresh";
-import { useAlerts } from "@/store/alerts.store";
+import { useAlerts, useRemoveAlert } from "@/store/alerts.store";
 import { refreshControlTheme } from "@/theme/refreshControl";
 
 const contentContainerStyle = { flexGrow: 1 };
@@ -11,6 +11,7 @@ const contentContainerStyle = { flexGrow: 1 };
 export default function Alerts() {
   const alerts = useAlerts();
   const { refresh, isRefreshing } = useAlertsRefresh();
+  const removeAlert = useRemoveAlert();
 
   const createAlert = () => router.push("/newAlert");
 
@@ -25,6 +26,7 @@ export default function Alerts() {
       >
         <AlertsSection
           alerts={alerts}
+          onDelete={removeAlert}
           showCoin
           variant="screen"
           emptyTitle="Nenhum alerta criado"
