@@ -19,6 +19,7 @@ import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useRouter } from "expo-router";
 import { onMarketsCollapsed } from "@/service/query-client";
 import { oldestTimestamp } from "@/utils/dataAge";
+import { DATA_STALE_TIME, MARKETS_STALE_TIME } from "@/constants/api";
 
 const contentContainerStyle = { paddingVertical: 16 };
 
@@ -51,7 +52,13 @@ export default function Market() {
   const isRefreshing = isRefreshingCoins || isRefreshingGlobal;
   const updatedAt = oldestTimestamp([isFavorites ? favorites.updatedAt : market.updatedAt, globalUpdatedAt]);
 
-  useAutoRefreshOnFocus({ refresh, updatedAt, isRefreshing });
+  // Favoritos é uma requisição pequena e por demanda do usuário; a lista geral é a cara.
+  useAutoRefreshOnFocus({
+    refresh,
+    updatedAt,
+    isRefreshing,
+    staleAfter: isFavorites ? DATA_STALE_TIME : MARKETS_STALE_TIME,
+  });
   useReportDataAge([updatedAt]);
 
   const listRef = useRef<FlashListRef<Coin>>(null);

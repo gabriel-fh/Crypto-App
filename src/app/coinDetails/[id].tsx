@@ -13,7 +13,7 @@ import { usePeriodPriceChange } from "@/hooks/usePeriodPriceChange";
 import { useUnavailableChartRanges } from "@/hooks/useUnavailableChartRanges";
 import { useCoinAlerts } from "@/store/alerts.store";
 import { useIsFavorite, useToggleFavorite } from "@/store/favorites.store";
-import { CURRENCY } from "@/constants/api";
+import { CURRENCY, DATA_STALE_TIME } from "@/constants/api";
 import { CHART_RANGES, CHART_RANGE_DAYS } from "@/constants/chart";
 import type { ChartRange } from "@/types/coin";
 import { router, useLocalSearchParams } from "expo-router";
@@ -42,7 +42,7 @@ export default function CoinDetails() {
   const unavailableRanges = useUnavailableChartRanges(id);
   const chartRangeLabel = CHART_RANGES.find((range) => range.key === chartRange)?.spokenLabel;
 
-  useAutoRefreshOnFocus({ refresh, updatedAt, isRefreshing });
+  useAutoRefreshOnFocus({ refresh, updatedAt, isRefreshing, staleAfter: DATA_STALE_TIME });
   useReportDataAge([updatedAt, chartUpdatedAt]);
 
   if (state !== "ok" || coin == null) {

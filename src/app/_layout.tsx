@@ -10,7 +10,7 @@ import {
   Montserrat_600SemiBold,
   Montserrat_700Bold,
 } from "@expo-google-fonts/montserrat";
-import { queryClient } from "@/service/query-client";
+import { invalidateStaleRestored, queryClient } from "@/service/query-client";
 import { collapseMarketsToFirstPage } from "@/service/queries/coins.queries";
 import { queryPersistOptions } from "@/service/query-persister";
 import { colors } from "@/theme/colors";
@@ -87,6 +87,7 @@ export default function RootLayout() {
       persistOptions={queryPersistOptions}
       onSuccess={() => {
         collapseMarketsToFirstPage(queryClient);
+        invalidateStaleRestored();
 
         if (__DEV__) {
           const queries = queryClient.getQueryCache().getAll();

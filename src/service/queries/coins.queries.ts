@@ -1,6 +1,6 @@
 import type { ChartDays } from "@/types/coin";
 import { infiniteQueryOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
-import { MARKETS_PER_PAGE } from "@/constants/api";
+import { MARKETS_PER_PAGE, MARKETS_STALE_TIME } from "@/constants/api";
 import { getCoinById, getCoinChartById, getCoinsMarkets, getSimplePrice, getSimplePrices } from "../api/endpoints";
 
 export const coinsMarketsInfiniteQuery = infiniteQueryOptions({
@@ -8,6 +8,7 @@ export const coinsMarketsInfiniteQuery = infiniteQueryOptions({
   initialPageParam: 1,
   queryFn: ({ pageParam, signal }) => getCoinsMarkets({ page: pageParam, signal, sparkline: true }),
   getNextPageParam: (lastPage, allPages) => (lastPage.length < MARKETS_PER_PAGE ? undefined : allPages.length + 1),
+  staleTime: MARKETS_STALE_TIME,
 });
 
 export const favoriteCoinsQuery = (ids: string[]) =>
@@ -58,7 +59,7 @@ export const collapseMarketsToFirstPage = (queryClient: QueryClient) => {
   if (!state?.data || state.data.pages.length <= 1) return;
 
   // O updatedAt original tem que ser preservado: sem ele o cache passa por recém-buscado
-  // e o refetch automático de montagem e de foco nunca dispara.
+  // e nem a revalidação de montagem nem a de volta do background dispara.
   queryClient.setQueryData(
     coinsMarketsInfiniteQuery.queryKey,
     { pages: state.data.pages.slice(0, 1), pageParams: state.data.pageParams.slice(0, 1) },

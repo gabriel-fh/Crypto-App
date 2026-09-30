@@ -1,14 +1,14 @@
 import { useIsFocused } from "expo-router";
 import { useEffect, useRef } from "react";
-import { QUERY_STALE_TIME } from "@/service/query-client";
 
 type AutoRefreshOnFocus = {
   refresh: () => void;
   updatedAt: number | undefined;
   isRefreshing: boolean;
+  staleAfter: number;
 };
 
-export const useAutoRefreshOnFocus = ({ refresh, updatedAt, isRefreshing }: AutoRefreshOnFocus) => {
+export const useAutoRefreshOnFocus = ({ refresh, updatedAt, isRefreshing, staleAfter }: AutoRefreshOnFocus) => {
   const isFocused = useIsFocused();
   const hasRefreshed = useRef(false);
 
@@ -18,11 +18,10 @@ export const useAutoRefreshOnFocus = ({ refresh, updatedAt, isRefreshing }: Auto
       return;
     }
 
-    // Sem updatedAt ainda é a primeira carga, que tem o seu próprio indicador.
     if (hasRefreshed.current || isRefreshing || !updatedAt) return;
-    if (Date.now() - updatedAt < QUERY_STALE_TIME) return;
+    if (Date.now() - updatedAt < staleAfter) return;
 
     hasRefreshed.current = true;
     refresh();
-  }, [isFocused, isRefreshing, updatedAt, refresh]);
+  }, [isFocused, isRefreshing, updatedAt, refresh, staleAfter]);
 };

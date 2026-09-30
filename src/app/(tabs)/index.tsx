@@ -11,13 +11,14 @@ import { refreshControlTheme } from "@/theme/refreshControl";
 import { useCallback, useRef } from "react";
 import { ActivityIndicator, FlatList, RefreshControl, View } from "react-native";
 import { useRouter } from "expo-router";
+import { MARKETS_STALE_TIME } from "@/constants/api";
 import type { Coin } from "@/types/coin";
 
 export default function Index() {
   const { coins, state, updatedAt } = useTopGainers();
   const { refresh, isRefreshing } = useMarketsRefresh();
 
-  useAutoRefreshOnFocus({ refresh, updatedAt, isRefreshing });
+  useAutoRefreshOnFocus({ refresh, updatedAt, isRefreshing, staleAfter: MARKETS_STALE_TIME });
   useReportDataAge([updatedAt]);
 
   const listRef = useRef<FlatList<Coin>>(null);
