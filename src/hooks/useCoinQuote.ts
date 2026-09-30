@@ -4,7 +4,6 @@ import { useIsFocused } from "expo-router";
 import { PRICE_POLL_INTERVAL } from "@/constants/api";
 import { coinsMarketsInfiniteQuery, simplePriceQuery } from "@/service/queries/coins.queries";
 import { resolveQueryState } from "@/utils/queryState";
-import { oldestTimestamp } from "@/utils/dataAge";
 
 export const useCoinQuote = (id: string) => {
   const isFocused = useIsFocused();
@@ -29,7 +28,7 @@ export const useCoinQuote = (id: string) => {
   return {
     coin,
     price,
-    updatedAt: oldestTimestamp([live.dataUpdatedAt, markets.dataUpdatedAt]),
+    updatedAt: live.data != null ? live.dataUpdatedAt : markets.dataUpdatedAt,
     state: resolveQueryState({
       hasData: price != null,
       isPaused: markets.isPaused || live.isPaused,

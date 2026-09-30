@@ -18,6 +18,7 @@ import type { Coin } from "@/types/coin";
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useRouter } from "expo-router";
 import { onMarketsCollapsed } from "@/service/query-client";
+import { oldestTimestamp } from "@/utils/dataAge";
 
 const contentContainerStyle = { paddingVertical: 16 };
 
@@ -32,16 +33,26 @@ export default function Market() {
   const marketRefresh = useMarketsRefresh();
   const favorites = useFavoriteCoins();
 
-  const globalMarket = useGlobalMarket();
+  const {
+    refetch: refreshGlobal,
+    isRefreshing: isRefreshingGlobal,
+    updatedAt: globalUpdatedAt,
+  } = useGlobalMarket();
 
   const { coins, state } = isFavorites ? favorites : market;
-  const { refresh, isRefreshing } = isFavorites ? favorites : marketRefresh;
+  const { refresh: refreshCoins, isRefreshing: isRefreshingCoins } = isFavorites ? favorites : marketRefresh;
   const { loadMore, isFetchingMore } = market;
 
-  const updatedAt = isFavorites ? favorites.updatedAt : market.updatedAt;
+  const refresh = useCallback(() => {
+    refreshCoins();
+    refreshGlobal();
+  }, [refreshCoins, refreshGlobal]);
+
+  const isRefreshing = isRefreshingCoins || isRefreshingGlobal;
+  const updatedAt = oldestTimestamp([isFavorites ? favorites.updatedAt : market.updatedAt, globalUpdatedAt]);
 
   useAutoRefreshOnFocus({ refresh, updatedAt, isRefreshing });
-  useReportDataAge([updatedAt, globalMarket.updatedAt]);
+  useReportDataAge([updatedAt]);
 
   const listRef = useRef<FlashListRef<Coin>>(null);
   const router = useRouter();
