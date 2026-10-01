@@ -4,4 +4,5 @@ export type GlobalMarketData = {
 
 export type MarketTab = "all" | "gainers" | "losers" | "favorites";
 
-export type MarketSort = "market_cap" | "name" | "price_desc" | "price_asc" | "change_desc" | "change_asc";
+/** "default" é a ordem natural da aba: capitalização em Todas, variação em Alta e Baixa. */
+export type MarketSort = "default" | "name" | "price_desc" | "price_asc" | "change_desc" | "change_asc";

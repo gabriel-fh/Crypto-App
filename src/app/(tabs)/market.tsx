@@ -41,7 +41,7 @@ const ItemSeparator = () => <View className="h-3" />;
 
 export default function Market() {
   const [tab, setTab] = useState<MarketTab>("all");
-  const [sort, setSort] = useState<MarketSort>("market_cap");
+  const [sort, setSort] = useState<MarketSort>("default");
   const [isSearching, setIsSearching] = useState(false);
   const [term, setTerm] = useState("");
 
@@ -50,7 +50,7 @@ export default function Market() {
   const isFavorites = activeTab === "favorites";
 
   const isOnline = useIsOnline();
-  const market = useMarketsList(activeTab);
+  const market = useMarketsList(activeTab, sort);
   const marketRefresh = useMarketsRefresh();
   const favorites = useFavoriteCoins();
 
@@ -66,7 +66,8 @@ export default function Market() {
 
   const localCoins = useMemo(() => (isSearching ? rankCoins(coins, term) : coins), [isSearching, coins, term]);
 
-  const paginate = isSearching ? undefined : loadMore;
+  // Paginar com a lista reordenada injetaria moedas no meio do que já está na tela.
+  const paginate = isSearching || sort !== "default" ? undefined : loadMore;
 
   const searchTerm = normalizeTerm(term);
   const debouncedTerm = useDebouncedValue(searchTerm, SEARCH_DEBOUNCE);
@@ -131,7 +132,7 @@ export default function Market() {
 
   useEffect(() => {
     listRef.current?.scrollToTop({ animated: false });
-  }, [activeTab, isSearching, term]);
+  }, [activeTab, isSearching, term, sort]);
 
   useEffect(() => {
     if (!isSearching) return;

@@ -1,5 +1,5 @@
 import { useCallback, useRef } from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import { AccessibilityInfo, Text, TouchableOpacity, View } from "react-native";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import {
   BottomSheetBackdrop,
@@ -13,7 +13,7 @@ import { tabPressHaptic } from "@/utils/haptics";
 import type { MarketSort } from "@/types/market";
 
 const SORT_OPTIONS: { key: MarketSort; label: string }[] = [
-  { key: "market_cap", label: "Capitalização" },
+  { key: "default", label: "Padrão" },
   { key: "name", label: "Nome (A–Z)" },
   { key: "price_desc", label: "Maior preço" },
   { key: "price_asc", label: "Menor preço" },
@@ -22,7 +22,7 @@ const SORT_OPTIONS: { key: MarketSort; label: string }[] = [
 ];
 
 // A ordem da API é o estado neutro: só o que foge dela acende o indicador no ícone.
-const DEFAULT_SORT: MarketSort = "market_cap";
+const DEFAULT_SORT: MarketSort = "default";
 
 const labelOf = (sort: MarketSort) => SORT_OPTIONS.find((option) => option.key === sort)?.label ?? "";
 
@@ -37,11 +37,13 @@ const MarketSortControl = ({ value, onChange }: MarketSortControlProps) => {
 
   const open = useCallback(() => sheetRef.current?.present(), []);
 
+  // A lista se reordena sem nada mudar na tela para quem usa leitor, daí o aviso.
   const select = useCallback(
     (sort: MarketSort) => {
       tabPressHaptic();
       onChange(sort);
       sheetRef.current?.dismiss();
+      AccessibilityInfo.announceForAccessibility(`Lista ordenada por ${labelOf(sort).toLowerCase()}`);
     },
     [onChange],
   );
