@@ -3,3 +3,5 @@ export type GlobalMarketData = {
 };
 
 export type MarketTab = "all" | "gainers" | "losers" | "favorites";
+
+export type MarketSort = "market_cap" | "name" | "price_desc" | "price_asc" | "change_desc" | "change_asc";

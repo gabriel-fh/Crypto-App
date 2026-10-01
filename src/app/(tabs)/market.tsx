@@ -3,6 +3,7 @@ import { AccessibilityInfo, ActivityIndicator, BackHandler, View } from "react-n
 import Coincard, { coinKeyExtractor } from "@/components/ui/Coincard";
 import FavoritesList from "@/components/market/FavoritesList";
 import MarketHeader from "@/components/market/MarketHeader";
+import MarketSortControl from "@/components/market/MarketSortControl";
 import MarketTabs from "@/components/market/MarketTabs";
 import SearchInput from "@/components/ui/SearchInput";
 import StateMessage, { QueryStateMessage } from "@/components/ui/StateMessage";
@@ -16,7 +17,7 @@ import { useReportDataAge } from "@/hooks/useReportDataAge";
 import { useMarketsRefresh } from "@/hooks/useMarketsRefresh";
 import { useAutoRefreshOnFocus } from "@/hooks/useAutoRefreshOnFocus";
 import { useTabPressScrollToTop } from "@/hooks/useTabPressScrollToTop";
-import type { MarketTab } from "@/types/market";
+import type { MarketSort, MarketTab } from "@/types/market";
 import type { Coin } from "@/types/coin";
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useRouter } from "expo-router";
@@ -40,6 +41,7 @@ const ItemSeparator = () => <View className="h-3" />;
 
 export default function Market() {
   const [tab, setTab] = useState<MarketTab>("all");
+  const [sort, setSort] = useState<MarketSort>("market_cap");
   const [isSearching, setIsSearching] = useState(false);
   const [term, setTerm] = useState("");
 
@@ -168,7 +170,11 @@ export default function Market() {
       ) : (
         <>
           <MarketHeader onSearchPress={openSearch} />
-          <MarketTabs value={tab} onChange={setTab} />
+          <MarketTabs
+            value={tab}
+            onChange={setTab}
+            action={isFavorites ? null : <MarketSortControl value={sort} onChange={setSort} />}
+          />
         </>
       )}
       {state === "loading" ? (
