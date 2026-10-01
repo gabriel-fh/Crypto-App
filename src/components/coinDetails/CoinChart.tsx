@@ -5,7 +5,8 @@ import { QueryStateMessage } from "@/components/ui/StateMessage";
 import { useChartFonts } from "@/hooks/useChartFonts";
 import { useCoinChart } from "@/hooks/useCoinChart";
 import { colors } from "@/theme/colors";
-import type { ChartDays } from "@/types/coin";
+import { CHART_RANGE_DAYS } from "@/constants/chart";
+import type { ChartRange } from "@/types/coin";
 import { downsampleChartPoints } from "@/utils/downsample";
 import { formatChartTick, formatCurrency } from "@/utils/format";
 import { Shadow } from "@shopify/react-native-skia";
@@ -20,16 +21,16 @@ const PIXELS_PER_POINT = 2;
 
 type CoinChartProps = {
   id: string;
-  days?: ChartDays;
+  range: ChartRange;
   rangeLabel?: string;
 };
 
-const CoinChart = ({ id, days = 1, rangeLabel }: CoinChartProps) => {
-  const { points, state, refetch } = useCoinChart(id, days);
+const CoinChart = ({ id, range, rangeLabel }: CoinChartProps) => {
+  const { points, state, refetch } = useCoinChart(id, range);
   const { width } = useWindowDimensions();
   const data = useMemo(() => downsampleChartPoints(points, Math.round(width / PIXELS_PER_POINT)), [points, width]);
   const { labelFont, tickFont, status: fontsStatus } = useChartFonts();
-  const formatTick = (timestamp: number) => formatChartTick(timestamp, days);
+  const formatTick = (timestamp: number) => formatChartTick(timestamp, CHART_RANGE_DAYS[range]);
 
   const chartLabel = useMemo(() => {
     if (data.length === 0) return "";

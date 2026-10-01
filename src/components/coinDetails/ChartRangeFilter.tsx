@@ -1,4 +1,4 @@
-import { CHART_RANGES } from "@/constants/chart";
+import type { ChartRangeOption } from "@/constants/chart";
 import type { ChartRange } from "@/types/coin";
 import { tabPressHaptic } from "@/utils/haptics";
 import { Pressable, Text, View } from "react-native";
@@ -6,10 +6,11 @@ import { Pressable, Text, View } from "react-native";
 type ChartRangeFilterProps = {
   value: ChartRange;
   onChange: (range: ChartRange) => void;
+  ranges: ChartRangeOption[];
   unavailable?: ChartRange[];
 };
 
-const ChartRangeFilter = ({ value, onChange, unavailable = [] }: ChartRangeFilterProps) => {
+const ChartRangeFilter = ({ value, onChange, ranges, unavailable = [] }: ChartRangeFilterProps) => {
   const handlePress = (range: ChartRange) => {
     if (range === value) return;
     tabPressHaptic();
@@ -18,7 +19,7 @@ const ChartRangeFilter = ({ value, onChange, unavailable = [] }: ChartRangeFilte
 
   return (
     <View className="flex-row justify-between px-4 py-3" accessibilityRole="radiogroup">
-      {CHART_RANGES.map((range) => {
+      {ranges.map((range) => {
         const active = range.key === value;
         const disabled = !active && unavailable.includes(range.key);
         return (
@@ -31,7 +32,7 @@ const ChartRangeFilter = ({ value, onChange, unavailable = [] }: ChartRangeFilte
             accessibilityLabel={range.spokenLabel}
             accessibilityHint={disabled ? "Indisponível sem internet" : undefined}
             accessibilityState={{ selected: active, disabled }}
-            className={`rounded-full border px-3 py-1.5 active:opacity-70 ${
+            className={`rounded-full border px-2 py-1.5 active:opacity-70 ${
               active ? "border-primary bg-primary-subtle" : "border-outline bg-background"
             } ${disabled ? "opacity-40" : ""}`}
           >

@@ -1,6 +1,5 @@
 import { useCoinChart } from "@/hooks/useCoinChart";
 import { CURRENCY } from "@/constants/api";
-import { CHART_RANGE_DAYS } from "@/constants/chart";
 import type { ChartRange, CoinDetailsResponse } from "@/types/coin";
 
 type PriceChange = {
@@ -17,7 +16,7 @@ export const usePeriodPriceChange = (
   range: ChartRange,
   coin?: Pick<CoinDetailsResponse, "market_data">,
 ): PriceChange => {
-  const { points, state, updatedAt } = useCoinChart(id, CHART_RANGE_DAYS[range]);
+  const { points, state, updatedAt } = useCoinChart(id, range);
 
   if (range === "24h") {
     if (!coin) return { ...EMPTY_CHANGE, updatedAt };

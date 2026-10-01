@@ -3,6 +3,7 @@ import CoinDetailsHeader from "@/components/coinDetails/CoinDetailsHeader";
 import CoinMarketStats from "@/components/coinDetails/CoinMarketStats";
 import ChartRangeFilter from "@/components/coinDetails/ChartRangeFilter";
 import CoinPriceSummary from "@/components/coinDetails/CoinPriceSummary";
+import CompareChart from "@/components/coinDetails/CompareChart";
 import CompareSummary from "@/components/coinDetails/CompareSummary";
 import AlertsSection from "@/components/ui/AlertsSection";
 import Coincard from "@/components/ui/Coincard";
@@ -18,7 +19,7 @@ import { useUnavailableChartRanges } from "@/hooks/useUnavailableChartRanges";
 import { useCoinAlerts, useRemoveAlert } from "@/store/alerts.store";
 import { useIsFavorite, useToggleFavorite } from "@/store/favorites.store";
 import { CURRENCY, DATA_STALE_TIME } from "@/constants/api";
-import { CHART_RANGES, CHART_RANGE_DAYS } from "@/constants/chart";
+import { CHART_RANGES, CHART_RANGE_DAYS, DETAIL_CHART_RANGES } from "@/constants/chart";
 import type { ChartRange, Coin } from "@/types/coin";
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { router, useLocalSearchParams } from "expo-router";
@@ -26,7 +27,6 @@ import { useCallback, useRef, useState } from "react";
 import { ActivityIndicator, RefreshControl, ScrollView, View } from "react-native";
 import { colors } from "@/theme/colors";
 import { refreshControlTheme } from "@/theme/refreshControl";
-
 
 export { default as ErrorBoundary } from "@/components/ui/RouteErrorFallback";
 
@@ -48,7 +48,7 @@ export default function CoinDetails() {
     updatedAt: chartUpdatedAt,
   } = usePeriodPriceChange(id, chartRange, coin);
   const { refresh, isRefreshing } = useCoinDetailsRefresh(id, CHART_RANGE_DAYS[chartRange]);
-  const unavailableRanges = useUnavailableChartRanges(id);
+  const unavailableRanges = useUnavailableChartRanges(id, compareCoin?.id);
   const chartRangeLabel = CHART_RANGES.find((range) => range.key === chartRange)?.spokenLabel;
 
   useAutoRefreshOnFocus({ refresh, updatedAt, isRefreshing, staleAfter: DATA_STALE_TIME });
@@ -63,7 +63,10 @@ export default function CoinDetails() {
     compareRef.current?.dismiss();
   }, []);
 
-  const clearCompare = useCallback(() => setCompareCoin(null), []);
+  const clearCompare = useCallback(() => {
+    setCompareCoin(null);
+    setChartRange((current) => (current === "1h" ? "24h" : current));
+  }, []);
 
   const compareStats = compareCoin
     ? {
@@ -148,8 +151,24 @@ export default function CoinDetails() {
           />
         )}
 
-        <CoinChart id={id} days={CHART_RANGE_DAYS[chartRange]} rangeLabel={chartRangeLabel} />
-        <ChartRangeFilter value={chartRange} onChange={setChartRange} unavailable={unavailableRanges} />
+        {compareCoin ? (
+          <CompareChart
+            baseId={id}
+            targetId={compareCoin.id}
+            baseName={coin.name}
+            targetName={compareCoin.name}
+            range={chartRange}
+            rangeLabel={chartRangeLabel}
+          />
+        ) : (
+          <CoinChart id={id} range={chartRange} rangeLabel={chartRangeLabel} />
+        )}
+        <ChartRangeFilter
+          value={chartRange}
+          onChange={setChartRange}
+          ranges={compareCoin ? CHART_RANGES : DETAIL_CHART_RANGES}
+          unavailable={unavailableRanges}
+        />
         <CoinMarketStats
           marketCap={coin.market_data.market_cap[CURRENCY]}
           volume={coin.market_data.total_volume[CURRENCY]}

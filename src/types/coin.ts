@@ -97,7 +97,7 @@ export type CoinDetails = Coin & {
 };
 
 /** Períodos do seletor do gráfico. */
-export type ChartRange = "24h" | "7d" | "30d" | "180d" | "1y" | "max";
+export type ChartRange = "1h" | "24h" | "7d" | "30d" | "180d" | "1y" | "max";
 
 /** Valor aceito pelo parâmetro `days` de /coins/{id}/market_chart. */
 export type ChartDays = number | "max";
