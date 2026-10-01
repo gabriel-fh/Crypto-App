@@ -3,6 +3,7 @@ import CoinDetailsHeader from "@/components/coinDetails/CoinDetailsHeader";
 import CoinMarketStats from "@/components/coinDetails/CoinMarketStats";
 import ChartRangeFilter from "@/components/coinDetails/ChartRangeFilter";
 import CoinPriceSummary from "@/components/coinDetails/CoinPriceSummary";
+import CompareSummary from "@/components/coinDetails/CompareSummary";
 import AlertsSection from "@/components/ui/AlertsSection";
 import Coincard from "@/components/ui/Coincard";
 import CoinPickerSheet from "@/components/ui/CoinPickerSheet";
@@ -33,6 +34,8 @@ export default function CoinDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { coin, state, updatedAt } = useCoinById(id);
   const isOnline = useIsOnline();
+  const [compareCoin, setCompareCoin] = useState<Coin | null>(null);
+  const { coin: compareDetails } = useCoinById(compareCoin?.id ?? "");
   const isFavorite = useIsFavorite(id);
   const toggleFavorite = useToggleFavorite();
   const alerts = useCoinAlerts(id);
@@ -55,15 +58,20 @@ export default function CoinDetails() {
 
   const openCompare = useCallback(() => compareRef.current?.present(), []);
 
-  const closeCompare = useCallback(() => compareRef.current?.dismiss(), []);
+  const selectCompare = useCallback((selected: Coin) => {
+    setCompareCoin(selected);
+    compareRef.current?.dismiss();
+  }, []);
+
+  const clearCompare = useCallback(() => setCompareCoin(null), []);
 
   const renderCompareCoin = useCallback(
     (item: Coin) => (
       <View className="pb-3">
-        <Coincard coin={item} onPress={closeCompare} pressHint="Seleciona a moeda para comparar" />
+        <Coincard coin={item} onPress={selectCompare} pressHint="Seleciona a moeda para comparar" />
       </View>
     ),
-    [closeCompare],
+    [selectCompare],
   );
 
   if (state !== "ok" || coin == null) {
@@ -96,7 +104,8 @@ export default function CoinDetails() {
         image={coin.image.small}
         isFavorite={isFavorite}
         onToggleFavorite={() => toggleFavorite(id)}
-        onComparePress={isOnline ? openCompare : undefined}
+        onComparePress={isOnline && compareCoin == null ? openCompare : undefined}
+        onClearCompare={compareCoin != null ? clearCompare : undefined}
       />
 
       <ScrollView
@@ -104,12 +113,29 @@ export default function CoinDetails() {
         contentContainerStyle={{ flexGrow: 1 }}
         refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={refresh} {...refreshControlTheme} />}
       >
-        <CoinPriceSummary
-          price={coin.market_data.current_price[CURRENCY]}
-          change={change}
-          changePercentage={changePercentage}
-          isChangeLoading={isChangeLoading}
-        />
+        {compareCoin ? (
+          <CompareSummary
+            base={{
+              name: coin.name,
+              symbol: coin.symbol,
+              image: coin.image.small,
+              price: coin.market_data.current_price[CURRENCY],
+            }}
+            target={{
+              name: compareCoin.name,
+              symbol: compareCoin.symbol,
+              image: compareCoin.image,
+              price: compareDetails?.market_data.current_price[CURRENCY] ?? compareCoin.current_price,
+            }}
+          />
+        ) : (
+          <CoinPriceSummary
+            price={coin.market_data.current_price[CURRENCY]}
+            change={change}
+            changePercentage={changePercentage}
+            isChangeLoading={isChangeLoading}
+          />
+        )}
 
         <CoinChart id={id} days={CHART_RANGE_DAYS[chartRange]} rangeLabel={chartRangeLabel} />
         <ChartRangeFilter value={chartRange} onChange={setChartRange} unavailable={unavailableRanges} />
@@ -120,13 +146,15 @@ export default function CoinDetails() {
           rank={coin.market_cap_rank}
         />
 
-        <AlertsSection
-          alerts={alerts}
-          onDelete={removeAlert}
-          emptyTitle="Nenhum alerta para esta moeda"
-          emptyDescription={`Crie um alerta para acompanhar as variações de ${coin.name}.`}
-          onCreate={() => router.push({ pathname: "/newAlert", params: { coinId: id } })}
-        />
+        {compareCoin == null && (
+          <AlertsSection
+            alerts={alerts}
+            onDelete={removeAlert}
+            emptyTitle="Nenhum alerta para esta moeda"
+            emptyDescription={`Crie um alerta para acompanhar as variações de ${coin.name}.`}
+            onCreate={() => router.push({ pathname: "/newAlert", params: { coinId: id } })}
+          />
+        )}
       </ScrollView>
 
       <CoinPickerSheet ref={compareRef} title="Comparar" renderCoin={renderCompareCoin} searchable />

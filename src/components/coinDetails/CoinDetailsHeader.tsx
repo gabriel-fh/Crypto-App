@@ -14,6 +14,7 @@ type CoinDetailsHeaderProps = {
   isFavorite?: boolean;
   onToggleFavorite?: () => void;
   onComparePress?: () => void;
+  onClearCompare?: () => void;
 };
 
 const CoinDetailsHeader = ({
@@ -23,8 +24,10 @@ const CoinDetailsHeader = ({
   isFavorite = false,
   onToggleFavorite,
   onComparePress,
+  onClearCompare,
 }: CoinDetailsHeaderProps) => {
   const goBack = useGoBack("/(tabs)/market");
+  const isComparing = onClearCompare != null;
   const canCompare = onComparePress != null;
 
   return (
@@ -39,73 +42,92 @@ const CoinDetailsHeader = ({
         <MaterialCommunityIcons name="chevron-left" size={26} color={colors.ink.DEFAULT} />
       </TouchableOpacity>
 
-      <View className="min-w-0 flex-1 flex-row items-center gap-2">
-        {image ? (
-          <Image
-            source={{ uri: image }}
-            className="h-7 w-7 rounded-full"
-            contentFit="contain"
-            cachePolicy="disk"
-            transition={150}
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-          />
-        ) : (
-          <View className="h-7 w-7 rounded-full bg-outline" importantForAccessibility="no-hide-descendants" />
-        )}
+      {isComparing ? (
+        <>
+          <View className="flex-1" />
 
-        <View
-          className="min-w-0 shrink flex-row items-center gap-1.5"
-          accessible
-          accessibilityRole="header"
-          accessibilityLabel={[name, symbol?.toUpperCase()].filter(Boolean).join(", ")}
-        >
-          <Text className="shrink font-semibold text-lg text-ink" numberOfLines={1}>
-            {name ?? ""}
-          </Text>
+          <Pressable
+            onPress={onClearCompare}
+            accessibilityRole="button"
+            accessibilityLabel="Limpar filtro"
+            accessibilityHint="Encerra a comparação e volta ao detalhamento da moeda"
+            className="shrink-0 flex-row items-center gap-1.5 rounded-full bg-primary-subtle px-3 py-1.5 active:opacity-70"
+          >
+            <Text className="font-semibold text-sm text-primary">Limpar filtro</Text>
+            <MaterialCommunityIcons name="close" size={16} color={colors.primary.DEFAULT} />
+          </Pressable>
+        </>
+      ) : (
+        <>
+          <View className="min-w-0 flex-1 flex-row items-center gap-2">
+            {image ? (
+              <Image
+                source={{ uri: image }}
+                className="h-7 w-7 rounded-full"
+                contentFit="contain"
+                cachePolicy="disk"
+                transition={150}
+                accessibilityElementsHidden
+                importantForAccessibility="no-hide-descendants"
+              />
+            ) : (
+              <View className="h-7 w-7 rounded-full bg-outline" importantForAccessibility="no-hide-descendants" />
+            )}
 
-          {symbol && (
-            <Text className="max-w-[88px] shrink-0 font-medium text-sm text-ink-muted" numberOfLines={1}>
-              ({symbol.toUpperCase()})
-            </Text>
-          )}
-        </View>
+            <View
+              className="min-w-0 shrink flex-row items-center gap-1.5"
+              accessible
+              accessibilityRole="header"
+              accessibilityLabel={[name, symbol?.toUpperCase()].filter(Boolean).join(", ")}
+            >
+              <Text className="shrink font-semibold text-lg text-ink" numberOfLines={1}>
+                {name ?? ""}
+              </Text>
 
-        <TouchableOpacity
-          onPress={onToggleFavorite}
-          activeOpacity={0.7}
-          hitSlop={12}
-          accessibilityRole="button"
-          accessibilityLabel={isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
-          accessibilityState={{ selected: isFavorite }}
-          className="shrink-0"
-        >
-          <MaterialCommunityIcons
-            name={isFavorite ? "star" : "star-outline"}
-            size={22}
-            color={isFavorite ? colors.primary.DEFAULT : colors.ink.muted}
-          />
-        </TouchableOpacity>
-      </View>
+              {symbol && (
+                <Text className="max-w-[88px] shrink-0 font-medium text-sm text-ink-muted" numberOfLines={1}>
+                  ({symbol.toUpperCase()})
+                </Text>
+              )}
+            </View>
 
-      <Pressable
-        onPress={onComparePress}
-        disabled={!canCompare}
-        accessibilityRole="button"
-        accessibilityLabel="Comparar"
-        accessibilityHint={canCompare ? "Compara esta moeda com outra" : "Disponível assim que as cotações carregarem"}
-        accessibilityState={{ disabled: !canCompare }}
-        className={`shrink-0 flex-row items-center gap-1.5 rounded-full px-3 py-1.5 ${
-          canCompare ? "bg-primary-subtle active:opacity-70" : "bg-outline"
-        }`}
-      >
-        <MaterialCommunityIcons
-          name="swap-horizontal-circle"
-          size={20}
-          color={canCompare ? colors.primary.DEFAULT : colors.ink.muted}
-        />
-        <Text className={`font-semibold text-sm ${canCompare ? "text-primary" : "text-ink-muted"}`}>Comparar</Text>
-      </Pressable>
+            <TouchableOpacity
+              onPress={onToggleFavorite}
+              activeOpacity={0.7}
+              hitSlop={12}
+              accessibilityRole="button"
+              accessibilityLabel={isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+              accessibilityState={{ selected: isFavorite }}
+              className="shrink-0"
+            >
+              <MaterialCommunityIcons
+                name={isFavorite ? "star" : "star-outline"}
+                size={22}
+                color={isFavorite ? colors.primary.DEFAULT : colors.ink.muted}
+              />
+            </TouchableOpacity>
+          </View>
+
+          <Pressable
+            onPress={onComparePress}
+            disabled={!canCompare}
+            accessibilityRole="button"
+            accessibilityLabel="Comparar"
+            accessibilityHint={canCompare ? "Compara esta moeda com outra" : "Disponível assim que as cotações carregarem"}
+            accessibilityState={{ disabled: !canCompare }}
+            className={`shrink-0 flex-row items-center gap-1.5 rounded-full px-3 py-1.5 ${
+              canCompare ? "bg-primary-subtle active:opacity-70" : "bg-outline"
+            }`}
+          >
+            <MaterialCommunityIcons
+              name="swap-horizontal-circle"
+              size={20}
+              color={canCompare ? colors.primary.DEFAULT : colors.ink.muted}
+            />
+            <Text className={`font-semibold text-sm ${canCompare ? "text-primary" : "text-ink-muted"}`}>Comparar</Text>
+          </Pressable>
+        </>
+      )}
     </View>
   );
 };
