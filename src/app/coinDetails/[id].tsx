@@ -4,10 +4,13 @@ import CoinMarketStats from "@/components/coinDetails/CoinMarketStats";
 import ChartRangeFilter from "@/components/coinDetails/ChartRangeFilter";
 import CoinPriceSummary from "@/components/coinDetails/CoinPriceSummary";
 import AlertsSection from "@/components/ui/AlertsSection";
+import Coincard from "@/components/ui/Coincard";
+import CoinPickerSheet from "@/components/ui/CoinPickerSheet";
 import { QueryStateMessage } from "@/components/ui/StateMessage";
 import { useCoinById } from "@/hooks/useCoinById";
 import { useCoinDetailsRefresh } from "@/hooks/useCoinDetailsRefresh";
 import { useAutoRefreshOnFocus } from "@/hooks/useAutoRefreshOnFocus";
+import { useIsOnline } from "@/hooks/useIsOnline";
 import { useReportDataAge } from "@/hooks/useReportDataAge";
 import { usePeriodPriceChange } from "@/hooks/usePeriodPriceChange";
 import { useUnavailableChartRanges } from "@/hooks/useUnavailableChartRanges";
@@ -15,9 +18,10 @@ import { useCoinAlerts, useRemoveAlert } from "@/store/alerts.store";
 import { useIsFavorite, useToggleFavorite } from "@/store/favorites.store";
 import { CURRENCY, DATA_STALE_TIME } from "@/constants/api";
 import { CHART_RANGES, CHART_RANGE_DAYS } from "@/constants/chart";
-import type { ChartRange } from "@/types/coin";
+import type { ChartRange, Coin } from "@/types/coin";
+import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { ActivityIndicator, RefreshControl, ScrollView, View } from "react-native";
 import { colors } from "@/theme/colors";
 import { refreshControlTheme } from "@/theme/refreshControl";
@@ -28,6 +32,7 @@ export { default as ErrorBoundary } from "@/components/ui/RouteErrorFallback";
 export default function CoinDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { coin, state, updatedAt } = useCoinById(id);
+  const isOnline = useIsOnline();
   const isFavorite = useIsFavorite(id);
   const toggleFavorite = useToggleFavorite();
   const alerts = useCoinAlerts(id);
@@ -45,6 +50,21 @@ export default function CoinDetails() {
 
   useAutoRefreshOnFocus({ refresh, updatedAt, isRefreshing, staleAfter: DATA_STALE_TIME });
   useReportDataAge([updatedAt, chartUpdatedAt]);
+
+  const compareRef = useRef<BottomSheetModal>(null);
+
+  const openCompare = useCallback(() => compareRef.current?.present(), []);
+
+  const closeCompare = useCallback(() => compareRef.current?.dismiss(), []);
+
+  const renderCompareCoin = useCallback(
+    (item: Coin) => (
+      <View className="pb-3">
+        <Coincard coin={item} onPress={closeCompare} pressHint="Seleciona a moeda para comparar" />
+      </View>
+    ),
+    [closeCompare],
+  );
 
   if (state !== "ok" || coin == null) {
     return (
@@ -76,6 +96,7 @@ export default function CoinDetails() {
         image={coin.image.small}
         isFavorite={isFavorite}
         onToggleFavorite={() => toggleFavorite(id)}
+        onComparePress={isOnline ? openCompare : undefined}
       />
 
       <ScrollView
@@ -107,6 +128,8 @@ export default function CoinDetails() {
           onCreate={() => router.push({ pathname: "/newAlert", params: { coinId: id } })}
         />
       </ScrollView>
+
+      <CoinPickerSheet ref={compareRef} title="Comparar" renderCoin={renderCompareCoin} searchable />
     </View>
   );
 }

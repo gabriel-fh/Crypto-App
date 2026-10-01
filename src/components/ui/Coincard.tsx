@@ -14,12 +14,19 @@ type CoincardProps = {
   coin: Coin;
   onPress?: (coin: Coin) => void;
   onLongPress?: () => void;
+  pressHint?: string;
   draggable?: boolean;
 };
 
 const EMPTY_SPARKLINE: number[] = [];
 
-const Coincard = ({ coin, onPress, onLongPress, draggable = false }: CoincardProps) => {
+const Coincard = ({
+  coin,
+  onPress,
+  onLongPress,
+  pressHint = "Abre o detalhamento da moeda",
+  draggable = false,
+}: CoincardProps) => {
   const change = coin.price_change_percentage_24h;
   const isUp = (change ?? 0) >= 0;
 
@@ -32,7 +39,7 @@ const Coincard = ({ coin, onPress, onLongPress, draggable = false }: CoincardPro
 
   const label = `${coin.name}, ${coin.symbol.toUpperCase()}, ${formatCurrency(coin.current_price)}, ${changeLabel}`;
 
-  const hint = [onPress ? "Abre o detalhamento da moeda" : "", onLongPress ? "Pressione e arraste para reordenar" : ""]
+  const hint = [onPress ? pressHint : "", onLongPress ? "Pressione e arraste para reordenar" : ""]
     .filter(Boolean)
     .join(". ");
 

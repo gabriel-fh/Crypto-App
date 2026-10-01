@@ -25,6 +25,7 @@ const CoinDetailsHeader = ({
   onComparePress,
 }: CoinDetailsHeaderProps) => {
   const goBack = useGoBack("/(tabs)/market");
+  const canCompare = onComparePress != null;
 
   return (
     <View className="flex-row items-center gap-2.5 bg-background pb-2 pt-4 px-2">
@@ -89,13 +90,21 @@ const CoinDetailsHeader = ({
 
       <Pressable
         onPress={onComparePress}
+        disabled={!canCompare}
         accessibilityRole="button"
         accessibilityLabel="Comparar"
-        accessibilityHint="Compara esta moeda com outra"
-        className="shrink-0 flex-row items-center gap-1.5 rounded-full bg-primary-subtle px-3 py-1.5 active:opacity-70"
+        accessibilityHint={canCompare ? "Compara esta moeda com outra" : "Disponível assim que as cotações carregarem"}
+        accessibilityState={{ disabled: !canCompare }}
+        className={`shrink-0 flex-row items-center gap-1.5 rounded-full px-3 py-1.5 ${
+          canCompare ? "bg-primary-subtle active:opacity-70" : "bg-outline"
+        }`}
       >
-        <MaterialCommunityIcons name="swap-horizontal-circle" size={20} color={colors.primary.DEFAULT} />
-        <Text className="font-semibold text-sm text-primary">Comparar</Text>
+        <MaterialCommunityIcons
+          name="swap-horizontal-circle"
+          size={20}
+          color={canCompare ? colors.primary.DEFAULT : colors.ink.muted}
+        />
+        <Text className={`font-semibold text-sm ${canCompare ? "text-primary" : "text-ink-muted"}`}>Comparar</Text>
       </Pressable>
     </View>
   );
