@@ -10,9 +10,9 @@ Desafio técnico do Grupo Goold para a vaga de Desenvolvedor React Native Pleno.
 
 ## Estado atual
 
-Implementado: camada de dados, listagem com paginação infinita e abas de alta, baixa e favoritas, detalhamento com gráfico e filtro de período, favoritos com reordenação por arraste, alertas de variação de preço com aviso por toast, conversor com cotação ao vivo, cache persistido em MMKV, estados de offline e erro em todas as telas, pull-to-refresh, revalidação automática e acessibilidade nos componentes.
+Implementado: camada de dados, listagem com paginação infinita e abas de alta, baixa e favoritas, busca de moedas com alcance ao catálogo completo, ordenação da lista por nome, preço e variação, detalhamento com gráfico e filtro de período, favoritos com reordenação por arraste, alertas de variação de preço com aviso por toast, conversor com cotação ao vivo, cache persistido em MMKV, estados de offline e erro em todas as telas, pull-to-refresh, revalidação automática e acessibilidade nos componentes.
 
-Pendente: busca e comparação de moedas.
+Pendente: comparação de moedas.
 
 ---
 
@@ -67,7 +67,7 @@ Tudo listado abaixo está integrado ao código.
 | Persistência | MMKV | Em uso | Leitura síncrona e rápida. Ver [Persistência](#persistência) |
 | Cache offline | TanStack Query Persist Client | Em uso | Grava o cache do TanStack Query no MMKV e o restaura ao abrir o app |
 | Reordenação | React Native Reorderable List | Em uso | Drag-to-reorder dos favoritos, sobre Reanimated e Gesture Handler |
-| Bottom sheet | @gorhom/bottom-sheet | Em uso | Seletor de moedas do conversor e do novo alerta |
+| Bottom sheet | @gorhom/bottom-sheet | Em uso | Seletor de moedas do conversor e do novo alerta, e opções de ordenação do Mercado |
 
 ---
 
@@ -120,6 +120,22 @@ O que não tem lugar na tela sai num toast: o rate limit que derruba uma atualiz
 ### Conversor
 
 O conversor e a criação de alerta compartilham cabeçalho, visor e teclado numérico: as duas telas são o mesmo gesto — escolher uma moeda e digitar um valor — com destinos diferentes. O teclado é próprio, e não o do sistema, para o visor formatar o valor em tempo real sem campo de texto. A cotação atualiza em intervalo curto enquanto a tela está aberta, e a moeda é escolhida num bottom sheet com a lista de mercado, que também serve ao novo alerta.
+
+### Busca
+
+A busca é um modo da própria tela de Mercado, e não uma rota: o campo substitui o cabeçalho e as abas, a lista passa a mostrar os resultados, e a tab bar continua marcando o Mercado, como no design. O filtro roda sobre a lista que já está em cache, sem requisição, então o resultado acompanha a digitação. A ordem é por relevância — símbolo exato, depois quem começa com o termo, depois quem apenas o contém, e dentro de cada grupo por capitalização —, porque pela ordem da lista "bit" devolveria o Bitcoin atrás de qualquer moeda com "bit" no meio do nome. Termo, nome e símbolo são comparados sem acento e sem caixa.
+
+O filtro local só enxerga as páginas já carregadas. Quando ele não acha nada, a `/search` alcança o catálogo inteiro, em duas chamadas encadeadas: ela devolve id, nome e rank, mas nenhum preço, então os ids são hidratados na mesma `/coins/markets` que já servia os favoritos. Moedas sem `market_cap_rank` são descartadas antes da hidratação, porque não têm mercado listado e voltariam sem preço. A chamada só sai depois que a digitação para, a partir de duas letras e com rede — uma requisição por tecla estouraria a cota. Enquanto ela está em voo, a tela mostra carregamento, e não a mensagem de vazio, que apareceria por um instante antes do resultado chegar.
+
+O mesmo campo serve o seletor de moedas do conversor e do novo alerta. Dentro do bottom sheet ele usa o `BottomSheetTextInput`, para o teclado e o arraste do sheet não disputarem o gesto.
+
+### Ordenação da lista
+
+O critério de ordenação é um ícone no canto da linha das abas, com um ponto que acende quando ele foge do padrão, e as opções num bottom sheet. "Padrão" é a ordem natural de cada aba — capitalização em Todas, variação em Alta e Baixa —, e não um critério fixo: aplicar capitalização ao pé da letra na aba Alta tiraria o sentido dela. Nome, preço e variação são ordenados no cliente, porque a API só aceita capitalização, volume e id.
+
+Com um critério explícito ativo, a paginação fica desligada: a página seguinte injetaria moedas no meio da lista já ordenada, com o conteúdo pulando sob o dedo. O custo é que esses critérios ordenam as moedas já carregadas, e não o catálogo. O controle não aparece na aba Favoritas, onde a ordem é a que o usuário arrastou, nem durante a busca, onde a ordem é a relevância do termo.
+
+Nem o critério nem a aba são persistidos. São recorte de leitura, e não dado do usuário — e um critério restaurado abriria o app com a paginação desligada por uma escolha feita na sessão anterior.
 
 ### Acessibilidade
 
@@ -182,6 +198,11 @@ O design usa Montserrat como fonte principal e Circular Std em alguns elementos.
 | 29/09/2026 | Toasts empilham até três, com fila para o excedente | Uma rajada de disparos cobriria a tela; um aviso só, resumido, esconderia os demais |
 | 29/09/2026 | Revalidação ao entrar na tela com cache vencido, e `refetchOnWindowFocus` desligado | O critério é o tempo fora, não o foco: voltar do background num piscar de olhos não justifica refazer tudo |
 | 30/09/2026 | Janelas de cache separadas por custo da requisição | A lista de 250 atende Home e Mercado: com janela única, alternar as abas refazia a chamada mais cara do app |
+| 30/09/2026 | Busca como modo da tela de Mercado, e não rota própria | A tab bar segue marcando o Mercado, como no design; uma rota em `(tabs)` tiraria o destaque da aba |
+| 30/09/2026 | Resultado da busca por relevância, e não pela ordem da lista | Pela ordem de capitalização, "bit" devolvia o Bitcoin atrás de qualquer moeda com "bit" no meio do nome |
+| 30/09/2026 | `/search` só quando o filtro local não acha nada | A busca local é imediata e não gasta cota; a remota existe para a moeda fora das páginas carregadas |
+| 30/09/2026 | Ordenação explícita desliga a paginação | A página seguinte injetaria moedas no meio da lista ordenada, com o conteúdo pulando sob o dedo |
+| 30/09/2026 | Ordenação e aba ativa não persistidas | São recorte de leitura; um critério restaurado abriria o app com a paginação desligada sem motivo visível |
 
 ---
 
