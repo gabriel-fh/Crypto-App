@@ -34,17 +34,26 @@ type CoinPickerSheetProps = {
   renderCoin: (coin: Coin) => ReactElement;
   searchable?: boolean;
   searchPlaceholder?: string;
+  excludeId?: string;
 };
 
 const CoinPickerSheet = forwardRef<BottomSheetModal, CoinPickerSheetProps>(
-  ({ title, renderCoin, searchable = false, searchPlaceholder }, ref) => {
+  ({ title, renderCoin, searchable = false, searchPlaceholder, excludeId }, ref) => {
     const modalRef = useRef<BottomSheetModal | null>(null);
     const listRef = useRef<BottomSheetFlatListMethods>(null);
     const [canScrollToTop, setCanScrollToTop] = useState(false);
     const [term, setTerm] = useState("");
     const { coins, state, refetch, loadMore, isFetchingMore } = useMarketsList("all");
 
-    const listCoins = useMemo(() => (searchable ? rankCoins(coins, term) : coins), [searchable, coins, term]);
+    const available = useMemo(
+      () => (excludeId ? coins.filter((coin) => coin.id !== excludeId) : coins),
+      [coins, excludeId],
+    );
+
+    const listCoins = useMemo(
+      () => (searchable ? rankCoins(available, term) : available),
+      [searchable, available, term],
+    );
 
     const hasTerm = normalizeTerm(term).length > 0;
 

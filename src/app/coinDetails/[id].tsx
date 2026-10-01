@@ -65,6 +65,17 @@ export default function CoinDetails() {
 
   const clearCompare = useCallback(() => setCompareCoin(null), []);
 
+  const compareStats = compareCoin
+    ? {
+        marketCap: compareDetails?.market_data.market_cap[CURRENCY],
+        volume: compareDetails?.market_data.total_volume[CURRENCY],
+        circulatingSupply: compareDetails?.market_data.circulating_supply,
+        // O rank ja veio na lista do sheet, entao a Popularidade preenche no toque,
+        // sem esperar o detalhamento da segunda moeda.
+        rank: compareDetails?.market_cap_rank ?? compareCoin.market_cap_rank,
+      }
+    : undefined;
+
   const renderCompareCoin = useCallback(
     (item: Coin) => (
       <View className="pb-3">
@@ -144,6 +155,8 @@ export default function CoinDetails() {
           volume={coin.market_data.total_volume[CURRENCY]}
           circulatingSupply={coin.market_data.circulating_supply}
           rank={coin.market_cap_rank}
+          compare={compareStats}
+          names={compareCoin ? [coin.name, compareCoin.name] : undefined}
         />
 
         {compareCoin == null && (
@@ -157,7 +170,13 @@ export default function CoinDetails() {
         )}
       </ScrollView>
 
-      <CoinPickerSheet ref={compareRef} title="Comparar" renderCoin={renderCompareCoin} searchable />
+      <CoinPickerSheet
+        ref={compareRef}
+        title="Comparar"
+        renderCoin={renderCompareCoin}
+        searchable
+        excludeId={id}
+      />
     </View>
   );
 }
