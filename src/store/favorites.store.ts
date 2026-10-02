@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { StorageKeys, userStateStorage } from "@/service/storage";
+import { reorderFavoriteIds } from "@/utils/favorites";
 
 type FavoritesState = {
   ids: string[];
@@ -16,15 +17,7 @@ const useFavoritesStore = create<FavoritesState>()(
         set(({ ids }) => ({
           ids: ids.includes(id) ? ids.filter((current) => current !== id) : [...ids, id],
         })),
-      reorder: (orderedIds) =>
-        set(({ ids }) => {
-          const slots = ids.flatMap((id, index) => (orderedIds.includes(id) ? [index] : []));
-          const next = [...ids];
-          slots.forEach((slot, index) => {
-            next[slot] = orderedIds[index];
-          });
-          return { ids: next };
-        }),
+      reorder: (orderedIds) => set(({ ids }) => ({ ids: reorderFavoriteIds(ids, orderedIds) })),
     }),
     {
       name: StorageKeys.USER_FAVORITES,
