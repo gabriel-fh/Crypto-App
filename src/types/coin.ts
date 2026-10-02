@@ -29,7 +29,7 @@ export type SimplePriceResponse = Record<string, Record<string, number>>;
 /** Mapa de valores por moeda (`brl`, `usd`, ...) que a API usa em /coins/{id}. */
 type CurrencyMap = Record<string, number>;
 
-/** Resposta crua de /coins/{id}, achatada em `CoinDetails` na camada de endpoints. */
+/** Resposta crua de /coins/{id}: as telas leem `market_data` direto, pela chave `CURRENCY`. */
 export type CoinDetailsResponse = {
   id: string;
   symbol: string;
@@ -66,34 +66,6 @@ export type CoinDetailsResponse = {
     atl_change_percentage: CurrencyMap;
     atl_date: Record<string, string>;
   };
-};
-
-/**
- * Moeda da tela de detalhe (/coins/{id}). Estende `Coin` para reaproveitar os
- * componentes da lista: os campos herdados já vêm resolvidos em `CURRENCY`.
- */
-export type CoinDetails = Coin & {
-  price_change_24h: number | null;
-  high_24h: number | null;
-  low_24h: number | null;
-  market_cap: number | null;
-  total_volume: number | null;
-  circulating_supply: number | null;
-  total_supply: number | null;
-  max_supply: number | null;
-  description: string;
-  categories: string[];
-  homepage: string | null;
-  price_change_percentage_7d: number | null;
-  price_change_percentage_30d: number | null;
-  price_change_percentage_1y: number | null;
-  ath: number | null;
-  ath_change_percentage: number | null;
-  ath_date: string | null;
-  atl: number | null;
-  atl_change_percentage: number | null;
-  atl_date: string | null;
-  last_updated: string;
 };
 
 /** Períodos do seletor do gráfico. */
