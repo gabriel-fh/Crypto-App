@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useRouter } from "expo-router";
 import FavoritesList from "@/components/market/FavoritesList";
@@ -18,6 +18,7 @@ import { useMarketsList } from "@/hooks/useMarketsList";
 import { useMarketsRefresh } from "@/hooks/useMarketsRefresh";
 import { useReportDataAge } from "@/hooks/useReportDataAge";
 import { useSearchMode } from "@/hooks/useSearchMode";
+import { useSearchResultAnnouncement } from "@/hooks/useSearchResultAnnouncement";
 import { useTabPressScrollToTop } from "@/hooks/useTabPressScrollToTop";
 import { onMarketsCollapsed } from "@/service/query-client";
 import { colors } from "@/theme/colors";
@@ -91,22 +92,7 @@ export default function Market() {
     listRef.current?.scrollToTop({ animated: false });
   }, [activeTab, isSearching, term, sort]);
 
-  // O leitor de tela não tem como perceber a lista encolhendo, mas anunciar a cada
-  // tecla atropelaria a digitação, o aviso sai quando o termo para de mudar
-  useEffect(() => {
-    if (!isSearching || !hasTerm || isRemoteLoading) return;
-
-    const timer = setTimeout(() => {
-      const count = listCoins.length;
-      AccessibilityInfo.announceForAccessibility(
-        count === 0
-          ? "Nenhuma moeda encontrada"
-          : `${count} ${count === 1 ? "moeda encontrada" : "moedas encontradas"}`,
-      );
-    }, 600);
-
-    return () => clearTimeout(timer);
-  }, [isSearching, hasTerm, isRemoteLoading, term, listCoins.length]);
+  useSearchResultAnnouncement({ isSearching, hasTerm, isRemoteLoading, term, count: listCoins.length });
 
   useEffect(() => onMarketsCollapsed(() => listRef.current?.scrollToTop({ animated: false })), []);
 
