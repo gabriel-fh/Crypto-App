@@ -1,6 +1,7 @@
 import { RefreshControl, ScrollView, View } from "react-native";
 import { router } from "expo-router";
-import AlertsSection, { AddAlertButton } from "@/components/ui/AlertsSection";
+import AddAlertButton from "@/components/alerts/AddAlertButton";
+import AlertsSection from "@/components/alerts/AlertsSection";
 import ScreenHeader from "@/components/ui/ScreenHeader";
 import { useAlertsRefresh } from "@/hooks/useAlertsRefresh";
 import { useAlerts, useRemoveAlert } from "@/store/alerts.store";

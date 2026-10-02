@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { ActivityIndicator, RefreshControl, ScrollView, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
+import AlertsSection from "@/components/alerts/AlertsSection";
 import ChartRangeFilter from "@/components/coinDetails/ChartRangeFilter";
 import CoinChart from "@/components/coinDetails/CoinChart";
 import CoinDetailsHeader from "@/components/coinDetails/CoinDetailsHeader";
@@ -8,7 +9,6 @@ import CoinMarketStats from "@/components/coinDetails/CoinMarketStats";
 import CoinPriceSummary from "@/components/coinDetails/CoinPriceSummary";
 import CompareChart from "@/components/coinDetails/CompareChart";
 import CompareSummary from "@/components/coinDetails/CompareSummary";
-import AlertsSection from "@/components/ui/AlertsSection";
 import Coincard from "@/components/ui/Coincard";
 import CoinPickerSheet from "@/components/ui/CoinPickerSheet";
 import { QueryStateMessage } from "@/components/ui/StateMessage";
