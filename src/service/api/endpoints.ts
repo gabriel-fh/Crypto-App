@@ -5,6 +5,7 @@ import type {
   CoinDetailsResponse,
   CoinMarketsResponse,
   CoinSearchResponse,
+  MarketChartResponse,
   SimplePriceResponse,
 } from "@/types/coin";
 import type { GlobalMarketData } from "@/types/market";
@@ -88,7 +89,7 @@ export const getCoinById = async (id: string, signal?: AbortSignal): Promise<Coi
 };
 
 export const getCoinChartById = async (id: string, days: ChartDays, signal?: AbortSignal) => {
-  const { data } = await api.get(`/coins/${id}/market_chart`, {
+  const { data } = await api.get<MarketChartResponse>(`/coins/${id}/market_chart`, {
     params: {
       days,
       vs_currency: CURRENCY,
