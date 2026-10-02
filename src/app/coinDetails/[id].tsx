@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback } from "react";
 import { ActivityIndicator, RefreshControl, ScrollView, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import AlertsSection from "@/components/alerts/AlertsSection";
@@ -13,20 +13,19 @@ import Coincard from "@/components/ui/Coincard";
 import CoinPickerSheet from "@/components/ui/CoinPickerSheet";
 import { QueryStateMessage } from "@/components/ui/StateMessage";
 import { CURRENCY, DATA_STALE_TIME } from "@/constants/api";
-import { CHART_RANGES, CHART_RANGE_DAYS, DETAIL_CHART_RANGES } from "@/constants/chart";
+import { CHART_RANGE_DAYS } from "@/constants/chart";
 import { useAutoRefreshOnFocus } from "@/hooks/useAutoRefreshOnFocus";
 import { useCoinById } from "@/hooks/useCoinById";
 import { useCoinDetailsRefresh } from "@/hooks/useCoinDetailsRefresh";
+import { useCompareCoin } from "@/hooks/useCompareCoin";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { usePeriodPriceChange } from "@/hooks/usePeriodPriceChange";
 import { useReportDataAge } from "@/hooks/useReportDataAge";
-import { useUnavailableChartRanges } from "@/hooks/useUnavailableChartRanges";
 import { useCoinAlerts, useRemoveAlert } from "@/store/alerts.store";
 import { useIsFavorite, useToggleFavorite } from "@/store/favorites.store";
 import { colors } from "@/theme/colors";
 import { refreshControlTheme } from "@/theme/refreshControl";
-import type { ChartRange, Coin } from "@/types/coin";
-import type { BottomSheetModal } from "@gorhom/bottom-sheet";
+import type { Coin } from "@/types/coin";
 
 export { default as ErrorBoundary } from "@/components/ui/RouteErrorFallback";
 
@@ -34,13 +33,26 @@ export default function CoinDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { coin, state, updatedAt } = useCoinById(id);
   const isOnline = useIsOnline();
-  const [compareCoin, setCompareCoin] = useState<Coin | null>(null);
-  const { coin: compareDetails } = useCoinById(compareCoin?.id ?? "");
   const isFavorite = useIsFavorite(id);
   const toggleFavorite = useToggleFavorite();
   const alerts = useCoinAlerts(id);
   const removeAlert = useRemoveAlert();
-  const [chartRange, setChartRange] = useState<ChartRange>("24h");
+
+  const {
+    compareCoin,
+    compareDetails,
+    compareStats,
+    compareRef,
+    openCompare,
+    selectCompare,
+    clearCompare,
+    chartRange,
+    setChartRange,
+    chartRanges,
+    chartRangeLabel,
+    unavailableRanges,
+  } = useCompareCoin(id);
+
   const {
     change,
     changePercentage,
@@ -48,36 +60,9 @@ export default function CoinDetails() {
     updatedAt: chartUpdatedAt,
   } = usePeriodPriceChange(id, chartRange, coin);
   const { refresh, isRefreshing } = useCoinDetailsRefresh(id, CHART_RANGE_DAYS[chartRange]);
-  const unavailableRanges = useUnavailableChartRanges(id, compareCoin?.id);
-  const chartRangeLabel = CHART_RANGES.find((range) => range.key === chartRange)?.spokenLabel;
 
   useAutoRefreshOnFocus({ refresh, updatedAt, isRefreshing, staleAfter: DATA_STALE_TIME });
   useReportDataAge([updatedAt, chartUpdatedAt]);
-
-  const compareRef = useRef<BottomSheetModal>(null);
-
-  const openCompare = useCallback(() => compareRef.current?.present(), []);
-
-  const selectCompare = useCallback((selected: Coin) => {
-    setCompareCoin(selected);
-    compareRef.current?.dismiss();
-  }, []);
-
-  const clearCompare = useCallback(() => {
-    setCompareCoin(null);
-    setChartRange((current) => (current === "1h" ? "24h" : current));
-  }, []);
-
-  const compareStats = compareCoin
-    ? {
-        marketCap: compareDetails?.market_data.market_cap[CURRENCY],
-        volume: compareDetails?.market_data.total_volume[CURRENCY],
-        circulatingSupply: compareDetails?.market_data.circulating_supply,
-        // O rank ja veio na lista do sheet, entao a Popularidade preenche no toque,
-        // sem esperar o detalhamento da segunda moeda.
-        rank: compareDetails?.market_cap_rank ?? compareCoin.market_cap_rank,
-      }
-    : undefined;
 
   const renderCompareCoin = useCallback(
     (item: Coin) => <Coincard coin={item} onPress={selectCompare} pressHint="Seleciona a moeda para comparar" />,
@@ -159,7 +144,7 @@ export default function CoinDetails() {
         <ChartRangeFilter
           value={chartRange}
           onChange={setChartRange}
-          ranges={compareCoin ? CHART_RANGES : DETAIL_CHART_RANGES}
+          ranges={chartRanges}
           unavailable={unavailableRanges}
         />
         <CoinMarketStats
