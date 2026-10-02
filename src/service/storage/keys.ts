@@ -4,4 +4,4 @@ export const StorageKeys = {
   CACHE_QUERY: "cache.query",
 } as const;
 
-export const STORAGE_SCHEMA_VERSION = "6";
+export const STORAGE_SCHEMA_VERSION = "7";
