@@ -32,7 +32,16 @@ const CONTENT_STYLE = { paddingTop: 12, paddingBottom: 16 };
 // Quantas moedas precisam ter passado para o atalho de voltar ao topo aparecer.
 const SCROLL_TOP_AFTER_ITEMS = 8;
 
-/** Cabeçalho das seções que separam a moeda escolhida do resto da lista. */
+// O conteudo do sheet so monta no present, entao a primeira leva de itens cai dentro da
+// animacao de abertura, e 7 cobrem a tela aberta em 85%, o resto entra em lotes pequenos.
+// Sem isso a lista pega o windowSize 21 do default e monta em torno de 110 cards de uma vez.
+const LIST_TUNING = {
+  initialNumToRender: 7,
+  maxToRenderPerBatch: 7,
+  windowSize: 5,
+  updateCellsBatchingPeriod: 60,
+} as const;
+
 type SectionRow = { id: string; label: string; spaced?: boolean };
 
 type Row = Coin | SectionRow;
@@ -179,6 +188,7 @@ const CoinPickerSheet = forwardRef<BottomSheetModal, CoinPickerSheetProps>(
               renderItem={renderItem}
               ItemSeparatorComponent={ItemSeparator}
               contentContainerStyle={CONTENT_STYLE}
+              {...LIST_TUNING}
               onEndReached={hasTerm ? undefined : loadMore}
               onEndReachedThreshold={0.5}
               viewabilityConfig={VIEWABILITY_CONFIG}
