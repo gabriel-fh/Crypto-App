@@ -1,7 +1,8 @@
 import { useCallback, useRef } from "react";
-import { ActivityIndicator, RefreshControl, View } from "react-native";
+import { RefreshControl, View } from "react-native";
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import Coincard from "@/components/ui/Coincard";
+import LoadingState from "@/components/ui/LoadingState";
 import ScreenHeader from "@/components/ui/ScreenHeader";
 import { QueryStateMessage } from "@/components/ui/StateMessage";
 import { MARKETS_STALE_TIME } from "@/constants/api";
@@ -11,7 +12,6 @@ import { useOpenCoinDetails } from "@/hooks/useOpenCoinDetails";
 import { useReportDataAge } from "@/hooks/useReportDataAge";
 import { useTabPressScrollToTop } from "@/hooks/useTabPressScrollToTop";
 import { useTopGainers } from "@/hooks/useTopGainers";
-import { colors } from "@/theme/colors";
 import { refreshControlTheme } from "@/theme/refreshControl";
 import type { Coin } from "@/types/coin";
 import { idKeyExtractor } from "@/utils/list";
@@ -42,13 +42,7 @@ export default function Index() {
       <ScreenHeader title="Moedas em Alta" />
 
       {state === "loading" ? (
-        <View className="flex-1 items-center justify-center">
-          <ActivityIndicator
-            color={colors.primary.DEFAULT}
-            accessibilityLabel="Carregando as moedas em alta"
-            accessibilityLiveRegion="polite"
-          />
-        </View>
+        <LoadingState label="Carregando as moedas em alta" />
       ) : state === "ok" ? (
         <FlashList
           ref={listRef}

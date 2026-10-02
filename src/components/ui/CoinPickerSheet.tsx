@@ -1,5 +1,5 @@
 import { forwardRef, useCallback, useMemo, useRef, useState, type ReactElement } from "react";
-import { ActivityIndicator, Text, TouchableOpacity, View, type ViewToken } from "react-native";
+import { Text, TouchableOpacity, View, type ViewToken } from "react-native";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import {
   BottomSheetBackdrop,
@@ -10,9 +10,10 @@ import {
   type BottomSheetFlatListMethods,
 } from "@gorhom/bottom-sheet";
 import { cssInterop } from "nativewind";
+import LoadingState, { ListFooterLoader } from "@/components/ui/LoadingState";
 import ScrollToTopButton from "@/components/ui/ScrollToTopButton";
 import SearchInput from "@/components/ui/SearchInput";
-import StateMessage, { QueryStateMessage } from "@/components/ui/StateMessage";
+import { NoCoinsFound, QueryStateMessage } from "@/components/ui/StateMessage";
 import { useBackHandler } from "@/hooks/useBackHandler";
 import { useCoinSearch } from "@/hooks/useCoinSearch";
 import { useMarketsList } from "@/hooks/useMarketsList";
@@ -172,19 +173,11 @@ const CoinPickerSheet = forwardRef<BottomSheetModal, CoinPickerSheetProps>(
         )}
 
         {state === "loading" ? (
-          <View className="flex-1 items-center justify-center">
-            <ActivityIndicator color={colors.primary.DEFAULT} accessibilityLabel="Carregando as moedas" />
-          </View>
+          <LoadingState label="Carregando as moedas" />
         ) : state !== "ok" ? (
           <QueryStateMessage state={state} onRetry={refetch} />
         ) : hasTerm && listCoins.length === 0 ? (
-          <StateMessage
-            icon="search"
-            title="Nenhuma moeda encontrada"
-            description={`Nada corresponde a "${term.trim()}". Confira a grafia ou busque pelo símbolo, como BTC.`}
-            actionLabel="Limpar busca"
-            onAction={clearTerm}
-          />
+          <NoCoinsFound term={term} onClear={clearTerm} />
         ) : (
           <View className="flex-1">
             <BottomSheetFlatList
@@ -201,7 +194,7 @@ const CoinPickerSheet = forwardRef<BottomSheetModal, CoinPickerSheetProps>(
               keyboardShouldPersistTaps="handled"
               keyboardDismissMode="on-drag"
               ListFooterComponent={
-                isFetchingMore && !hasTerm ? <ActivityIndicator style={{ marginVertical: 16 }} /> : null
+                isFetchingMore && !hasTerm ? <ListFooterLoader label="Carregando mais moedas" /> : null
               }
             />
 

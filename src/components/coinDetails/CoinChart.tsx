@@ -1,10 +1,11 @@
 import { useMemo } from "react";
-import { ActivityIndicator, useWindowDimensions, View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 import { Shadow } from "@shopify/react-native-skia";
 import { CartesianChart, Line } from "victory-native";
 import ChartBaseline, { BASELINE_TICK_LENGTH } from "@/components/coinDetails/ChartBaseline";
 import ChartExtremeLabels, { EXTREME_LABEL_SPACE } from "@/components/coinDetails/ChartExtremeLabels";
 import { createXAxisLabelRenderer } from "@/components/coinDetails/chartXAxisLabelRenderer";
+import LoadingState from "@/components/ui/LoadingState";
 import { QueryStateMessage } from "@/components/ui/StateMessage";
 import { CHART_HEIGHT, CHART_LINE_WIDTH, CHART_PIXELS_PER_POINT, CHART_RANGE_DAYS } from "@/constants/chart";
 import { useChartFonts } from "@/hooks/useChartFonts";
@@ -23,7 +24,10 @@ type CoinChartProps = {
 const CoinChart = ({ id, range, rangeLabel }: CoinChartProps) => {
   const { points, state, refetch } = useCoinChart(id, range);
   const { width } = useWindowDimensions();
-  const data = useMemo(() => downsampleChartPoints(points, Math.round(width / CHART_PIXELS_PER_POINT)), [points, width]);
+  const data = useMemo(
+    () => downsampleChartPoints(points, Math.round(width / CHART_PIXELS_PER_POINT)),
+    [points, width],
+  );
   const { labelFont, tickFont, status: fontsStatus } = useChartFonts();
   const formatTick = (timestamp: number) => formatChartTick(timestamp, CHART_RANGE_DAYS[range]);
 
@@ -39,15 +43,7 @@ const CoinChart = ({ id, range, rangeLabel }: CoinChartProps) => {
   }, [data, rangeLabel]);
 
   if (state === "loading" || fontsStatus === "loading") {
-    return (
-      <View style={{ height: CHART_HEIGHT }} className="items-center justify-center">
-        <ActivityIndicator
-          color={colors.primary.DEFAULT}
-          accessibilityLabel="Carregando o gráfico"
-          accessibilityLiveRegion="polite"
-        />
-      </View>
-    );
+    return <LoadingState label="Carregando o gráfico" height={CHART_HEIGHT} />;
   }
 
   if (state !== "ok" || data.length === 0) {

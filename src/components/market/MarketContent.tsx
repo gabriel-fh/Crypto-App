@@ -1,9 +1,9 @@
 import type { ReactElement, RefObject } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { View } from "react-native";
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import FavoritesList from "@/components/market/FavoritesList";
-import StateMessage, { QueryStateMessage } from "@/components/ui/StateMessage";
-import { colors } from "@/theme/colors";
+import LoadingState, { ListFooterLoader } from "@/components/ui/LoadingState";
+import StateMessage, { NoCoinsFound, QueryStateMessage } from "@/components/ui/StateMessage";
 import type { Coin } from "@/types/coin";
 import { idKeyExtractor } from "@/utils/list";
 import type { QueryState } from "@/utils/queryState";
@@ -32,15 +32,7 @@ type MarketContentProps = {
 
 const contentContainerStyle = { paddingVertical: 16 };
 
-const footerStyle = { marginVertical: 16 };
-
 const ItemSeparator = () => <View className="h-3" />;
-
-const CenteredLoader = ({ label }: { label: string }) => (
-  <View className="flex-1 items-center justify-center">
-    <ActivityIndicator color={colors.primary.DEFAULT} accessibilityLabel={label} accessibilityLiveRegion="polite" />
-  </View>
-);
 
 const MarketContent = ({
   state,
@@ -54,22 +46,13 @@ const MarketContent = ({
 }: MarketContentProps) => {
   const { listRef, coins, renderItem, onPressCoin, paginate, isLoadingMore, refresh, isRefreshing } = list;
 
-  if (state === "loading") return <CenteredLoader label="Carregando as moedas" />;
+  if (state === "loading") return <LoadingState label="Carregando as moedas" />;
 
   if (state !== "ok") return <QueryStateMessage state={state} onRetry={refresh} />;
 
-  if (isRemoteLoading) return <CenteredLoader label="Buscando moedas" />;
+  if (isRemoteLoading) return <LoadingState label="Buscando moedas" />;
 
-  if (isEmptySearch)
-    return (
-      <StateMessage
-        icon="search"
-        title="Nenhuma moeda encontrada"
-        description={`Nada corresponde a "${term.trim()}". Confira a grafia ou busque pelo símbolo, como BTC.`}
-        actionLabel="Limpar busca"
-        onAction={onClearTerm}
-      />
-    );
+  if (isEmptySearch) return <NoCoinsFound term={term} onClear={onClearTerm} />;
 
   if (isFavorites) {
     if (coins.length === 0)
@@ -101,11 +84,7 @@ const MarketContent = ({
       keyboardDismissMode="on-drag"
       onRefresh={refresh}
       refreshing={isRefreshing}
-      ListFooterComponent={
-        isLoadingMore ? (
-          <ActivityIndicator style={footerStyle} accessible accessibilityLabel="Carregando mais moedas" />
-        ) : null
-      }
+      ListFooterComponent={isLoadingMore ? <ListFooterLoader label="Carregando mais moedas" /> : null}
     />
   );
 };

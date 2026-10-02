@@ -38,6 +38,16 @@ export const QueryStateMessage = ({ state, onRetry }: { state: EmptyQueryState; 
   <StateMessage {...COPY[state]} onAction={onRetry} />
 );
 
+export const NoCoinsFound = ({ term, onClear }: { term: string; onClear: () => void }) => (
+  <StateMessage
+    icon="search"
+    title="Nenhuma moeda encontrada"
+    description={`Nada corresponde a "${term.trim()}". Confira a grafia ou busque pelo símbolo, como BTC.`}
+    actionLabel="Limpar busca"
+    onAction={onClear}
+  />
+);
+
 const StateMessage = ({ icon, title, description, actionLabel, onAction }: StateMessageProps) => (
   <View className="flex-1 items-center justify-center gap-3 px-8">
     <View className="h-16 w-16 items-center justify-center rounded-full bg-primary-subtle">

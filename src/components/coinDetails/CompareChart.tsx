@@ -1,8 +1,9 @@
 import { useCallback, useMemo } from "react";
-import { ActivityIndicator, useWindowDimensions, View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 import { CartesianChart, Line } from "victory-native";
 import ChartBaseline, { BASELINE_TICK_LENGTH } from "@/components/coinDetails/ChartBaseline";
 import { createXAxisLabelRenderer } from "@/components/coinDetails/chartXAxisLabelRenderer";
+import LoadingState from "@/components/ui/LoadingState";
 import { QueryStateMessage } from "@/components/ui/StateMessage";
 import { CHART_HEIGHT, CHART_LINE_WIDTH, CHART_PIXELS_PER_POINT, CHART_RANGE_DAYS } from "@/constants/chart";
 import { useChartFonts } from "@/hooks/useChartFonts";
@@ -53,15 +54,7 @@ const CompareChart = ({ baseId, targetId, baseName, targetName, range, rangeLabe
   const state = base.state !== "ok" ? base.state : target.state;
 
   if (state === "loading" || fontsStatus === "loading") {
-    return (
-      <View style={{ height: CHART_HEIGHT }} className="items-center justify-center">
-        <ActivityIndicator
-          color={colors.primary.DEFAULT}
-          accessibilityLabel="Carregando o gráfico comparativo"
-          accessibilityLiveRegion="polite"
-        />
-      </View>
-    );
+    return <LoadingState label="Carregando o gráfico comparativo" height={CHART_HEIGHT} />;
   }
 
   if (state !== "ok" || data.length === 0) {
@@ -103,7 +96,12 @@ const CompareChart = ({ baseId, targetId, baseName, targetName, range, rangeLabe
       >
         {({ points }) => (
           <>
-            <Line points={points.base} color={colors.primary.DEFAULT} strokeWidth={CHART_LINE_WIDTH} curveType="linear" />
+            <Line
+              points={points.base}
+              color={colors.primary.DEFAULT}
+              strokeWidth={CHART_LINE_WIDTH}
+              curveType="linear"
+            />
             <Line points={points.target} color={colors.up.accent} strokeWidth={CHART_LINE_WIDTH} curveType="linear" />
           </>
         )}
