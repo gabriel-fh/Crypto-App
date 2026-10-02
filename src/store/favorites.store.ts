@@ -8,7 +8,7 @@ type FavoritesState = {
   reorder: (orderedIds: string[]) => void;
 };
 
-export const useFavoritesStore = create<FavoritesState>()(
+const useFavoritesStore = create<FavoritesState>()(
   persist(
     (set) => ({
       ids: [],

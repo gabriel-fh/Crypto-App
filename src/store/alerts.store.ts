@@ -19,7 +19,7 @@ type AlertsState = {
 // Sem lib de uuid no projeto: o timestamp resolve a ordem e o sufixo evita colisão no mesmo ms.
 const createId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
-export const useAlertsStore = create<AlertsState>()(
+const useAlertsStore = create<AlertsState>()(
   persist(
     (set) => ({
       alerts: [],
