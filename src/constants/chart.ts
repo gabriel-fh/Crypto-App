@@ -6,19 +6,21 @@ export const CHART_RANGES: ChartRangeOption[] = [
   { key: "1h", label: "1 H", spokenLabel: "Última hora" },
   { key: "24h", label: "24 H", spokenLabel: "Últimas 24 horas" },
   { key: "7d", label: "1 S", spokenLabel: "Última semana" },
+  { key: "15d", label: "15 D", spokenLabel: "Últimos 15 dias" },
   { key: "30d", label: "1 M", spokenLabel: "Último mês" },
   { key: "180d", label: "6 M", spokenLabel: "Últimos 6 meses" },
   { key: "1y", label: "1 A", spokenLabel: "Último ano" },
   { key: "max", label: "Todo", spokenLabel: "Todo o período" },
 ];
 
-// A última hora só existe comparando. Sozinho, o detalhamento tem os seis períodos do design.
+// A última hora só existe comparando, sozinho, o detalhamento começa em 24 H.
 export const DETAIL_CHART_RANGES = CHART_RANGES.filter((range) => range.key !== "1h");
 
 export const CHART_RANGE_DAYS: Record<ChartRange, ChartDays> = {
   "1h": 1,
   "24h": 1,
   "7d": 7,
+  "15d": 15,
   "30d": 30,
   "180d": 180,
   "1y": 365,
