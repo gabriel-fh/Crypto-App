@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, View } from "react-native";
-import { FlashList, type FlashListRef } from "@shopify/flash-list";
+import { View } from "react-native";
 import { useRouter } from "expo-router";
-import FavoritesList from "@/components/market/FavoritesList";
+import MarketContent, { type MarketList } from "@/components/market/MarketContent";
 import MarketHeader from "@/components/market/MarketHeader";
 import MarketSortControl from "@/components/market/MarketSortControl";
 import MarketTabs from "@/components/market/MarketTabs";
-import Coincard, { coinKeyExtractor } from "@/components/ui/Coincard";
+import Coincard from "@/components/ui/Coincard";
 import SearchInput from "@/components/ui/SearchInput";
-import StateMessage, { QueryStateMessage } from "@/components/ui/StateMessage";
 import { DATA_STALE_TIME, MARKETS_STALE_TIME } from "@/constants/api";
 import { useAutoRefreshOnFocus } from "@/hooks/useAutoRefreshOnFocus";
 import { useFavoriteCoins } from "@/hooks/useFavoriteCoins";
@@ -21,14 +19,10 @@ import { useSearchMode } from "@/hooks/useSearchMode";
 import { useSearchResultAnnouncement } from "@/hooks/useSearchResultAnnouncement";
 import { useTabPressScrollToTop } from "@/hooks/useTabPressScrollToTop";
 import { onMarketsCollapsed } from "@/service/query-client";
-import { colors } from "@/theme/colors";
 import type { Coin } from "@/types/coin";
 import type { MarketSort, MarketTab } from "@/types/market";
 import { oldestTimestamp } from "@/utils/dataAge";
-
-const contentContainerStyle = { paddingVertical: 16 };
-
-const ItemSeparator = () => <View className="h-3" />;
+import type { FlashListRef } from "@shopify/flash-list";
 
 export default function Market() {
   const [tab, setTab] = useState<MarketTab>("all");
@@ -98,6 +92,17 @@ export default function Market() {
 
   useTabPressScrollToTop(listRef);
 
+  const list: MarketList = {
+    listRef,
+    coins: isFavorites ? coins : listCoins,
+    renderItem,
+    onPressCoin,
+    paginate,
+    isLoadingMore: isFetchingMore && !isSearching,
+    refresh,
+    isRefreshing,
+  };
+
   return (
     <View className="flex-1">
       {isSearching ? (
@@ -112,70 +117,16 @@ export default function Market() {
           />
         </>
       )}
-      {state === "loading" ? (
-        <View className="flex-1 items-center justify-center">
-          <ActivityIndicator
-            color={colors.primary.DEFAULT}
-            accessibilityLabel="Carregando as moedas"
-            accessibilityLiveRegion="polite"
-          />
-        </View>
-      ) : state !== "ok" ? (
-        <QueryStateMessage state={state} onRetry={refresh} />
-      ) : isRemoteLoading ? (
-        <View className="flex-1 items-center justify-center">
-          <ActivityIndicator
-            color={colors.primary.DEFAULT}
-            accessibilityLabel="Buscando moedas"
-            accessibilityLiveRegion="polite"
-          />
-        </View>
-      ) : isEmptySearch ? (
-        <StateMessage
-          icon="search"
-          title="Nenhuma moeda encontrada"
-          description={`Nada corresponde a "${term.trim()}". Confira a grafia ou busque pelo símbolo, como BTC.`}
-          actionLabel="Limpar busca"
-          onAction={clearTerm}
-        />
-      ) : isFavorites ? (
-        coins.length === 0 ? (
-          <StateMessage
-            icon="star"
-            title="Nenhum favorito adicionado"
-            description="Toque na estrela no detalhamento de uma moeda para acompanhá-la por aqui."
-            actionLabel="Ver mercado"
-            onAction={showAllCoins}
-          />
-        ) : (
-          <FavoritesList coins={coins} onPressCoin={onPressCoin} refresh={refresh} isRefreshing={isRefreshing} />
-        )
-      ) : (
-        <FlashList
-          ref={listRef}
-          data={listCoins}
-          keyExtractor={coinKeyExtractor}
-          renderItem={renderItem}
-          onEndReached={paginate}
-          onEndReachedThreshold={0.5}
-          maintainVisibleContentPosition={{ disabled: true }}
-          ItemSeparatorComponent={ItemSeparator}
-          contentContainerStyle={contentContainerStyle}
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-          onRefresh={refresh}
-          refreshing={isRefreshing}
-          ListFooterComponent={
-            isFetchingMore && !isSearching ? (
-              <ActivityIndicator
-                style={{ marginVertical: 16 }}
-                accessible
-                accessibilityLabel="Carregando mais moedas"
-              />
-            ) : null
-          }
-        />
-      )}
+      <MarketContent
+        state={state}
+        isRemoteLoading={isRemoteLoading}
+        isEmptySearch={isEmptySearch}
+        isFavorites={isFavorites}
+        term={term}
+        list={list}
+        onClearTerm={clearTerm}
+        onShowAllCoins={showAllCoins}
+      />
     </View>
   );
 }
