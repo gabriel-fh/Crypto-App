@@ -2,7 +2,7 @@ import { CURRENCY } from "@/constants/api";
 import { useCoinChart } from "@/hooks/useCoinChart";
 import type { ChartRange, CoinDetailsResponse } from "@/types/coin";
 
-type PriceChange = {
+export type PriceChange = {
   change: number | null;
   changePercentage: number | null;
   isLoading: boolean;

@@ -1,10 +1,18 @@
 import { useCallback, useRef, useState } from "react";
 import { CURRENCY } from "@/constants/api";
-import { CHART_RANGES, DETAIL_CHART_RANGES } from "@/constants/chart";
+import { CHART_RANGES, DETAIL_CHART_RANGES, type ChartRangeOption } from "@/constants/chart";
 import { useCoinById } from "@/hooks/useCoinById";
 import { useUnavailableChartRanges } from "@/hooks/useUnavailableChartRanges";
 import type { ChartRange, Coin } from "@/types/coin";
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
+
+export type ChartRangeControl = {
+  range: ChartRange;
+  rangeLabel?: string;
+  ranges: ChartRangeOption[];
+  onChangeRange: (range: ChartRange) => void;
+  unavailable: ChartRange[];
+};
 
 export const useCompareCoin = (baseId: string) => {
   const [compareCoin, setCompareCoin] = useState<Coin | null>(null);
@@ -33,24 +41,17 @@ export const useCompareCoin = (baseId: string) => {
         marketCap: compareDetails?.market_data.market_cap[CURRENCY],
         volume: compareDetails?.market_data.total_volume[CURRENCY],
         circulatingSupply: compareDetails?.market_data.circulating_supply,
-        // O rank ja veio na lista do sheet, entao a Popularidade preenche no toque,
-        // sem esperar o detalhamento da segunda moeda.
         rank: compareDetails?.market_cap_rank ?? compareCoin.market_cap_rank,
       }
     : undefined;
 
-  return {
-    compareCoin,
-    compareDetails,
-    compareStats,
-    compareRef,
-    openCompare,
-    selectCompare,
-    clearCompare,
-    chartRange,
-    setChartRange,
-    chartRanges: compareCoin ? CHART_RANGES : DETAIL_CHART_RANGES,
-    chartRangeLabel: CHART_RANGES.find((range) => range.key === chartRange)?.spokenLabel,
-    unavailableRanges,
+  const chart: ChartRangeControl = {
+    range: chartRange,
+    rangeLabel: CHART_RANGES.find((range) => range.key === chartRange)?.spokenLabel,
+    ranges: compareCoin ? CHART_RANGES : DETAIL_CHART_RANGES,
+    onChangeRange: setChartRange,
+    unavailable: unavailableRanges,
   };
+
+  return { compareCoin, compareDetails, compareStats, compareRef, openCompare, selectCompare, clearCompare, chart };
 };
