@@ -10,22 +10,18 @@ import { nameSortKey } from "@/utils/search";
 const change = (coin: Coin) => coin.price_change_percentage_24h ?? 0;
 
 const dedupe = (coins: Coin[]) => {
-  const started = Date.now();
   const seen = new Set<string>();
-  const unique = coins.filter((coin) => {
+  return coins.filter((coin) => {
     if (seen.has(coin.id)) return false;
     seen.add(coin.id);
     return true;
   });
-  if (__DEV__) console.log(`[perf] dedupe: ${coins.length} / ${unique.length} em ${Date.now() - started}ms`);
-
-  return unique;
 };
 
 const price = (coin: Coin) => coin.current_price ?? 0;
 
-// Ordenar por nome com colação atravessa para o nativo uma vez por comparação e
-// para as 2.500 moedas de dez páginas, o que no ermes custa segundos. A comparação corre sobre
+// Ordenar por nome com colação atravessa para o nativo uma vez por comparação, cerca de28 mil delas
+// para as 2.500 moedas de dez páginas, o que no hermes custa segundos. A comparação corre sobre
 // chaves normalizadas em js, e o colador só desempata quem tem a mesma chabe
 const nameCollator = new Intl.Collator(LOCALE);
 
@@ -42,15 +38,7 @@ const SORTERS: Record<Exclude<MarketSort, "default">, (a: Coin, b: Coin) => numb
   change_asc: (a, b) => change(a) - change(b),
 };
 
-const sortCoins = (coins: Coin[], sort: MarketSort) => {
-  if (sort === "default") return coins;
-
-  const started = Date.now();
-  const sorted = [...coins].sort(SORTERS[sort]);
-  if (__DEV__) console.log(`[perf] ordenacao ${sort}: ${coins.length} itens em ${Date.now() - started}ms`);
-
-  return sorted;
-};
+const sortCoins = (coins: Coin[], sort: MarketSort) => (sort === "default" ? coins : [...coins].sort(SORTERS[sort]));
 
 const filterByTab = (coins: Coin[], tab: MarketTab) => {
   if (tab === "gainers") return coins.filter((c) => change(c) > 0).sort((a, b) => change(b) - change(a));
