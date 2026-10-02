@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AmountKeypad from "@/components/ui/AmountKeypad";
-import CoinPickerCard from "@/components/ui/CoinPickerCard";
+import Coincard from "@/components/ui/Coincard";
 import CoinPickerSheet from "@/components/ui/CoinPickerSheet";
 import ConverterDisplay from "@/components/ui/ConverterDisplay";
 import ConverterHeader from "@/components/ui/ConverterHeader";
@@ -66,8 +66,8 @@ export default function NewAlert() {
   }, [addAlert, amount.value, coin, createdPrice, direction, goBack]);
 
   const renderCoin = useCallback(
-    (item: Coin) => <CoinPickerCard coin={item} isSelected={item.id === coinId} onPress={selectCoin} />,
-    [coinId, selectCoin],
+    (item: Coin) => <Coincard coin={item} onPress={selectCoin} pressHint="Seleciona a moeda do alerta" />,
+    [selectCoin],
   );
 
   const symbol = coin?.symbol.toUpperCase() ?? DEFAULT_SYMBOL;
@@ -105,7 +105,7 @@ export default function NewAlert() {
         <QueryStateMessage state={state} onRetry={refetch} />
       )}
 
-      <CoinPickerSheet ref={pickerRef} title="Escolher moeda" renderCoin={renderCoin} searchable />
+      <CoinPickerSheet ref={pickerRef} title="Escolher moeda" renderCoin={renderCoin} searchable selectedId={coinId} />
     </View>
   );
 }

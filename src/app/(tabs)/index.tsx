@@ -1,5 +1,6 @@
 import { useCallback, useRef } from "react";
-import { ActivityIndicator, FlatList, RefreshControl, View } from "react-native";
+import { ActivityIndicator, RefreshControl, View } from "react-native";
+import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useRouter } from "expo-router";
 import Coincard, { coinKeyExtractor } from "@/components/ui/Coincard";
 import ScreenHeader from "@/components/ui/ScreenHeader";
@@ -14,6 +15,10 @@ import { colors } from "@/theme/colors";
 import { refreshControlTheme } from "@/theme/refreshControl";
 import type { Coin } from "@/types/coin";
 
+const contentContainerStyle = { paddingVertical: 16 };
+
+const ItemSeparator = () => <View className="h-3" />;
+
 export default function Index() {
   const { coins, state, updatedAt } = useTopGainers();
   const { refresh, isRefreshing } = useMarketsRefresh();
@@ -21,7 +26,7 @@ export default function Index() {
   useAutoRefreshOnFocus({ refresh, updatedAt, isRefreshing, staleAfter: MARKETS_STALE_TIME });
   useReportDataAge([updatedAt]);
 
-  const listRef = useRef<FlatList<Coin>>(null);
+  const listRef = useRef<FlashListRef<Coin>>(null);
   const router = useRouter();
   const onPressCoin = useCallback(
     (coin: Coin) => {
@@ -50,13 +55,14 @@ export default function Index() {
           />
         </View>
       ) : state === "ok" ? (
-        <FlatList
+        <FlashList
           ref={listRef}
           data={coins}
           keyExtractor={coinKeyExtractor}
-          contentContainerClassName="gap-3 py-4"
-          showsVerticalScrollIndicator={false}
           renderItem={renderItem}
+          ItemSeparatorComponent={ItemSeparator}
+          contentContainerStyle={contentContainerStyle}
+          showsVerticalScrollIndicator={false}
           refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={refresh} {...refreshControlTheme} />}
         />
       ) : (

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, ActivityIndicator, BackHandler, View } from "react-native";
+import { AccessibilityInfo, ActivityIndicator, View } from "react-native";
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
@@ -12,6 +12,7 @@ import SearchInput from "@/components/ui/SearchInput";
 import StateMessage, { QueryStateMessage } from "@/components/ui/StateMessage";
 import { DATA_STALE_TIME, MARKETS_STALE_TIME, MIN_SEARCH_TERM_LENGTH, SEARCH_DEBOUNCE } from "@/constants/api";
 import { useAutoRefreshOnFocus } from "@/hooks/useAutoRefreshOnFocus";
+import { useBackHandler } from "@/hooks/useBackHandler";
 import { useCoinSearch } from "@/hooks/useCoinSearch";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useFavoriteCoins } from "@/hooks/useFavoriteCoins";
@@ -124,16 +125,7 @@ export default function Market() {
     listRef.current?.scrollToTop({ animated: false });
   }, [activeTab, isSearching, term, sort]);
 
-  useEffect(() => {
-    if (!isSearching) return;
-
-    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
-      closeSearch();
-      return true;
-    });
-
-    return () => subscription.remove();
-  }, [isSearching, closeSearch]);
+  useBackHandler(isSearching, closeSearch);
 
   // O leitor de tela não tem como perceber a lista encolhendo, mas anunciar a cada
   // tecla atropelaria a digitação, o aviso sai quando o termo para de mudar

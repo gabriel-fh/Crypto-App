@@ -13,6 +13,7 @@ import { cssInterop } from "nativewind";
 import ScrollToTopButton from "@/components/ui/ScrollToTopButton";
 import SearchInput from "@/components/ui/SearchInput";
 import StateMessage, { QueryStateMessage } from "@/components/ui/StateMessage";
+import { useBackHandler } from "@/hooks/useBackHandler";
 import { useCoinSearch } from "@/hooks/useCoinSearch";
 import { useMarketsList } from "@/hooks/useMarketsList";
 import { colors } from "@/theme/colors";
@@ -24,10 +25,31 @@ const SNAP_POINTS = ["85%"];
 
 const VIEWABILITY_CONFIG = { itemVisiblePercentThreshold: 50 };
 
+const CONTENT_STYLE = { paddingTop: 12, paddingBottom: 16 };
+
 // Quantas moedas precisam ter passado para o atalho de voltar ao topo aparecer.
 const SCROLL_TOP_AFTER_ITEMS = 8;
 
-const keyExtractor = (coin: Coin) => coin.id;
+/** Cabeçalho das seções que separam a moeda escolhida do resto da lista. */
+type SectionRow = { id: string; label: string; spaced?: boolean };
+
+type Row = Coin | SectionRow;
+
+const SELECTED_SECTION: SectionRow = { id: "section-selected", label: "Moeda selecionada" };
+
+const REMAINING_SECTION: SectionRow = { id: "section-remaining", label: "Moedas restantes", spaced: true };
+
+const isSection = (row: Row): row is SectionRow => "label" in row;
+
+const keyExtractor = (row: Row) => row.id;
+
+const ItemSeparator = () => <View className="h-3" />;
+
+const SectionLabel = ({ label, spaced }: SectionRow) => (
+  <Text className={`px-4 font-medium text-sm text-ink-subtle ${spaced ? "mt-3" : ""}`} accessibilityRole="header">
+    {label}
+  </Text>
+);
 
 type CoinPickerSheetProps = {
   title: string;
@@ -35,12 +57,14 @@ type CoinPickerSheetProps = {
   searchable?: boolean;
   searchPlaceholder?: string;
   excludeId?: string;
+  selectedId?: string;
 };
 
 const CoinPickerSheet = forwardRef<BottomSheetModal, CoinPickerSheetProps>(
-  ({ title, renderCoin, searchable = false, searchPlaceholder, excludeId }, ref) => {
+  ({ title, renderCoin, searchable = false, searchPlaceholder, excludeId, selectedId }, ref) => {
     const modalRef = useRef<BottomSheetModal | null>(null);
     const listRef = useRef<BottomSheetFlatListMethods>(null);
+    const [isOpen, setIsOpen] = useState(false);
     const [canScrollToTop, setCanScrollToTop] = useState(false);
     const [term, setTerm] = useState("");
     const { coins, state, refetch, loadMore, isFetchingMore } = useMarketsList("all");
@@ -54,6 +78,14 @@ const CoinPickerSheet = forwardRef<BottomSheetModal, CoinPickerSheetProps>(
 
     const hasTerm = searchTerm.length > 0;
 
+    // A moeda em uso sobe para a primeira seção; sem nenhuma selecionada, a lista segue corrida.
+    const rows = useMemo<Row[]>(() => {
+      const selected = selectedId ? listCoins.find((coin) => coin.id === selectedId) : undefined;
+      if (!selected) return listCoins;
+
+      return [SELECTED_SECTION, selected, REMAINING_SECTION, ...listCoins.filter((coin) => coin.id !== selected.id)];
+    }, [listCoins, selectedId]);
+
     const attachModalRef = useCallback(
       (instance: BottomSheetModal | null) => {
         modalRef.current = instance;
@@ -65,9 +97,15 @@ const CoinPickerSheet = forwardRef<BottomSheetModal, CoinPickerSheetProps>(
 
     const close = useCallback(() => modalRef.current?.dismiss(), []);
 
+    // O voltar do Android fecha o sheet, senão ele desfaz a navegação com o sheet ainda por cima.
+    useBackHandler(isOpen, close);
+
     const clearTerm = useCallback(() => setTerm(""), []);
 
+    const handleChange = useCallback((index: number) => setIsOpen(index >= 0), []);
+
     const handleDismiss = useCallback(() => {
+      setIsOpen(false);
       setCanScrollToTop(false);
       setTerm("");
     }, []);
@@ -88,7 +126,10 @@ const CoinPickerSheet = forwardRef<BottomSheetModal, CoinPickerSheetProps>(
       listRef.current?.scrollToOffset({ offset: 0, animated: true });
     }, []);
 
-    const renderItem = useCallback(({ item }: { item: Coin }) => renderCoin(item), [renderCoin]);
+    const renderItem = useCallback(
+      ({ item }: { item: Row }) => (isSection(item) ? <SectionLabel {...item} /> : renderCoin(item)),
+      [renderCoin],
+    );
 
     return (
       <BottomSheetModal
@@ -102,6 +143,7 @@ const CoinPickerSheet = forwardRef<BottomSheetModal, CoinPickerSheetProps>(
         backdropComponent={renderBackdrop}
         backgroundStyle={{ backgroundColor: colors.surface }}
         handleIndicatorStyle={{ backgroundColor: colors.outline }}
+        onChange={handleChange}
         onDismiss={handleDismiss}
       >
         <View className={`flex-row items-center gap-3 px-4 pb-3 ${searchable ? "" : "border-b border-outline"}`}>
@@ -148,9 +190,11 @@ const CoinPickerSheet = forwardRef<BottomSheetModal, CoinPickerSheetProps>(
           <View className="flex-1">
             <BottomSheetFlatList
               ref={listRef}
-              data={listCoins}
+              data={rows}
               keyExtractor={keyExtractor}
               renderItem={renderItem}
+              ItemSeparatorComponent={ItemSeparator}
+              contentContainerStyle={CONTENT_STYLE}
               onEndReached={hasTerm ? undefined : loadMore}
               onEndReachedThreshold={0.5}
               viewabilityConfig={VIEWABILITY_CONFIG}

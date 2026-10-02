@@ -80,11 +80,7 @@ export default function CoinDetails() {
     : undefined;
 
   const renderCompareCoin = useCallback(
-    (item: Coin) => (
-      <View className="pb-3">
-        <Coincard coin={item} onPress={selectCompare} pressHint="Seleciona a moeda para comparar" />
-      </View>
-    ),
+    (item: Coin) => <Coincard coin={item} onPress={selectCompare} pressHint="Seleciona a moeda para comparar" />,
     [selectCompare],
   );
 
