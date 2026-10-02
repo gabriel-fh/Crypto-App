@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { View } from "react-native";
-import { useRouter } from "expo-router";
 import MarketContent, { type MarketList } from "@/components/market/MarketContent";
 import MarketHeader from "@/components/market/MarketHeader";
 import MarketSortControl from "@/components/market/MarketSortControl";
@@ -14,6 +13,7 @@ import { useGlobalMarket } from "@/hooks/useGetGlobalMarket";
 import { useMarketSearch } from "@/hooks/useMarketSearch";
 import { useMarketsList } from "@/hooks/useMarketsList";
 import { useMarketsRefresh } from "@/hooks/useMarketsRefresh";
+import { useOpenCoinDetails } from "@/hooks/useOpenCoinDetails";
 import { useReportDataAge } from "@/hooks/useReportDataAge";
 import { useSearchMode } from "@/hooks/useSearchMode";
 import { useSearchResultAnnouncement } from "@/hooks/useSearchResultAnnouncement";
@@ -66,14 +66,7 @@ export default function Market() {
   useReportDataAge([updatedAt]);
 
   const listRef = useRef<FlashListRef<Coin>>(null);
-  const router = useRouter();
-
-  const onPressCoin = useCallback(
-    (coin: Coin) => {
-      router.push({ pathname: "/coinDetails/[id]", params: { id: coin.id } });
-    },
-    [router],
-  );
+  const onPressCoin = useOpenCoinDetails();
 
   const renderItem = useCallback(
     ({ item }: { item: Coin }) => <Coincard coin={item} onPress={onPressCoin} />,

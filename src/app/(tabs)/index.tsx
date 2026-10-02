@@ -1,13 +1,13 @@
 import { useCallback, useRef } from "react";
 import { ActivityIndicator, RefreshControl, View } from "react-native";
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
-import { useRouter } from "expo-router";
 import Coincard from "@/components/ui/Coincard";
 import ScreenHeader from "@/components/ui/ScreenHeader";
 import { QueryStateMessage } from "@/components/ui/StateMessage";
 import { MARKETS_STALE_TIME } from "@/constants/api";
 import { useAutoRefreshOnFocus } from "@/hooks/useAutoRefreshOnFocus";
 import { useMarketsRefresh } from "@/hooks/useMarketsRefresh";
+import { useOpenCoinDetails } from "@/hooks/useOpenCoinDetails";
 import { useReportDataAge } from "@/hooks/useReportDataAge";
 import { useTabPressScrollToTop } from "@/hooks/useTabPressScrollToTop";
 import { useTopGainers } from "@/hooks/useTopGainers";
@@ -28,13 +28,7 @@ export default function Index() {
   useReportDataAge([updatedAt]);
 
   const listRef = useRef<FlashListRef<Coin>>(null);
-  const router = useRouter();
-  const onPressCoin = useCallback(
-    (coin: Coin) => {
-      router.push({ pathname: "/coinDetails/[id]", params: { id: coin.id } });
-    },
-    [router],
-  );
+  const onPressCoin = useOpenCoinDetails();
 
   const renderItem = useCallback(
     ({ item }: { item: Coin }) => <Coincard coin={item} onPress={onPressCoin} />,
