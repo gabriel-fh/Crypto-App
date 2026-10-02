@@ -6,18 +6,13 @@ import ChartBaseline, { BASELINE_TICK_LENGTH } from "@/components/coinDetails/Ch
 import ChartExtremeLabels, { EXTREME_LABEL_SPACE } from "@/components/coinDetails/ChartExtremeLabels";
 import { createXAxisLabelRenderer } from "@/components/coinDetails/chartXAxisLabelRenderer";
 import { QueryStateMessage } from "@/components/ui/StateMessage";
-import { CHART_RANGE_DAYS } from "@/constants/chart";
+import { CHART_HEIGHT, CHART_LINE_WIDTH, CHART_PIXELS_PER_POINT, CHART_RANGE_DAYS } from "@/constants/chart";
 import { useChartFonts } from "@/hooks/useChartFonts";
 import { useCoinChart } from "@/hooks/useCoinChart";
 import { colors } from "@/theme/colors";
 import type { ChartRange } from "@/types/coin";
 import { downsampleChartPoints } from "@/utils/downsample";
 import { formatChartTick, formatCurrency } from "@/utils/format";
-
-const CHART_HEIGHT = 460;
-const LINE_WIDTH = 1.5;
-// Um ponto a cada 2 px evita que oscilações densas virem riscos verticais grudados.
-const PIXELS_PER_POINT = 2;
 
 type CoinChartProps = {
   id: string;
@@ -28,7 +23,7 @@ type CoinChartProps = {
 const CoinChart = ({ id, range, rangeLabel }: CoinChartProps) => {
   const { points, state, refetch } = useCoinChart(id, range);
   const { width } = useWindowDimensions();
-  const data = useMemo(() => downsampleChartPoints(points, Math.round(width / PIXELS_PER_POINT)), [points, width]);
+  const data = useMemo(() => downsampleChartPoints(points, Math.round(width / CHART_PIXELS_PER_POINT)), [points, width]);
   const { labelFont, tickFont, status: fontsStatus } = useChartFonts();
   const formatTick = (timestamp: number) => formatChartTick(timestamp, CHART_RANGE_DAYS[range]);
 
@@ -96,7 +91,7 @@ const CoinChart = ({ id, range, rangeLabel }: CoinChartProps) => {
         )}
       >
         {({ points }) => (
-          <Line points={points.price} color={colors.primary.DEFAULT} strokeWidth={LINE_WIDTH} curveType="linear">
+          <Line points={points.price} color={colors.primary.DEFAULT} strokeWidth={CHART_LINE_WIDTH} curveType="linear">
             <Shadow dx={0} dy={3} blur={4} color="rgba(0, 99, 245, 0.2)" />
           </Line>
         )}

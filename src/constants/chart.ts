@@ -31,3 +31,10 @@ export const CHART_RANGE_DAYS: Record<ChartRange, ChartDays> = {
 export const CHART_RANGE_WINDOW_MS: Partial<Record<ChartRange, number>> = {
   "1h": 60 * 60 * 1000,
 };
+
+export const CHART_HEIGHT = 460;
+
+export const CHART_LINE_WIDTH = 1.5;
+
+// Um ponto a cada 2 px evita que oscilações densas virem riscos verticais grudados.
+export const CHART_PIXELS_PER_POINT = 2;

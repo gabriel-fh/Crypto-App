@@ -6,7 +6,7 @@ import type { PriceAlert } from "@/types/alert";
 
 type NewAlert = Omit<PriceAlert, "id" | "createdAt" | "triggeredAt" | "triggeredPrice">;
 
-/** Disparo detectado pelo observador: o alerta e o preço que cruzou o alvo. */
+// / Disparo detectado pelo observador: o alerta e o preço que cruzou o alvo. 
 export type AlertTrigger = { id: string; price: number };
 
 type AlertsState = {
@@ -16,7 +16,6 @@ type AlertsState = {
   remove: (id: string) => void;
 };
 
-// Sem lib de uuid no projeto: o timestamp resolve a ordem e o sufixo evita colisão no mesmo ms.
 const createId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
 const useAlertsStore = create<AlertsState>()(

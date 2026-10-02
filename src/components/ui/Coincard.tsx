@@ -109,5 +109,3 @@ const Coincard = ({
 const MemoizedCoincard = memo(Coincard);
 
 export default MemoizedCoincard;
-
-export const coinKeyExtractor = (coin: Coin) => coin.id;

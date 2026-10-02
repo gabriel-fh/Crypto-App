@@ -73,7 +73,7 @@ AppState.addEventListener("change", (status: AppStateStatus) => {
 
     if (away >= RESUME_REFRESH_AFTER) {
       // Descartar as páginas extras deixa a revalidação em uma requisição só, em troca
-      // da lista voltar ao topo: depois de um tempo fora, a posição antiga não vale
+      // da lista voltar ao topo, depois de um tempo fora, a posição antiga não vale
       // uma requisição por página aberta.
       collapseMarketsToFirstPage(queryClient);
       collapseListeners.forEach((listener) => listener());

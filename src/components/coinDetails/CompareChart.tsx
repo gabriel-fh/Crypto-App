@@ -4,17 +4,13 @@ import { CartesianChart, Line } from "victory-native";
 import ChartBaseline, { BASELINE_TICK_LENGTH } from "@/components/coinDetails/ChartBaseline";
 import { createXAxisLabelRenderer } from "@/components/coinDetails/chartXAxisLabelRenderer";
 import { QueryStateMessage } from "@/components/ui/StateMessage";
-import { CHART_RANGE_DAYS } from "@/constants/chart";
+import { CHART_HEIGHT, CHART_LINE_WIDTH, CHART_PIXELS_PER_POINT, CHART_RANGE_DAYS } from "@/constants/chart";
 import { useChartFonts } from "@/hooks/useChartFonts";
 import { useCoinChart } from "@/hooks/useCoinChart";
 import { colors } from "@/theme/colors";
 import type { ChartRange } from "@/types/coin";
 import { buildCompareSeries } from "@/utils/compareSeries";
 import { formatChartTick, formatSignedPercent } from "@/utils/format";
-
-const CHART_HEIGHT = 460;
-const LINE_WIDTH = 1.5;
-const PIXELS_PER_POINT = 2;
 
 type CompareChartProps = {
   baseId: string;
@@ -32,7 +28,7 @@ const CompareChart = ({ baseId, targetId, baseName, targetName, range, rangeLabe
   const { tickFont, status: fontsStatus } = useChartFonts();
 
   const data = useMemo(
-    () => buildCompareSeries(base.points, target.points, Math.round(width / PIXELS_PER_POINT)),
+    () => buildCompareSeries(base.points, target.points, Math.round(width / CHART_PIXELS_PER_POINT)),
     [base.points, target.points, width],
   );
 
@@ -107,8 +103,8 @@ const CompareChart = ({ baseId, targetId, baseName, targetName, range, rangeLabe
       >
         {({ points }) => (
           <>
-            <Line points={points.base} color={colors.primary.DEFAULT} strokeWidth={LINE_WIDTH} curveType="linear" />
-            <Line points={points.target} color={colors.up.accent} strokeWidth={LINE_WIDTH} curveType="linear" />
+            <Line points={points.base} color={colors.primary.DEFAULT} strokeWidth={CHART_LINE_WIDTH} curveType="linear" />
+            <Line points={points.target} color={colors.up.accent} strokeWidth={CHART_LINE_WIDTH} curveType="linear" />
           </>
         )}
       </CartesianChart>

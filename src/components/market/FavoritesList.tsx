@@ -4,11 +4,11 @@ import { Gesture } from "react-native-gesture-handler";
 import ReorderableList, { reorderItems, type ReorderableListReorderEvent } from "react-native-reorderable-list";
 import { scheduleOnRN } from "react-native-worklets";
 import DraggableCoincard from "@/components/market/DraggableCoincard";
-import { coinKeyExtractor } from "@/components/ui/Coincard";
 import { useReorderFavorites } from "@/store/favorites.store";
 import { refreshControlTheme } from "@/theme/refreshControl";
 import type { Coin } from "@/types/coin";
 import { dragEndHaptic } from "@/utils/haptics";
+import { idKeyExtractor } from "@/utils/list";
 
 const DRAG_LONG_PRESS_MS = 520;
 
@@ -64,7 +64,7 @@ const FavoritesList = ({ coins, onPressCoin, refresh, isRefreshing }: FavoritesL
     <ReorderableList
       style={listStyle}
       data={coins}
-      keyExtractor={coinKeyExtractor}
+      keyExtractor={idKeyExtractor}
       renderItem={renderItem}
       onReorder={onReorder}
       onDragStart={onDragStart}

@@ -2,10 +2,10 @@ import type { ReactElement, RefObject } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import FavoritesList from "@/components/market/FavoritesList";
-import { coinKeyExtractor } from "@/components/ui/Coincard";
 import StateMessage, { QueryStateMessage } from "@/components/ui/StateMessage";
 import { colors } from "@/theme/colors";
 import type { Coin } from "@/types/coin";
+import { idKeyExtractor } from "@/utils/list";
 import type { QueryState } from "@/utils/queryState";
 
 export type MarketList = {
@@ -90,7 +90,7 @@ const MarketContent = ({
     <FlashList
       ref={listRef}
       data={coins}
-      keyExtractor={coinKeyExtractor}
+      keyExtractor={idKeyExtractor}
       renderItem={renderItem}
       onEndReached={paginate}
       onEndReachedThreshold={0.5}

@@ -18,10 +18,10 @@ export const PRICE_POLL_INTERVAL = 30_000;
 // Alertas não precisam do mesmo ritmo do conversor: ninguém está olhando o número mudar
 export const ALERTS_POLL_INTERVAL = 60_000 * 2;
 
-/** Pontos mantidos do sparkline de 7d. A API envia 168 (1/hora); o gráfico tem 60px de largura. */
+// Pontos mantidos do sparkline de 7d. A API envia 168 (1/hora); o gráfico tem 60px de largura.
 export const SPARKLINE_POINTS = 56;
 
-/** Topo da escala do sparkline persistido */
+// Topo da escala do sparkline persistido 
 export const SPARKLINE_SCALE = 1000;
 
 // A busca remota só sai depois que a digitação para, e a partir de duas letras:

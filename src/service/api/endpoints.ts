@@ -59,7 +59,7 @@ export const getCoinsMarkets = async ({
   return response.data.map(toCoin);
 };
 
-// A /search devolve id, nome e rank, mas nenhum preço: o que sai daqui são os ids
+// A /search devolve id, nome e rank, mas nenhum preço, o que sai daqui são os ids
 // para hidratar na /coins/markets. Moeda sem market_cap_rank não tem mercado listado
 // e voltaria de lá sem preço.
 export const searchCoinIds = async (query: string, signal?: AbortSignal): Promise<string[]> => {

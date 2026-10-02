@@ -1,3 +1,5 @@
+import { pad } from "@/utils/format";
+
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 
@@ -8,8 +10,6 @@ export const oldestTimestamp = (timestamps: (number | undefined)[]) =>
     if (!timestamp) return oldest;
     return oldest == null || timestamp < oldest ? timestamp : oldest;
   }, undefined);
-
-const pad = (value: number) => String(value).padStart(2, "0");
 
 const clock = (date: Date) => `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 

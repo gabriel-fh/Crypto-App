@@ -18,6 +18,7 @@ import { useCoinSearch } from "@/hooks/useCoinSearch";
 import { useMarketsList } from "@/hooks/useMarketsList";
 import { colors } from "@/theme/colors";
 import type { Coin } from "@/types/coin";
+import { idKeyExtractor } from "@/utils/list";
 
 cssInterop(BottomSheetTextInput, { className: "style" });
 
@@ -40,8 +41,6 @@ const SELECTED_SECTION: SectionRow = { id: "section-selected", label: "Moeda sel
 const REMAINING_SECTION: SectionRow = { id: "section-remaining", label: "Moedas restantes", spaced: true };
 
 const isSection = (row: Row): row is SectionRow => "label" in row;
-
-const keyExtractor = (row: Row) => row.id;
 
 const ItemSeparator = () => <View className="h-3" />;
 
@@ -191,7 +190,7 @@ const CoinPickerSheet = forwardRef<BottomSheetModal, CoinPickerSheetProps>(
             <BottomSheetFlatList
               ref={listRef}
               data={rows}
-              keyExtractor={keyExtractor}
+              keyExtractor={idKeyExtractor}
               renderItem={renderItem}
               ItemSeparatorComponent={ItemSeparator}
               contentContainerStyle={CONTENT_STYLE}

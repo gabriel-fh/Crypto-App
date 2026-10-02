@@ -80,7 +80,7 @@ export const collapseMarketsToFirstPage = (queryClient: QueryClient) => {
   const state = queryClient.getQueryState(coinsMarketsInfiniteQuery.queryKey);
   if (!state?.data || state.data.pages.length <= 1) return;
 
-  // O updatedAt original tem que ser preservado: sem ele o cache passa por recém-buscado
+  // O updatedAt original tem que ser preservado, poissem ele o cache passa por recém-buscado
   // e nem a revalidação de montagem nem a de volta do background dispara.
   queryClient.setQueryData(
     coinsMarketsInfiniteQuery.queryKey,

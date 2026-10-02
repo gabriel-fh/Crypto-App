@@ -2,7 +2,7 @@ import { useCallback, useRef } from "react";
 import { ActivityIndicator, RefreshControl, View } from "react-native";
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useRouter } from "expo-router";
-import Coincard, { coinKeyExtractor } from "@/components/ui/Coincard";
+import Coincard from "@/components/ui/Coincard";
 import ScreenHeader from "@/components/ui/ScreenHeader";
 import { QueryStateMessage } from "@/components/ui/StateMessage";
 import { MARKETS_STALE_TIME } from "@/constants/api";
@@ -14,6 +14,7 @@ import { useTopGainers } from "@/hooks/useTopGainers";
 import { colors } from "@/theme/colors";
 import { refreshControlTheme } from "@/theme/refreshControl";
 import type { Coin } from "@/types/coin";
+import { idKeyExtractor } from "@/utils/list";
 
 const contentContainerStyle = { paddingVertical: 16 };
 
@@ -58,7 +59,7 @@ export default function Index() {
         <FlashList
           ref={listRef}
           data={coins}
-          keyExtractor={coinKeyExtractor}
+          keyExtractor={idKeyExtractor}
           renderItem={renderItem}
           ItemSeparatorComponent={ItemSeparator}
           contentContainerStyle={contentContainerStyle}

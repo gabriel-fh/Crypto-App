@@ -9,6 +9,7 @@ import CoinPickerSheet from "@/components/ui/CoinPickerSheet";
 import ConverterDisplay from "@/components/ui/ConverterDisplay";
 import ConverterHeader from "@/components/ui/ConverterHeader";
 import { QueryStateMessage } from "@/components/ui/StateMessage";
+import { DEFAULT_COIN_ID, DEFAULT_COIN_SYMBOL } from "@/constants/coin";
 import { useAmountInput } from "@/hooks/useAmountInput";
 import { useCoinQuote } from "@/hooks/useCoinQuote";
 import { useGoBack } from "@/hooks/useGoBack";
@@ -19,9 +20,6 @@ import type { AlertDirection } from "@/types/alert";
 import type { Coin } from "@/types/coin";
 import { formatCryptoAmount } from "@/utils/format";
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
-
-const DEFAULT_COIN_ID = "bitcoin";
-const DEFAULT_SYMBOL = "BTC";
 
 export default function NewAlert() {
   const insets = useSafeAreaInsets();
@@ -70,7 +68,7 @@ export default function NewAlert() {
     [selectCoin],
   );
 
-  const symbol = coin?.symbol.toUpperCase() ?? DEFAULT_SYMBOL;
+  const symbol = coin?.symbol.toUpperCase() ?? DEFAULT_COIN_SYMBOL;
   const canCreate = coin != null && createdPrice != null && amount.value > 0;
 
   return (

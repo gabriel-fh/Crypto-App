@@ -14,8 +14,14 @@ const decimalFormatter = new Intl.NumberFormat(LOCALE, {
 
 export const formatCurrency = (value: number) => currencyFormatter.format(value);
 
+// O separador existe porque o decimal assinado fica ao lado do preço grande do
+// cabeçalho, onde o espaço depois do sinal respira; os outros entram no meio de
+// frase e andam colados.
+const withSign = (value: number, format: (value: number) => string, separator = "") =>
+  `${value >= 0 ? "+" : "-"}${separator}${format(Math.abs(value))}`;
+
 export const formatSignedDecimal = (value: number) =>
-  `${value >= 0 ? "+" : "-"} ${decimalFormatter.format(Math.abs(value))}`;
+  withSign(value, (absolute) => decimalFormatter.format(absolute), " ");
 
 export const formatPercent = (value: number) => `${decimalFormatter.format(value)}%`;
 
@@ -48,7 +54,7 @@ export const formatCompact = (value: number) =>
 
 export const formatCompactCurrency = (value: number) => toCompact(value, formatCurrency) ?? formatCurrency(value);
 
-const pad = (value: number) => String(value).padStart(2, "0");
+export const pad = (value: number) => String(value).padStart(2, "0");
 
 export const formatChartTick = (timestamp: number, days: ChartDays) => {
   const date = new Date(timestamp);
@@ -57,9 +63,9 @@ export const formatChartTick = (timestamp: number, days: ChartDays) => {
   return `${pad(date.getMonth() + 1)}/${String(date.getFullYear()).slice(-2)}`;
 };
 
-export const formatSignedCurrency = (value: number) => `${value >= 0 ? "+" : "-"}${formatCurrency(Math.abs(value))}`;
+export const formatSignedCurrency = (value: number) => withSign(value, formatCurrency);
 
-export const formatSignedPercent = (value: number) => `${value >= 0 ? "+" : "-"}${formatPercent(Math.abs(value))}`;
+export const formatSignedPercent = (value: number) => withSign(value, formatPercent);
 
 export const formatDayLabel = (timestamp: number | string) => {
   const date = new Date(timestamp);
