@@ -2,22 +2,22 @@ import { forwardRef, useCallback, useMemo, useRef, useState, type ReactElement }
 import { Text, TouchableOpacity, View, type ViewToken } from "react-native";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import {
-  BottomSheetBackdrop,
   BottomSheetFlatList,
   BottomSheetModal,
   BottomSheetTextInput,
-  type BottomSheetBackdropProps,
   type BottomSheetFlatListMethods,
 } from "@gorhom/bottom-sheet";
 import { cssInterop } from "nativewind";
 import LoadingState, { ListFooterLoader } from "@/components/ui/LoadingState";
 import ScrollToTopButton from "@/components/ui/ScrollToTopButton";
 import SearchInput from "@/components/ui/SearchInput";
+import SheetBackdrop from "@/components/ui/SheetBackdrop";
 import { NoCoinsFound, QueryStateMessage } from "@/components/ui/StateMessage";
 import { useBackHandler } from "@/hooks/useBackHandler";
 import { useCoinSearch } from "@/hooks/useCoinSearch";
 import { useMarketsList } from "@/hooks/useMarketsList";
 import { colors } from "@/theme/colors";
+import { sheetTheme } from "@/theme/sheet";
 import type { Coin } from "@/types/coin";
 import { idKeyExtractor } from "@/utils/list";
 
@@ -110,13 +110,6 @@ const CoinPickerSheet = forwardRef<BottomSheetModal, CoinPickerSheetProps>(
       setTerm("");
     }, []);
 
-    const renderBackdrop = useCallback(
-      (props: BottomSheetBackdropProps) => (
-        <BottomSheetBackdrop {...props} appearsOnIndex={0} disappearsOnIndex={-1} opacity={0.4} />
-      ),
-      [],
-    );
-
     const handleViewableItemsChanged = useCallback(({ viewableItems }: { viewableItems: ViewToken[] }) => {
       const firstVisible = viewableItems[0]?.index ?? 0;
       setCanScrollToTop(firstVisible >= SCROLL_TOP_AFTER_ITEMS);
@@ -140,9 +133,8 @@ const CoinPickerSheet = forwardRef<BottomSheetModal, CoinPickerSheetProps>(
         keyboardBehavior="interactive"
         keyboardBlurBehavior="restore"
         android_keyboardInputMode="adjustResize"
-        backdropComponent={renderBackdrop}
-        backgroundStyle={{ backgroundColor: colors.surface }}
-        handleIndicatorStyle={{ backgroundColor: colors.outline }}
+        backdropComponent={SheetBackdrop}
+        {...sheetTheme}
         onChange={handleChange}
         onDismiss={handleDismiss}
       >

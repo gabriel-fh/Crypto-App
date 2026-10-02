@@ -1,14 +1,11 @@
 import { useCallback, useRef } from "react";
 import { AccessibilityInfo, Text, TouchableOpacity, View } from "react-native";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
-import {
-  BottomSheetBackdrop,
-  BottomSheetModal,
-  BottomSheetView,
-  type BottomSheetBackdropProps,
-} from "@gorhom/bottom-sheet";
+import { BottomSheetModal, BottomSheetView } from "@gorhom/bottom-sheet";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import SheetBackdrop from "@/components/ui/SheetBackdrop";
 import { colors } from "@/theme/colors";
+import { sheetTheme } from "@/theme/sheet";
 import type { MarketSort } from "@/types/market";
 import { tabPressHaptic } from "@/utils/haptics";
 
@@ -48,13 +45,6 @@ const MarketSortControl = ({ value, onChange }: MarketSortControlProps) => {
     [onChange],
   );
 
-  const renderBackdrop = useCallback(
-    (props: BottomSheetBackdropProps) => (
-      <BottomSheetBackdrop {...props} appearsOnIndex={0} disappearsOnIndex={-1} opacity={0.4} />
-    ),
-    [],
-  );
-
   const isActive = value !== DEFAULT_SORT;
 
   return (
@@ -83,9 +73,8 @@ const MarketSortControl = ({ value, onChange }: MarketSortControlProps) => {
         ref={sheetRef}
         enableDynamicSizing
         enablePanDownToClose
-        backdropComponent={renderBackdrop}
-        backgroundStyle={{ backgroundColor: colors.surface }}
-        handleIndicatorStyle={{ backgroundColor: colors.outline }}
+        backdropComponent={SheetBackdrop}
+        {...sheetTheme}
       >
         <BottomSheetView style={{ paddingBottom: insets.bottom + 8 }}>
           <Text className="border-b border-outline px-4 pb-3 font-semibold text-lg text-ink" accessibilityRole="header">
