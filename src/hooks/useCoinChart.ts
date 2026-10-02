@@ -2,17 +2,17 @@ import { useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { CHART_RANGE_DAYS, CHART_RANGE_WINDOW_MS } from "@/constants/chart";
 import { coinChartByIdQuery } from "@/service/queries/coins.queries";
-import type { ChartPoint, ChartRange, MarketChartResponse } from "@/types/coin";
+import type { ChartPoint, ChartRange, ChartSeries } from "@/types/coin";
 import { resolveQueryState } from "@/utils/queryState";
 
-const toChartPoints = (chart: MarketChartResponse): ChartPoint[] =>
+const toChartPoints = (chart: ChartSeries): ChartPoint[] =>
   chart.prices.map(([timestamp, price]) => ({ timestamp, price }));
 
 export const useCoinChart = (id: string, range: ChartRange) => {
   const windowMs = CHART_RANGE_WINDOW_MS[range];
 
   const select = useCallback(
-    (chart: MarketChartResponse) => {
+    (chart: ChartSeries) => {
       const points = toChartPoints(chart);
       if (windowMs == null) return points;
 

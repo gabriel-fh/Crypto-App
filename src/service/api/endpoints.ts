@@ -1,6 +1,7 @@
 import { CURRENCY, MARKETS_PER_PAGE } from "@/constants/api";
 import type {
   ChartDays,
+  ChartSeries,
   Coin,
   CoinDetailsResponse,
   CoinMarketsResponse,
@@ -88,7 +89,9 @@ export const getCoinById = async (id: string, signal?: AbortSignal): Promise<Coi
   return data;
 };
 
-export const getCoinChartById = async (id: string, days: ChartDays, signal?: AbortSignal) => {
+// A resposta traz market_caps e total_volumes do mesmo tamanho de prices, e nada no app lê os
+// dois. Descartar aqui tira dois terços do que vai para o cache persistido de cada gráfico.
+export const getCoinChartById = async (id: string, days: ChartDays, signal?: AbortSignal): Promise<ChartSeries> => {
   const { data } = await api.get<MarketChartResponse>(`/coins/${id}/market_chart`, {
     params: {
       days,
@@ -96,7 +99,7 @@ export const getCoinChartById = async (id: string, days: ChartDays, signal?: Abo
     },
     signal,
   });
-  return data;
+  return { prices: data.prices };
 };
 
 export const getSimplePrices = async (ids: string[], signal?: AbortSignal): Promise<Record<string, number>> => {

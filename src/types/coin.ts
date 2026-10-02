@@ -81,6 +81,12 @@ export type MarketChartResponse = {
   total_volumes: [number, number][];
 };
 
+/**
+ * Série do gráfico já reduzida ao que as telas usam. As tuplas ficam no formato da API: como
+ * objeto {timestamp, price} o mesmo gráfico ocuparia 74% mais no cache persistido.
+ */
+export type ChartSeries = { prices: [number, number][] };
+
 /** Ponto do gráfico já normalizado. */
 export type ChartPoint = {
   timestamp: number;
