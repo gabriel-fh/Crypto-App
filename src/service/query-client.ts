@@ -42,7 +42,7 @@ export const queryClient = new QueryClient({
 });
 
 // Tempo fora que torna o dado na tela suspeito o bastante pra revalidar na volta,
-// independente do staleTime: é o caso em que o usuário não pode ficar vendo cache.
+// independente do staleTime, é o caso em que o usuário não pode ficar vendo cache.
 const RESUME_REFRESH_AFTER = 60_000;
 
 const collapseListeners = new Set<() => void>();
@@ -55,7 +55,7 @@ export const onMarketsCollapsed = (listener: () => void) => {
 };
 
 // Abrir o app do zero não passa pelo AppState, então quem decide é a idade do que
-// veio do disco: sem isso o cache restaurado ficaria na tela até vencer o staleTime.
+// veio do disco, sem isso o cache restaurado ficaria na tela até vencer o staleTime
 export const invalidateStaleRestored = () => {
   queryClient.invalidateQueries({
     predicate: (query) => Date.now() - query.state.dataUpdatedAt >= RESUME_REFRESH_AFTER,

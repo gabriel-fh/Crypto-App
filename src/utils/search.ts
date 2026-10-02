@@ -2,7 +2,25 @@ import type { Coin } from "@/types/coin";
 
 export const normalizeTerm = (value: string) => value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
-// Moeda com nome e símbolo já normalizados, para a busca só comparar strings prontas.
+// Teto do cache de chaves, o catálogo inteiro da API não cabe em memória sem motivo, e
+// recalcular depois de uma limpeza custa menos do que segurar tudo para sempre
+const MAX_SORT_KEYS = 5000;
+
+const sortKeys = new Map<string, string>();
+
+// A chave sai do nome, que não muda, então vale guardar, sem isso cada reordenação
+// vai mexer na lista toda
+export const nameSortKey = ({ id, name }: { id: string; name: string }) => {
+  const cached = sortKeys.get(id);
+  if (cached !== undefined) return cached;
+
+  if (sortKeys.size >= MAX_SORT_KEYS) sortKeys.clear();
+
+  const key = normalizeTerm(name);
+  sortKeys.set(id, key);
+  return key;
+};
+
 export type SearchableCoin = {
   coin: Coin;
   name: string;
@@ -32,7 +50,7 @@ const scoreCoin = ({ name, symbol }: SearchableCoin, term: string) => {
 
 const rankOf = (coin: Coin) => coin.market_cap_rank ?? Number.MAX_SAFE_INTEGER;
 
-// `term` já tem que vir normalizado.
+// term já tem que vir normalizado.
 export const rankCoins = (index: SearchableCoin[], term: string): Coin[] => {
   const matches = index.flatMap((entry) => {
     const score = scoreCoin(entry, term);

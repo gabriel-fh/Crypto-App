@@ -30,20 +30,26 @@ type MarketSortControlProps = {
 
 const MarketSortControl = ({ value, onChange }: MarketSortControlProps) => {
   const sheetRef = useRef<BottomSheetModal>(null);
+  const pendingSort = useRef<MarketSort | null>(null);
   const insets = useSafeAreaInsets();
 
   const open = useCallback(() => sheetRef.current?.present(), []);
 
   // A lista se reordena sem nada mudar na tela para quem usa leitor, daí o aviso.
-  const select = useCallback(
-    (sort: MarketSort) => {
-      tabPressHaptic();
-      onChange(sort);
-      sheetRef.current?.dismiss();
-      AccessibilityInfo.announceForAccessibility(`Lista ordenada por ${labelOf(sort).toLowerCase()}`);
-    },
-    [onChange],
-  );
+  const select = useCallback((sort: MarketSort) => {
+    tabPressHaptic();
+    pendingSort.current = sort;
+    sheetRef.current?.dismiss();
+    AccessibilityInfo.announceForAccessibility(`Lista ordenada por ${labelOf(sort).toLowerCase()}`);
+  }, []);
+
+  // Reordenar a lista inteira no mesmo tique do dismiss punha o trabalho dentro da animação de
+  // fechamento. Esperar o sheet sair deixa a reordenação acontecer com a tela parada.
+  const handleDismiss = useCallback(() => {
+    const sort = pendingSort.current;
+    pendingSort.current = null;
+    if (sort != null) onChange(sort);
+  }, [onChange]);
 
   const isActive = value !== DEFAULT_SORT;
 
@@ -75,6 +81,7 @@ const MarketSortControl = ({ value, onChange }: MarketSortControlProps) => {
         enablePanDownToClose
         backdropComponent={SheetBackdrop}
         {...sheetTheme}
+        onDismiss={handleDismiss}
       >
         <BottomSheetView style={{ paddingBottom: insets.bottom + 8 }}>
           <Text className="border-b border-outline px-4 pb-3 font-semibold text-lg text-ink" accessibilityRole="header">
