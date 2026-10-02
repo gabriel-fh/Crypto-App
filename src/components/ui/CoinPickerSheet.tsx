@@ -13,10 +13,10 @@ import { cssInterop } from "nativewind";
 import ScrollToTopButton from "@/components/ui/ScrollToTopButton";
 import SearchInput from "@/components/ui/SearchInput";
 import StateMessage, { QueryStateMessage } from "@/components/ui/StateMessage";
+import { useCoinSearch } from "@/hooks/useCoinSearch";
 import { useMarketsList } from "@/hooks/useMarketsList";
 import { colors } from "@/theme/colors";
 import type { Coin } from "@/types/coin";
-import { normalizeTerm, rankCoins } from "@/utils/search";
 
 cssInterop(BottomSheetTextInput, { className: "style" });
 
@@ -50,12 +50,9 @@ const CoinPickerSheet = forwardRef<BottomSheetModal, CoinPickerSheetProps>(
       [coins, excludeId],
     );
 
-    const listCoins = useMemo(
-      () => (searchable ? rankCoins(available, term) : available),
-      [searchable, available, term],
-    );
+    const { term: searchTerm, results: listCoins } = useCoinSearch(available, term, searchable);
 
-    const hasTerm = normalizeTerm(term).length > 0;
+    const hasTerm = searchTerm.length > 0;
 
     const attachModalRef = useCallback(
       (instance: BottomSheetModal | null) => {

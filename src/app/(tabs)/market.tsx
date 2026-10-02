@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, ActivityIndicator, BackHandler, View } from "react-native";
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useQuery } from "@tanstack/react-query";
@@ -12,6 +12,7 @@ import SearchInput from "@/components/ui/SearchInput";
 import StateMessage, { QueryStateMessage } from "@/components/ui/StateMessage";
 import { DATA_STALE_TIME, MARKETS_STALE_TIME, MIN_SEARCH_TERM_LENGTH, SEARCH_DEBOUNCE } from "@/constants/api";
 import { useAutoRefreshOnFocus } from "@/hooks/useAutoRefreshOnFocus";
+import { useCoinSearch } from "@/hooks/useCoinSearch";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useFavoriteCoins } from "@/hooks/useFavoriteCoins";
 import { useGlobalMarket } from "@/hooks/useGetGlobalMarket";
@@ -26,7 +27,6 @@ import { colors } from "@/theme/colors";
 import type { Coin } from "@/types/coin";
 import type { MarketSort, MarketTab } from "@/types/market";
 import { oldestTimestamp } from "@/utils/dataAge";
-import { normalizeTerm, rankCoins } from "@/utils/search";
 
 const contentContainerStyle = { paddingVertical: 16 };
 
@@ -55,12 +55,11 @@ export default function Market() {
   const { refresh: refreshCoins, isRefreshing: isRefreshingCoins } = isFavorites ? favorites : marketRefresh;
   const { loadMore, isFetchingMore } = market;
 
-  const localCoins = useMemo(() => (isSearching ? rankCoins(coins, term) : coins), [isSearching, coins, term]);
+  const { term: searchTerm, results: localCoins } = useCoinSearch(coins, term, isSearching);
 
   // Paginar com a lista reordenada injetaria moedas no meio do que já está na tela.
   const paginate = isSearching || sort !== "default" ? undefined : loadMore;
 
-  const searchTerm = normalizeTerm(term);
   const debouncedTerm = useDebouncedValue(searchTerm, SEARCH_DEBOUNCE);
   const hasTerm = searchTerm.length > 0;
   const noLocalMatch = isSearching && hasTerm && localCoins.length === 0;

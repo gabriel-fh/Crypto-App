@@ -23,7 +23,7 @@ const SearchInput = ({
   className = "bg-background px-4 pb-3 pt-4",
 }: SearchInputProps) => (
   <View className={`flex-row items-center gap-3 ${className}`}>
-    <View className="min-w-0 flex-1 flex-row items-center gap-2 rounded-xl border border-outline bg-surface px-3 py-1.5">
+    <View className="min-w-0 flex-1 flex-row items-center gap-2 rounded-xl border border-outline bg-surface px-3 py-4">
       <Feather
         name="search"
         size={16}
