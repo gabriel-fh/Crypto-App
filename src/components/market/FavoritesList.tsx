@@ -1,14 +1,14 @@
 import { useCallback, useMemo, useState } from "react";
 import { RefreshControl } from "react-native";
-import ReorderableList, { reorderItems, type ReorderableListReorderEvent } from "react-native-reorderable-list";
 import { Gesture } from "react-native-gesture-handler";
+import ReorderableList, { reorderItems, type ReorderableListReorderEvent } from "react-native-reorderable-list";
 import { scheduleOnRN } from "react-native-worklets";
 import DraggableCoincard from "@/components/market/DraggableCoincard";
 import { coinKeyExtractor } from "@/components/ui/Coincard";
-import { refreshControlTheme } from "@/theme/refreshControl";
 import { useReorderFavorites } from "@/store/favorites.store";
-import { dragEndHaptic } from "@/utils/haptics";
+import { refreshControlTheme } from "@/theme/refreshControl";
 import type { Coin } from "@/types/coin";
+import { dragEndHaptic } from "@/utils/haptics";
 
 const DRAG_LONG_PRESS_MS = 520;
 
@@ -39,7 +39,13 @@ const FavoritesList = ({ coins, onPressCoin, refresh, isRefreshing }: FavoritesL
   const onReorder = useCallback(
     ({ from, to }: ReorderableListReorderEvent) => {
       dragEndHaptic();
-      reorderFavorites(reorderItems(coins.map((coin) => coin.id), from, to));
+      reorderFavorites(
+        reorderItems(
+          coins.map((coin) => coin.id),
+          from,
+          to,
+        ),
+      );
     },
     [coins, reorderFavorites],
   );

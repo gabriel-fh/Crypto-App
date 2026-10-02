@@ -1,4 +1,4 @@
-import axios, { AxiosError } from "axios";
+import { create, isCancel, type AxiosError } from "axios";
 import { BASE_URL } from "@/constants/api";
 import { ApiError, ApiErrorKind } from "./errors";
 
@@ -8,7 +8,7 @@ if (__DEV__ && !API_KEY) {
   console.warn("[CoinGecko] EXPO_PUBLIC_CG_API_KEY não definida");
 }
 
-export const api = axios.create({
+export const api = create({
   baseURL: BASE_URL,
   timeout: 15000,
   headers: API_KEY ? { "x-cg-demo-api-key": API_KEY } : {},
@@ -24,7 +24,7 @@ function kindFromStatus(status: number): ApiErrorKind {
 api.interceptors.response.use(
   (response) => response,
   (error: AxiosError) => {
-    if (axios.isCancel(error)) return Promise.reject(error);
+    if (isCancel(error)) return Promise.reject(error);
 
     const status = error.response?.status;
 

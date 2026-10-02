@@ -1,37 +1,32 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AccessibilityInfo, ActivityIndicator, BackHandler, View } from "react-native";
-import Coincard, { coinKeyExtractor } from "@/components/ui/Coincard";
+import { FlashList, type FlashListRef } from "@shopify/flash-list";
+import { useQuery } from "@tanstack/react-query";
+import { useRouter } from "expo-router";
 import FavoritesList from "@/components/market/FavoritesList";
 import MarketHeader from "@/components/market/MarketHeader";
 import MarketSortControl from "@/components/market/MarketSortControl";
 import MarketTabs from "@/components/market/MarketTabs";
+import Coincard, { coinKeyExtractor } from "@/components/ui/Coincard";
 import SearchInput from "@/components/ui/SearchInput";
 import StateMessage, { QueryStateMessage } from "@/components/ui/StateMessage";
-import { colors } from "@/theme/colors";
-import { useFavoriteCoins } from "@/hooks/useFavoriteCoins";
-import { useMarketsList } from "@/hooks/useMarketsList";
-import { useDebouncedValue } from "@/hooks/useDebouncedValue";
-import { useIsOnline } from "@/hooks/useIsOnline";
-import { useGlobalMarket } from "@/hooks/useGetGlobalMarket";
-import { useReportDataAge } from "@/hooks/useReportDataAge";
-import { useMarketsRefresh } from "@/hooks/useMarketsRefresh";
+import { DATA_STALE_TIME, MARKETS_STALE_TIME, MIN_SEARCH_TERM_LENGTH, SEARCH_DEBOUNCE } from "@/constants/api";
 import { useAutoRefreshOnFocus } from "@/hooks/useAutoRefreshOnFocus";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import { useFavoriteCoins } from "@/hooks/useFavoriteCoins";
+import { useGlobalMarket } from "@/hooks/useGetGlobalMarket";
+import { useIsOnline } from "@/hooks/useIsOnline";
+import { useMarketsList } from "@/hooks/useMarketsList";
+import { useMarketsRefresh } from "@/hooks/useMarketsRefresh";
+import { useReportDataAge } from "@/hooks/useReportDataAge";
 import { useTabPressScrollToTop } from "@/hooks/useTabPressScrollToTop";
-import type { MarketSort, MarketTab } from "@/types/market";
-import type { Coin } from "@/types/coin";
-import { FlashList, type FlashListRef } from "@shopify/flash-list";
-import { useRouter } from "expo-router";
-import { useQuery } from "@tanstack/react-query";
-import { onMarketsCollapsed } from "@/service/query-client";
 import { coinSearchQuery } from "@/service/queries/coins.queries";
+import { onMarketsCollapsed } from "@/service/query-client";
+import { colors } from "@/theme/colors";
+import type { Coin } from "@/types/coin";
+import type { MarketSort, MarketTab } from "@/types/market";
 import { oldestTimestamp } from "@/utils/dataAge";
 import { normalizeTerm, rankCoins } from "@/utils/search";
-import {
-  DATA_STALE_TIME,
-  MARKETS_STALE_TIME,
-  MIN_SEARCH_TERM_LENGTH,
-  SEARCH_DEBOUNCE,
-} from "@/constants/api";
 
 const contentContainerStyle = { paddingVertical: 16 };
 
@@ -54,11 +49,7 @@ export default function Market() {
   const marketRefresh = useMarketsRefresh();
   const favorites = useFavoriteCoins();
 
-  const {
-    refetch: refreshGlobal,
-    isRefreshing: isRefreshingGlobal,
-    updatedAt: globalUpdatedAt,
-  } = useGlobalMarket();
+  const { refetch: refreshGlobal, isRefreshing: isRefreshingGlobal, updatedAt: globalUpdatedAt } = useGlobalMarket();
 
   const { coins, state } = isFavorites ? favorites : market;
   const { refresh: refreshCoins, isRefreshing: isRefreshingCoins } = isFavorites ? favorites : marketRefresh;
@@ -153,7 +144,9 @@ export default function Market() {
     const timer = setTimeout(() => {
       const count = listCoins.length;
       AccessibilityInfo.announceForAccessibility(
-        count === 0 ? "Nenhuma moeda encontrada" : `${count} ${count === 1 ? "moeda encontrada" : "moedas encontradas"}`,
+        count === 0
+          ? "Nenhuma moeda encontrada"
+          : `${count} ${count === 1 ? "moeda encontrada" : "moedas encontradas"}`,
       );
     }, 600);
 
@@ -233,7 +226,11 @@ export default function Market() {
           refreshing={isRefreshing}
           ListFooterComponent={
             isFetchingMore && !isSearching ? (
-              <ActivityIndicator style={{ marginVertical: 16 }} accessible accessibilityLabel="Carregando mais moedas" />
+              <ActivityIndicator
+                style={{ marginVertical: 16 }}
+                accessible
+                accessibilityLabel="Carregando mais moedas"
+              />
             ) : null
           }
         />

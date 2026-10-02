@@ -1,5 +1,5 @@
-import Feather from "@expo/vector-icons/Feather";
 import { Text, TouchableOpacity, View } from "react-native";
+import Feather from "@expo/vector-icons/Feather";
 import { colors } from "@/theme/colors";
 import type { QueryState } from "@/utils/queryState";
 
@@ -65,7 +65,5 @@ const StateMessage = ({ icon, title, description, actionLabel, onAction }: State
     ) : null}
   </View>
 );
-
-
 
 export default StateMessage;

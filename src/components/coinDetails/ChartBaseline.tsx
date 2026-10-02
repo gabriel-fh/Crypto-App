@@ -1,7 +1,7 @@
+import { Group, Line, vec, type SkFont } from "@shopify/react-native-skia";
 import { getXAxisLabelLeft } from "@/components/coinDetails/chartXAxisLabelRenderer";
 import { colors } from "@/theme/colors";
 import { measureTextWidth } from "@/utils/skia";
-import { Group, Line, vec, type SkFont } from "@shopify/react-native-skia";
 import type { ChartBounds, Scale } from "victory-native";
 
 export const BASELINE_TICK_LENGTH = 6;

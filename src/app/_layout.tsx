@@ -1,8 +1,5 @@
 import { useEffect } from "react";
-import { Stack } from "expo-router";
-import * as SplashScreen from "expo-splash-screen";
-import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
-import { useIsRestoring } from "@tanstack/react-query";
+import { StatusBar, View } from "react-native";
 import {
   useFonts,
   Montserrat_400Regular,
@@ -10,19 +7,22 @@ import {
   Montserrat_600SemiBold,
   Montserrat_700Bold,
 } from "@expo-google-fonts/montserrat";
-import { invalidateStaleRestored, queryClient } from "@/service/query-client";
-import { collapseMarketsToFirstPage } from "@/service/queries/coins.queries";
-import { queryPersistOptions } from "@/service/query-persister";
-import { colors } from "@/theme/colors";
-import { StatusBar, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
+import { useIsRestoring } from "@tanstack/react-query";
+import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
+import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import OfflineBanner from "@/components/ui/OfflineBanner";
 import RouteErrorFallback from "@/components/ui/RouteErrorFallback";
 import Toast from "@/components/ui/Toast";
 import { useAlertsWatcher } from "@/hooks/useAlertsWatcher";
 import { useIsOnline } from "@/hooks/useIsOnline";
+import { collapseMarketsToFirstPage } from "@/service/queries/coins.queries";
+import { invalidateStaleRestored, queryClient } from "@/service/query-client";
+import { queryPersistOptions } from "@/service/query-persister";
+import { colors } from "@/theme/colors";
 import type { ErrorBoundaryProps } from "expo-router";
 import "@/global.css";
 
@@ -60,7 +60,10 @@ const RootNavigator = () => {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <BottomSheetModalProvider>
-        <View className="flex-1" style={{ paddingTop: insets.top, backgroundColor: isOnline ? colors.background : colors["brand-dark"] }}>
+        <View
+          className="flex-1"
+          style={{ paddingTop: insets.top, backgroundColor: isOnline ? colors.background : colors["brand-dark"] }}
+        >
           <StatusBar barStyle={isOnline ? "dark-content" : "light-content"} />
           <OfflineBanner />
           <Stack
@@ -78,7 +81,7 @@ const RootNavigator = () => {
       </BottomSheetModalProvider>
     </GestureHandlerRootView>
   );
-}
+};
 
 export default function RootLayout() {
   return (
@@ -102,4 +105,3 @@ export default function RootLayout() {
     </PersistQueryClientProvider>
   );
 }
-

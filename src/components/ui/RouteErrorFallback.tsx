@@ -1,12 +1,11 @@
-import type { ErrorBoundaryProps } from "expo-router";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import StateMessage from "@/components/ui/StateMessage";
+import type { ErrorBoundaryProps } from "expo-router";
 
 type RouteErrorFallbackProps = ErrorBoundaryProps & {
   applyTopInset?: boolean;
 };
-
 
 const RouteErrorFallback = ({ error, retry, applyTopInset = false }: RouteErrorFallbackProps) => {
   const insets = useSafeAreaInsets();

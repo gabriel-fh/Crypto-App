@@ -1,9 +1,9 @@
+import { useCallback } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { CHART_RANGE_DAYS, CHART_RANGE_WINDOW_MS } from "@/constants/chart";
 import { coinChartByIdQuery } from "@/service/queries/coins.queries";
 import type { ChartPoint, ChartRange, MarketChartResponse } from "@/types/coin";
 import { resolveQueryState } from "@/utils/queryState";
-import { useQuery } from "@tanstack/react-query";
-import { useCallback } from "react";
 
 const toChartPoints = (chart: MarketChartResponse): ChartPoint[] =>
   chart.prices.map(([timestamp, price]) => ({ timestamp, price }));

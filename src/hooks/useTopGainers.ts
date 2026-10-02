@@ -1,6 +1,6 @@
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { coinsMarketsInfiniteQuery } from "@/service/queries/coins.queries";
 import { resolveQueryState } from "@/utils/queryState";
-import { useInfiniteQuery } from "@tanstack/react-query";
 
 export function useTopGainers() {
   const { data, isPaused, isError, error, dataUpdatedAt } = useInfiniteQuery({

@@ -1,5 +1,5 @@
-import { useNavigation } from "expo-router";
 import { useEffect, type RefObject } from "react";
+import { useNavigation } from "expo-router";
 
 type ScrollableRef = {
   scrollToOffset?: (params: { offset: number; animated?: boolean }) => void;

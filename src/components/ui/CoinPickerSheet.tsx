@@ -15,8 +15,8 @@ import SearchInput from "@/components/ui/SearchInput";
 import StateMessage, { QueryStateMessage } from "@/components/ui/StateMessage";
 import { useMarketsList } from "@/hooks/useMarketsList";
 import { colors } from "@/theme/colors";
-import { normalizeTerm, rankCoins } from "@/utils/search";
 import type { Coin } from "@/types/coin";
+import { normalizeTerm, rankCoins } from "@/utils/search";
 
 cssInterop(BottomSheetTextInput, { className: "style" });
 

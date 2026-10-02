@@ -35,7 +35,7 @@ const COMPACT_UNITS = [
   { value: 1e6, singular: "milhão", plural: "milhões" },
 ];
 
-// Escreve valores grandes por extenso: `formatCompact(20_090_000)` → "20,09 milhões". 
+// Escreve valores grandes por extenso: `formatCompact(20_090_000)` → "20,09 milhões".
 const toCompact = (value: number, formatNumber: (value: number) => string) => {
   const unit = COMPACT_UNITS.find(({ value: unitValue }) => Math.abs(value) >= unitValue);
   if (!unit) return null;
@@ -57,11 +57,9 @@ export const formatChartTick = (timestamp: number, days: ChartDays) => {
   return `${pad(date.getMonth() + 1)}/${String(date.getFullYear()).slice(-2)}`;
 };
 
-export const formatSignedCurrency = (value: number) =>
-  `${value >= 0 ? "+" : "-"}${formatCurrency(Math.abs(value))}`;
+export const formatSignedCurrency = (value: number) => `${value >= 0 ? "+" : "-"}${formatCurrency(Math.abs(value))}`;
 
-export const formatSignedPercent = (value: number) =>
-  `${value >= 0 ? "+" : "-"}${formatPercent(Math.abs(value))}`;
+export const formatSignedPercent = (value: number) => `${value >= 0 ? "+" : "-"}${formatPercent(Math.abs(value))}`;
 
 export const formatDayLabel = (timestamp: number | string) => {
   const date = new Date(timestamp);

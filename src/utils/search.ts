@@ -1,11 +1,6 @@
 import type { Coin } from "@/types/coin";
 
-export const normalizeTerm = (value: string) =>
-  value
-    .trim()
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "");
+export const normalizeTerm = (value: string) => value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
 // Símbolo exato, depois quem começa com o termo, depois quem apenas o contém.
 // Sem essa ordem, "bit" devolveria Bitcoin atrás de qualquer moeda com "bit" no meio do nome.

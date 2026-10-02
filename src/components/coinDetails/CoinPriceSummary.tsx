@@ -1,6 +1,6 @@
-import { formatCurrency, formatPercent, formatSignedDecimal } from "@/utils/format";
-import { colors } from "@/theme/colors";
 import { ActivityIndicator, Text, View } from "react-native";
+import { colors } from "@/theme/colors";
+import { formatCurrency, formatPercent, formatSignedDecimal } from "@/utils/format";
 
 type CoinPriceSummaryProps = {
   price?: number;
@@ -20,7 +20,7 @@ const CoinPriceSummary = ({ price, change, changePercentage, isChangeLoading = f
     .join(" ");
 
   return (
-    <View className="flex-row flex-wrap items-baseline gap-x-2 pb-3 pt-1 px-4">
+    <View className="flex-row flex-wrap items-baseline gap-x-2 px-4 pb-3 pt-1">
       {price != null ? (
         <Text
           className="shrink font-bold text-[25px] text-ink"
@@ -40,12 +40,14 @@ const CoinPriceSummary = ({ price, change, changePercentage, isChangeLoading = f
           className="self-center"
           accessibilityLabel="Carregando variação do período"
         />
-      ) : (change != null || changePercentage != null) && (
-        <Text className={`font-medium text-base ${isUp ? "text-up" : "text-down"}`} accessibilityLabel={changeLabel}>
-          {change != null && formatSignedDecimal(change)}
-          {change != null && changePercentage != null && " "}
-          {changePercentage != null && `(${formatPercent(changePercentage)})`}
-        </Text>
+      ) : (
+        (change != null || changePercentage != null) && (
+          <Text className={`font-medium text-base ${isUp ? "text-up" : "text-down"}`} accessibilityLabel={changeLabel}>
+            {change != null && formatSignedDecimal(change)}
+            {change != null && changePercentage != null && " "}
+            {changePercentage != null && `(${formatPercent(changePercentage)})`}
+          </Text>
+        )
       )}
     </View>
   );

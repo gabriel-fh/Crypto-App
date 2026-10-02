@@ -1,5 +1,5 @@
-import Feather from "@expo/vector-icons/Feather";
 import { Text, TouchableOpacity, View } from "react-native";
+import Feather from "@expo/vector-icons/Feather";
 import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import StateMessage from "@/components/ui/StateMessage";
 import { colors } from "@/theme/colors";

@@ -1,6 +1,6 @@
-import type { ChartDays } from "@/types/coin";
 import { infiniteQueryOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
 import { DATA_STALE_TIME, MARKETS_PER_PAGE, MARKETS_STALE_TIME } from "@/constants/api";
+import type { ChartDays } from "@/types/coin";
 import {
   getCoinById,
   getCoinChartById,

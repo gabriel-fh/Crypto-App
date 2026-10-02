@@ -1,6 +1,6 @@
+import { Text, View } from "react-native";
 import { Image } from "expo-image";
 import { cssInterop } from "nativewind";
-import { Text, View } from "react-native";
 import { formatCurrency } from "@/utils/format";
 
 cssInterop(Image, { className: "style" });

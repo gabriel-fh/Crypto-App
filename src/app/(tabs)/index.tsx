@@ -1,17 +1,17 @@
-import Coincard, { coinKeyExtractor } from "@/components/ui/Coincard";
-import ScreenHeader from "@/components/ui/ScreenHeader";
-import { QueryStateMessage } from "@/components/ui/StateMessage";
-import { useTabPressScrollToTop } from "@/hooks/useTabPressScrollToTop";
-import { useMarketsRefresh } from "@/hooks/useMarketsRefresh";
-import { useAutoRefreshOnFocus } from "@/hooks/useAutoRefreshOnFocus";
-import { useTopGainers } from "@/hooks/useTopGainers";
-import { useReportDataAge } from "@/hooks/useReportDataAge";
-import { colors } from "@/theme/colors";
-import { refreshControlTheme } from "@/theme/refreshControl";
 import { useCallback, useRef } from "react";
 import { ActivityIndicator, FlatList, RefreshControl, View } from "react-native";
 import { useRouter } from "expo-router";
+import Coincard, { coinKeyExtractor } from "@/components/ui/Coincard";
+import ScreenHeader from "@/components/ui/ScreenHeader";
+import { QueryStateMessage } from "@/components/ui/StateMessage";
 import { MARKETS_STALE_TIME } from "@/constants/api";
+import { useAutoRefreshOnFocus } from "@/hooks/useAutoRefreshOnFocus";
+import { useMarketsRefresh } from "@/hooks/useMarketsRefresh";
+import { useReportDataAge } from "@/hooks/useReportDataAge";
+import { useTabPressScrollToTop } from "@/hooks/useTabPressScrollToTop";
+import { useTopGainers } from "@/hooks/useTopGainers";
+import { colors } from "@/theme/colors";
+import { refreshControlTheme } from "@/theme/refreshControl";
 import type { Coin } from "@/types/coin";
 
 export default function Index() {
@@ -31,12 +31,7 @@ export default function Index() {
   );
 
   const renderItem = useCallback(
-    ({ item }: { item: Coin }) => (
-      <Coincard
-        coin={item}
-        onPress={onPressCoin}
-      />
-    ),
+    ({ item }: { item: Coin }) => <Coincard coin={item} onPress={onPressCoin} />,
     [onPressCoin],
   );
 

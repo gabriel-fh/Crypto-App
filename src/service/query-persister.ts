@@ -1,6 +1,6 @@
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
-import type { PersistQueryClientProviderProps } from "@tanstack/react-query-persist-client";
 import { cacheQueryStorage, StorageKeys, STORAGE_SCHEMA_VERSION } from "./storage";
+import type { PersistQueryClientProviderProps } from "@tanstack/react-query-persist-client";
 
 const queryPersister = createAsyncStoragePersister({
   storage: cacheQueryStorage,

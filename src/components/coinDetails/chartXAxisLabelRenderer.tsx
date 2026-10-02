@@ -1,6 +1,6 @@
+import { Text as SkiaText, type SkFont } from "@shopify/react-native-skia";
 import { clamp } from "@/utils/math";
 import { measureTextWidth } from "@/utils/skia";
-import { Text as SkiaText, type SkFont } from "@shopify/react-native-skia";
 import type { AxisLabelRenderer, ChartBounds } from "victory-native";
 
 const LABEL_EDGE_INSET = 8;

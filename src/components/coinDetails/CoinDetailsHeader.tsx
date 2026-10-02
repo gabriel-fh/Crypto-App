@@ -1,9 +1,9 @@
+import { Pressable, Text, TouchableOpacity, View } from "react-native";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
-import { colors } from "@/theme/colors";
-import { useGoBack } from "@/hooks/useGoBack";
 import { Image } from "expo-image";
 import { cssInterop } from "nativewind";
-import { Pressable, Text, TouchableOpacity, View } from "react-native";
+import { useGoBack } from "@/hooks/useGoBack";
+import { colors } from "@/theme/colors";
 
 cssInterop(Image, { className: "style" });
 
@@ -31,7 +31,7 @@ const CoinDetailsHeader = ({
   const canCompare = onComparePress != null;
 
   return (
-    <View className="flex-row items-center gap-2.5 bg-background pb-2 pt-4 px-2">
+    <View className="flex-row items-center gap-2.5 bg-background px-2 pb-2 pt-4">
       <TouchableOpacity
         onPress={goBack}
         activeOpacity={0.7}
@@ -113,7 +113,9 @@ const CoinDetailsHeader = ({
             disabled={!canCompare}
             accessibilityRole="button"
             accessibilityLabel="Comparar"
-            accessibilityHint={canCompare ? "Compara esta moeda com outra" : "Disponível assim que as cotações carregarem"}
+            accessibilityHint={
+              canCompare ? "Compara esta moeda com outra" : "Disponível assim que as cotações carregarem"
+            }
             accessibilityState={{ disabled: !canCompare }}
             className={`shrink-0 flex-row items-center gap-1.5 rounded-full px-3 py-1.5 ${
               canCompare ? "bg-primary-subtle active:opacity-70" : "bg-outline"

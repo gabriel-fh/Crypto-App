@@ -9,8 +9,8 @@ import {
 } from "@gorhom/bottom-sheet";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "@/theme/colors";
-import { tabPressHaptic } from "@/utils/haptics";
 import type { MarketSort } from "@/types/market";
+import { tabPressHaptic } from "@/utils/haptics";
 
 const SORT_OPTIONS: { key: MarketSort; label: string }[] = [
   { key: "default", label: "Padrão" },
@@ -66,7 +66,7 @@ const MarketSortControl = ({ value, onChange }: MarketSortControlProps) => {
         accessibilityRole="button"
         accessibilityLabel={`Ordenar por: ${labelOf(value)}`}
         accessibilityHint="Abre as opções de ordenação"
-        className="pb-1.5 relative"
+        className="relative pb-1.5"
       >
         <MaterialCommunityIcons
           name="filter-variant"
@@ -75,9 +75,7 @@ const MarketSortControl = ({ value, onChange }: MarketSortControlProps) => {
         />
 
         {isActive && (
-          <View
-            className="absolute right-0 top-0 h-3 w-3 rounded-full border-2 border-background bg-primary"
-          />
+          <View className="absolute right-0 top-0 h-3 w-3 rounded-full border-2 border-background bg-primary" />
         )}
       </TouchableOpacity>
 

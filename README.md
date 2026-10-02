@@ -51,23 +51,23 @@ As pastas `android/` e `ios/` são geradas pelo Expo (Continuous Native Generati
 
 Tudo listado abaixo está integrado ao código.
 
-| Camada | Escolha | Status | Motivo |
-| --- | --- | --- | --- |
-| Framework | Expo (React Native) | Em uso | Requisito do teste |
-| Linguagem | TypeScript | Em uso | Tipagem das respostas da API e segurança em refatoração |
-| Navegação | Expo Router | Em uso | Rotas por arquivo, rotas dinâmicas e modais com pouca configuração |
-| Estilo | NativeWind | Em uso | Iteração rápida sobre o design, com tokens centralizados |
-| Conexão com a API | Axios | Em uso | Cliente HTTP com suporte a interceptors e cancelamento de requisições |
-| Dados remotos | TanStack Query | Em uso | Cache, paginação infinita e estado de rede numa camada só |
-| Listas | FlashList | Em uso | Performance em listas longas com paginação infinita |
-| Gráficos | Victory Native (Skia) | Em uso | Renderização do gráfico na GPU |
-| Animações | Reanimated | Em uso | Animações na UI thread |
-| Verificação de rede | NetInfo | Em uso | Alimenta o `onlineManager` do Query, que pausa e retoma as requisições conforme a rede |
-| Estado local | Zustand | Em uso | Stores de favoritos e alertas, com leitura seletiva para evitar re-render em listas |
-| Persistência | MMKV | Em uso | Leitura síncrona e rápida. Ver [Persistência](#persistência) |
-| Cache offline | TanStack Query Persist Client | Em uso | Grava o cache do TanStack Query no MMKV e o restaura ao abrir o app |
-| Reordenação | React Native Reorderable List | Em uso | Drag-to-reorder dos favoritos, sobre Reanimated e Gesture Handler |
-| Bottom sheet | @gorhom/bottom-sheet | Em uso | Seletor de moedas do conversor e do novo alerta, e opções de ordenação do Mercado |
+| Camada              | Escolha                       | Status | Motivo                                                                                 |
+| ------------------- | ----------------------------- | ------ | -------------------------------------------------------------------------------------- |
+| Framework           | Expo (React Native)           | Em uso | Requisito do teste                                                                     |
+| Linguagem           | TypeScript                    | Em uso | Tipagem das respostas da API e segurança em refatoração                                |
+| Navegação           | Expo Router                   | Em uso | Rotas por arquivo, rotas dinâmicas e modais com pouca configuração                     |
+| Estilo              | NativeWind                    | Em uso | Iteração rápida sobre o design, com tokens centralizados                               |
+| Conexão com a API   | Axios                         | Em uso | Cliente HTTP com suporte a interceptors e cancelamento de requisições                  |
+| Dados remotos       | TanStack Query                | Em uso | Cache, paginação infinita e estado de rede numa camada só                              |
+| Listas              | FlashList                     | Em uso | Performance em listas longas com paginação infinita                                    |
+| Gráficos            | Victory Native (Skia)         | Em uso | Renderização do gráfico na GPU                                                         |
+| Animações           | Reanimated                    | Em uso | Animações na UI thread                                                                 |
+| Verificação de rede | NetInfo                       | Em uso | Alimenta o `onlineManager` do Query, que pausa e retoma as requisições conforme a rede |
+| Estado local        | Zustand                       | Em uso | Stores de favoritos e alertas, com leitura seletiva para evitar re-render em listas    |
+| Persistência        | MMKV                          | Em uso | Leitura síncrona e rápida. Ver [Persistência](#persistência)                           |
+| Cache offline       | TanStack Query Persist Client | Em uso | Grava o cache do TanStack Query no MMKV e o restaura ao abrir o app                    |
+| Reordenação         | React Native Reorderable List | Em uso | Drag-to-reorder dos favoritos, sobre Reanimated e Gesture Handler                      |
+| Bottom sheet        | @gorhom/bottom-sheet          | Em uso | Seletor de moedas do conversor e do novo alerta, e opções de ordenação do Mercado      |
 
 ---
 
@@ -153,7 +153,7 @@ O acesso ao MMKV é centralizado num módulo síncrono e fino em `src/service/st
 
 O armazenamento local é usado em dois contextos, com responsabilidades separadas:
 
-- **Cache da API** — em uso. O cache do TanStack Query é gravado inteiro no MMKV pelo `PersistQueryClientProvider`, com o `createAsyncStoragePersister`, e restaurado na abertura do app, o que o mantém navegável sem conexão. O persister é "async" porque *aceita* storage assíncrono, não porque exige: as tipagens são `MaybePromise`, e o adaptador do MMKV continua síncrono.
+- **Cache da API** — em uso. O cache do TanStack Query é gravado inteiro no MMKV pelo `PersistQueryClientProvider`, com o `createAsyncStoragePersister`, e restaurado na abertura do app, o que o mantém navegável sem conexão. O persister é "async" porque _aceita_ storage assíncrono, não porque exige: as tipagens são `MaybePromise`, e o adaptador do MMKV continua síncrono.
 - **Dados do usuário** (favoritos e alertas) — em uso. Stores Zustand com o middleware `persist`, usando o adaptador do módulo de storage. Aqui o armazenamento local é a fonte da verdade, e não um cache, e cada store é versionada para que uma mudança na forma do dado seja migrada em vez de restaurada torta.
 
 No cache persistido, a splash fica presa até a restauração terminar (`useIsRestoring`), senão o primeiro render sairia vazio e o conteúdo apareceria no frame seguinte. O cache é versionado com `buster`, para que mudar a forma dos dados invalide o disco em vez de restaurar um formato antigo. E o sparkline é normalizado antes de entrar no cache: o card desenha apenas a forma da linha, então guardar os 168 preços de cada moeda inflaria o cache sem proveito para a UI.
@@ -174,35 +174,35 @@ O design usa Montserrat como fonte principal e Circular Std em alguns elementos.
 
 ## Histórico de decisões
 
-| Data | Decisão | Motivo |
-| --- | --- | --- |
-| 22/09/2026 | Versão inicial deste documento | Plano definido antes do início do desenvolvimento |
-| 24/09/2026 | Persistência planejada direto no MMKV, sem a etapa com AsyncStorage | O Victory Native (Skia) já exige development build, então o Expo Go deixou de ser uma opção |
-| 24/09/2026 | Abstração assíncrona de storage descartada | O MMKV é síncrono, e a abstração só existia para viabilizar a migração |
-| 24/09/2026 | Acesso ao MMKV centralizado num módulo síncrono, e não num hook | Zustand e TanStack Query consomem o storage fora do React, onde hooks não podem ser chamados |
-| 24/09/2026 | React Native Reorderable List escolhida para o drag-to-reorder | Mantida ativamente e roda sobre Reanimated e Gesture Handler, que já estão no projeto |
-| 25/09/2026 | Cache do Query persistido inteiro na abertura, e não query a query | Restaurar no boot entrega dados já no primeiro render; o persister por query é `experimental_` e restaura sob demanda, com loading em cada tela |
-| 25/09/2026 | `createAsyncStoragePersister` em vez do `createSyncStoragePersister` | O persister síncrono está deprecado, e o assíncrono aceita storage síncrono — o adaptador do MMKV entra sem mudança |
-| 26/09/2026 | Só a forma do sparkline vai para o cache | O card desenha a linha, não os preços: guardar 168 valores por moeda inflaria o cache sem proveito |
-| 27/09/2026 | Estados de tela resolvidos num lugar só, com `isPaused` como sinal | `networkMode: "online"` deixa a query pausada offline: `isError && !data` nunca dispara e as telas renderizavam em branco |
-| 27/09/2026 | `ErrorBoundary` de rota para crash de render, não para erro de requisição | Um boundary substitui a tela; erro de requisição precisa manter o cache visível, que é o oposto |
-| 27/09/2026 | Refresh do Mercado descarta as páginas e refaz só a primeira | Atualizar N páginas seriam N requisições, o caminho mais curto para o rate limit |
-| 27/09/2026 | `rate-limit` deixou de ser retentado e ganhou mensagem própria | A cota é por minuto e o backoff para em 10s: insistir não recupera nada e consome a cota seguinte |
-| 27/09/2026 | Favoritos buscados por id, e não filtrados da lista de mercado | Filtrar só encontrava o que já estava paginado: um favorito fora das páginas abertas desaparecia da aba |
-| 28/09/2026 | Conversor e novo alerta compartilham cabeçalho, visor e teclado | São o mesmo gesto — escolher moeda e digitar valor — com destinos diferentes |
-| 28/09/2026 | Teclado numérico próprio, e não o do sistema | O visor formata o valor a cada dígito, sem campo de texto para o sistema editar |
-| 28/09/2026 | Banner de offline passou a mostrar a idade do dado | "Sem internet" não diz se o que está na tela é de agora ou de anteontem |
-| 29/09/2026 | Alerta por variação de preço, e não por preço-alvo | Acompanha o que o usuário quer saber ("subiu R$ 500") sem ele precisar consultar a cotação antes |
-| 29/09/2026 | Store de alertas versionada, com migração que descarta os antigos | O mesmo campo passou a significar variação em vez de preço-alvo: reinterpretar dispararia alertas errados |
-| 29/09/2026 | Disparo avisa por toast, não por notificação do sistema | Sem servidor não há como avisar com o app fechado, e o observador só roda com o app aberto |
-| 29/09/2026 | Toasts empilham até três, com fila para o excedente | Uma rajada de disparos cobriria a tela; um aviso só, resumido, esconderia os demais |
-| 29/09/2026 | Revalidação ao entrar na tela com cache vencido, e `refetchOnWindowFocus` desligado | O critério é o tempo fora, não o foco: voltar do background num piscar de olhos não justifica refazer tudo |
-| 30/09/2026 | Janelas de cache separadas por custo da requisição | A lista de 250 atende Home e Mercado: com janela única, alternar as abas refazia a chamada mais cara do app |
-| 30/09/2026 | Busca como modo da tela de Mercado, e não rota própria | A tab bar segue marcando o Mercado, como no design; uma rota em `(tabs)` tiraria o destaque da aba |
-| 30/09/2026 | Resultado da busca por relevância, e não pela ordem da lista | Pela ordem de capitalização, "bit" devolvia o Bitcoin atrás de qualquer moeda com "bit" no meio do nome |
-| 30/09/2026 | `/search` só quando o filtro local não acha nada | A busca local é imediata e não gasta cota; a remota existe para a moeda fora das páginas carregadas |
-| 30/09/2026 | Ordenação explícita desliga a paginação | A página seguinte injetaria moedas no meio da lista ordenada, com o conteúdo pulando sob o dedo |
-| 30/09/2026 | Ordenação e aba ativa não persistidas | São recorte de leitura; um critério restaurado abriria o app com a paginação desligada sem motivo visível |
+| Data       | Decisão                                                                             | Motivo                                                                                                                                          |
+| ---------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 22/09/2026 | Versão inicial deste documento                                                      | Plano definido antes do início do desenvolvimento                                                                                               |
+| 24/09/2026 | Persistência planejada direto no MMKV, sem a etapa com AsyncStorage                 | O Victory Native (Skia) já exige development build, então o Expo Go deixou de ser uma opção                                                     |
+| 24/09/2026 | Abstração assíncrona de storage descartada                                          | O MMKV é síncrono, e a abstração só existia para viabilizar a migração                                                                          |
+| 24/09/2026 | Acesso ao MMKV centralizado num módulo síncrono, e não num hook                     | Zustand e TanStack Query consomem o storage fora do React, onde hooks não podem ser chamados                                                    |
+| 24/09/2026 | React Native Reorderable List escolhida para o drag-to-reorder                      | Mantida ativamente e roda sobre Reanimated e Gesture Handler, que já estão no projeto                                                           |
+| 25/09/2026 | Cache do Query persistido inteiro na abertura, e não query a query                  | Restaurar no boot entrega dados já no primeiro render; o persister por query é `experimental_` e restaura sob demanda, com loading em cada tela |
+| 25/09/2026 | `createAsyncStoragePersister` em vez do `createSyncStoragePersister`                | O persister síncrono está deprecado, e o assíncrono aceita storage síncrono — o adaptador do MMKV entra sem mudança                             |
+| 26/09/2026 | Só a forma do sparkline vai para o cache                                            | O card desenha a linha, não os preços: guardar 168 valores por moeda inflaria o cache sem proveito                                              |
+| 27/09/2026 | Estados de tela resolvidos num lugar só, com `isPaused` como sinal                  | `networkMode: "online"` deixa a query pausada offline: `isError && !data` nunca dispara e as telas renderizavam em branco                       |
+| 27/09/2026 | `ErrorBoundary` de rota para crash de render, não para erro de requisição           | Um boundary substitui a tela; erro de requisição precisa manter o cache visível, que é o oposto                                                 |
+| 27/09/2026 | Refresh do Mercado descarta as páginas e refaz só a primeira                        | Atualizar N páginas seriam N requisições, o caminho mais curto para o rate limit                                                                |
+| 27/09/2026 | `rate-limit` deixou de ser retentado e ganhou mensagem própria                      | A cota é por minuto e o backoff para em 10s: insistir não recupera nada e consome a cota seguinte                                               |
+| 27/09/2026 | Favoritos buscados por id, e não filtrados da lista de mercado                      | Filtrar só encontrava o que já estava paginado: um favorito fora das páginas abertas desaparecia da aba                                         |
+| 28/09/2026 | Conversor e novo alerta compartilham cabeçalho, visor e teclado                     | São o mesmo gesto — escolher moeda e digitar valor — com destinos diferentes                                                                    |
+| 28/09/2026 | Teclado numérico próprio, e não o do sistema                                        | O visor formata o valor a cada dígito, sem campo de texto para o sistema editar                                                                 |
+| 28/09/2026 | Banner de offline passou a mostrar a idade do dado                                  | "Sem internet" não diz se o que está na tela é de agora ou de anteontem                                                                         |
+| 29/09/2026 | Alerta por variação de preço, e não por preço-alvo                                  | Acompanha o que o usuário quer saber ("subiu R$ 500") sem ele precisar consultar a cotação antes                                                |
+| 29/09/2026 | Store de alertas versionada, com migração que descarta os antigos                   | O mesmo campo passou a significar variação em vez de preço-alvo: reinterpretar dispararia alertas errados                                       |
+| 29/09/2026 | Disparo avisa por toast, não por notificação do sistema                             | Sem servidor não há como avisar com o app fechado, e o observador só roda com o app aberto                                                      |
+| 29/09/2026 | Toasts empilham até três, com fila para o excedente                                 | Uma rajada de disparos cobriria a tela; um aviso só, resumido, esconderia os demais                                                             |
+| 29/09/2026 | Revalidação ao entrar na tela com cache vencido, e `refetchOnWindowFocus` desligado | O critério é o tempo fora, não o foco: voltar do background num piscar de olhos não justifica refazer tudo                                      |
+| 30/09/2026 | Janelas de cache separadas por custo da requisição                                  | A lista de 250 atende Home e Mercado: com janela única, alternar as abas refazia a chamada mais cara do app                                     |
+| 30/09/2026 | Busca como modo da tela de Mercado, e não rota própria                              | A tab bar segue marcando o Mercado, como no design; uma rota em `(tabs)` tiraria o destaque da aba                                              |
+| 30/09/2026 | Resultado da busca por relevância, e não pela ordem da lista                        | Pela ordem de capitalização, "bit" devolvia o Bitcoin atrás de qualquer moeda com "bit" no meio do nome                                         |
+| 30/09/2026 | `/search` só quando o filtro local não acha nada                                    | A busca local é imediata e não gasta cota; a remota existe para a moeda fora das páginas carregadas                                             |
+| 30/09/2026 | Ordenação explícita desliga a paginação                                             | A página seguinte injetaria moedas no meio da lista ordenada, com o conteúdo pulando sob o dedo                                                 |
+| 30/09/2026 | Ordenação e aba ativa não persistidas                                               | São recorte de leitura; um critério restaurado abriria o app com a paginação desligada sem motivo visível                                       |
 
 ---
 
@@ -220,12 +220,12 @@ Dois defeitos visuais estão presentes e não têm ajuste por configuração. Am
 
 A aba de favoritos precisa continuar virtualizada, e a lib atual é uma `FlatList` por dentro — o requisito já está atendido. As alternativas avaliadas não atendem:
 
-| Lib | Virtualizada | Veredito |
-| --- | --- | --- |
-| `react-native-sortables` | Não | Melhor arrasto (chave por item, posição por `useAnimatedStyle`, sem remontagem), mas renderiza todos os itens |
-| `react-native-draggable-flatlist` | Sim | Último publish em maio/2025, anterior ao Reanimated 4 |
-| `react-native-draglist` | Sim | Sem Reanimated; o próprio README declara que não anima com a mesma suavidade |
-| `react-native-reanimated-dnd` | Não | Usa um hash dos dados como `key` do componente inteiro: toda reordenação remonta a lista completa |
+| Lib                               | Virtualizada | Veredito                                                                                                      |
+| --------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------- |
+| `react-native-sortables`          | Não          | Melhor arrasto (chave por item, posição por `useAnimatedStyle`, sem remontagem), mas renderiza todos os itens |
+| `react-native-draggable-flatlist` | Sim          | Último publish em maio/2025, anterior ao Reanimated 4                                                         |
+| `react-native-draglist`           | Sim          | Sem Reanimated; o próprio README declara que não anima com a mesma suavidade                                  |
+| `react-native-reanimated-dnd`     | Não          | Usa um hash dos dados como `key` do componente inteiro: toda reordenação remonta a lista completa             |
 
 Não existe biblioteca de reorder para FlashList. A v2 recicla views, e uma camada de arrasto exige identidade estável de célula — que é exatamente o que a reciclagem não oferece.
 

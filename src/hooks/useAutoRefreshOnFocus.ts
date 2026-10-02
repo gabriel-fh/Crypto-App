@@ -1,5 +1,5 @@
-import { useIsFocused } from "expo-router";
 import { useEffect, useRef } from "react";
+import { useIsFocused } from "expo-router";
 
 type AutoRefreshOnFocus = {
   refresh: () => void;

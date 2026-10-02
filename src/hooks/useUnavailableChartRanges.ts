@@ -1,8 +1,8 @@
+import { useQueries } from "@tanstack/react-query";
 import { CHART_RANGES, CHART_RANGE_DAYS } from "@/constants/chart";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { coinChartByIdQuery } from "@/service/queries/coins.queries";
 import type { ChartRange } from "@/types/coin";
-import { useQueries } from "@tanstack/react-query";
 
 const CHART_DAYS = [...new Set(CHART_RANGES.map((range) => CHART_RANGE_DAYS[range.key]))];
 

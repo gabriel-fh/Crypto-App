@@ -1,11 +1,11 @@
-import Feather from "@expo/vector-icons/Feather";
+import { useSyncExternalStore } from "react";
 import { Pressable, Text, View } from "react-native";
+import Feather from "@expo/vector-icons/Feather";
 import { Image } from "expo-image";
 import { cssInterop } from "nativewind";
 import Animated, { FadeInUp, FadeOutUp, LinearTransition } from "react-native-reanimated";
 import { colors } from "@/theme/colors";
 import { getToasts, hideToast, subscribeToToast, type Toast as ToastData } from "@/utils/toast";
-import { useSyncExternalStore } from "react";
 
 cssInterop(Image, { className: "style" });
 
@@ -25,7 +25,12 @@ const ToastCard = ({ toast }: { toast: ToastData }) => (
       className="flex-row items-center gap-2.5 rounded-xl bg-brand-dark px-4 py-3"
     >
       {toast.image ? (
-        <Image source={{ uri: toast.image }} className="h-7 w-7 rounded-full" contentFit="contain" cachePolicy="memory-disk" />
+        <Image
+          source={{ uri: toast.image }}
+          className="h-7 w-7 rounded-full"
+          contentFit="contain"
+          cachePolicy="memory-disk"
+        />
       ) : toast.icon ? (
         <Feather name={toast.icon} size={20} color={colors.surface} />
       ) : null}

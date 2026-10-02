@@ -1,8 +1,8 @@
+import { Text as SkiaText, type SkFont } from "@shopify/react-native-skia";
 import { colors } from "@/theme/colors";
 import { formatCurrency } from "@/utils/format";
 import { clamp } from "@/utils/math";
 import { measureTextWidth } from "@/utils/skia";
-import { Text as SkiaText, type SkFont } from "@shopify/react-native-skia";
 import type { ChartBounds, PointsArray } from "victory-native";
 
 export const EXTREME_LABEL_FONT_SIZE = 12;

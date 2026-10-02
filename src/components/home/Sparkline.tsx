@@ -1,7 +1,7 @@
 import { memo, useMemo } from "react";
-import Svg, { Path } from "react-native-svg";
 import { scaleLinear } from "d3-scale";
 import { line, curveMonotoneX } from "d3-shape";
+import Svg, { Path } from "react-native-svg";
 
 type Props = { data: number[]; color: string; width?: number; height?: number };
 
@@ -23,12 +23,7 @@ function SparklineBase({ data, color, width = 64, height = 28 }: Props) {
   }, [data, width, height]);
 
   return (
-    <Svg
-      width={width}
-      height={height}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    >
+    <Svg width={width} height={height} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {path && <Path d={path} stroke={color} strokeWidth={1.5} fill="none" />}
     </Svg>
   );

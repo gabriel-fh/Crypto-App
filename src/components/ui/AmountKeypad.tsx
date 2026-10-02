@@ -1,5 +1,5 @@
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { Pressable, Text, View } from "react-native";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { BACKSPACE_KEY, CLEAR_KEY, KEY_ROWS, type KeypadKey } from "@/constants/keypad";
 import { colors } from "@/theme/colors";
 import { keyPressHaptic } from "@/utils/haptics";

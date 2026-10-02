@@ -1,5 +1,5 @@
-import { useCoinChart } from "@/hooks/useCoinChart";
 import { CURRENCY } from "@/constants/api";
+import { useCoinChart } from "@/hooks/useCoinChart";
 import type { ChartRange, CoinDetailsResponse } from "@/types/coin";
 
 type PriceChange = {

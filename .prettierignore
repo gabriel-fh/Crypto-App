@@ -1,0 +1,8 @@
+node_modules/
+.expo/
+dist/
+android/
+ios/
+package-lock.json
+# metadados gerados pelo gerador de icone do Expo
+assets/

@@ -14,4 +14,4 @@ export const useGlobalMarket = () => {
     refetch,
     updatedAt: dataUpdatedAt,
   };
-}
+};

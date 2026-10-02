@@ -1,10 +1,10 @@
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { Text, TouchableOpacity, View } from "react-native";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { Image } from "expo-image";
 import { cssInterop } from "nativewind";
 import { colors } from "@/theme/colors";
-import { formatCurrency } from "@/utils/format";
 import type { Coin } from "@/types/coin";
+import { formatCurrency } from "@/utils/format";
 
 cssInterop(Image, { className: "style" });
 

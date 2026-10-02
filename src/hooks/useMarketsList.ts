@@ -1,10 +1,10 @@
+import { useCallback, useMemo } from "react";
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { LOCALE } from "@/constants/locale";
 import { coinsMarketsInfiniteQuery } from "@/service/queries/coins.queries";
 import type { Coin } from "@/types/coin";
 import type { MarketSort, MarketTab } from "@/types/market";
-import { LOCALE } from "@/constants/locale";
 import { resolveQueryState } from "@/utils/queryState";
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { useCallback, useMemo } from "react";
 
 const change = (coin: Coin) => coin.price_change_percentage_24h ?? 0;
 

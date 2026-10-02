@@ -1,6 +1,6 @@
+import { ColorValue, View } from "react-native";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { Tabs } from "expo-router";
-import { ColorValue, View } from "react-native";
 import { colors } from "@/theme/colors";
 import { tabPressHaptic } from "@/utils/haptics";
 
@@ -19,7 +19,7 @@ const CurrencyIcon = ({ color, size }: { color: ColorValue; size: number }) => {
       <MaterialCommunityIcons name="currency-usd" size={size * 0.75} color={color} />
     </View>
   );
-}
+};
 
 export default function TabLayout() {
   return (
@@ -50,9 +50,7 @@ export default function TabLayout() {
         name="market"
         options={{
           title: "Mercado",
-          tabBarIcon: ({ color, size }) => (
-            <MaterialCommunityIcons name="chart-line" size={size} color={color} />
-          ),
+          tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="chart-line" size={size} color={color} />,
         }}
       />
       <Tabs.Screen
@@ -67,9 +65,7 @@ export default function TabLayout() {
         name="alerts"
         options={{
           title: "Alertas",
-          tabBarIcon: ({ color, size }) => (
-            <MaterialCommunityIcons name="bell-outline" size={size} color={color} />
-          ),
+          tabBarIcon: ({ color, size }) => <MaterialCommunityIcons name="bell-outline" size={size} color={color} />,
         }}
       />
     </Tabs>

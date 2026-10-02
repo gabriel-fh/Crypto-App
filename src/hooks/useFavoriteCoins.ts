@@ -1,9 +1,9 @@
+import { useCallback, useMemo } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { coinsMarketsInfiniteQuery, favoriteCoinsQuery } from "@/service/queries/coins.queries";
 import { useFavoriteIds } from "@/store/favorites.store";
 import type { Coin } from "@/types/coin";
 import { resolveQueryState } from "@/utils/queryState";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useMemo } from "react";
 import { useIsRefetching } from "./useIsRefetching";
 
 export const useFavoriteCoins = () => {

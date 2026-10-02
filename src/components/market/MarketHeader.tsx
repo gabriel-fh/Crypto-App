@@ -16,7 +16,9 @@ const MarketHeader = ({ onSearchPress }: MarketHeaderProps) => {
   const formatted = change != null ? `${isUp ? "+" : "-"}${Math.abs(change).toFixed(2)}%` : "";
   const headerLabel = isLoading
     ? "Carregando mercado"
-    : [label, change != null ? `${Math.abs(change).toFixed(2)}% nas últimas 24 horas` : null].filter(Boolean).join(", ");
+    : [label, change != null ? `${Math.abs(change).toFixed(2)}% nas últimas 24 horas` : null]
+        .filter(Boolean)
+        .join(", ");
 
   return (
     <View className="flex-row items-center justify-between bg-background px-4 pb-1 pt-4">
@@ -41,7 +43,13 @@ const MarketHeader = ({ onSearchPress }: MarketHeaderProps) => {
         </Text>
       </View>
 
-      <TouchableOpacity onPress={onSearchPress} activeOpacity={0.7} hitSlop={12} accessibilityRole="button" accessibilityLabel="Buscar moedas">
+      <TouchableOpacity
+        onPress={onSearchPress}
+        activeOpacity={0.7}
+        hitSlop={12}
+        accessibilityRole="button"
+        accessibilityLabel="Buscar moedas"
+      >
         <Feather name="search" size={24} color={colors.ink.muted} />
       </TouchableOpacity>
     </View>

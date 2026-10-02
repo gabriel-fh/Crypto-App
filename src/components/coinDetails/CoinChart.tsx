@@ -1,18 +1,18 @@
+import { useMemo } from "react";
+import { ActivityIndicator, useWindowDimensions, View } from "react-native";
+import { Shadow } from "@shopify/react-native-skia";
+import { CartesianChart, Line } from "victory-native";
 import ChartBaseline, { BASELINE_TICK_LENGTH } from "@/components/coinDetails/ChartBaseline";
 import ChartExtremeLabels, { EXTREME_LABEL_SPACE } from "@/components/coinDetails/ChartExtremeLabels";
 import { createXAxisLabelRenderer } from "@/components/coinDetails/chartXAxisLabelRenderer";
 import { QueryStateMessage } from "@/components/ui/StateMessage";
+import { CHART_RANGE_DAYS } from "@/constants/chart";
 import { useChartFonts } from "@/hooks/useChartFonts";
 import { useCoinChart } from "@/hooks/useCoinChart";
 import { colors } from "@/theme/colors";
-import { CHART_RANGE_DAYS } from "@/constants/chart";
 import type { ChartRange } from "@/types/coin";
 import { downsampleChartPoints } from "@/utils/downsample";
 import { formatChartTick, formatCurrency } from "@/utils/format";
-import { Shadow } from "@shopify/react-native-skia";
-import { useMemo } from "react";
-import { ActivityIndicator, useWindowDimensions, View } from "react-native";
-import { CartesianChart, Line } from "victory-native";
 
 const CHART_HEIGHT = 460;
 const LINE_WIDTH = 1.5;
@@ -91,9 +91,7 @@ const CoinChart = ({ id, range, rangeLabel }: CoinChartProps) => {
               labelFont={tickFont}
               formatLabel={formatTick}
             />
-            {labelFont ? (
-              <ChartExtremeLabels points={points.price} chartBounds={chartBounds} font={labelFont} />
-            ) : null}
+            {labelFont ? <ChartExtremeLabels points={points.price} chartBounds={chartBounds} font={labelFont} /> : null}
           </>
         )}
       >

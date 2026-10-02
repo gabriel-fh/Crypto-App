@@ -49,7 +49,7 @@ const MarketTabs = ({ value, onChange, action }: MarketTabsProps) => {
 
   return (
     <View className="mx-4 border-b border-outline">
-      <Text className="font-semibold text-2xl text-ink my-3" numberOfLines={1} accessibilityRole="header">
+      <Text className="my-3 font-semibold text-2xl text-ink" numberOfLines={1} accessibilityRole="header">
         Moedas
       </Text>
       <View className="flex-row items-end justify-between">

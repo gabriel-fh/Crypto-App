@@ -1,3 +1,6 @@
+import { useCallback, useMemo } from "react";
+import { ActivityIndicator, useWindowDimensions, View } from "react-native";
+import { CartesianChart, Line } from "victory-native";
 import ChartBaseline, { BASELINE_TICK_LENGTH } from "@/components/coinDetails/ChartBaseline";
 import { createXAxisLabelRenderer } from "@/components/coinDetails/chartXAxisLabelRenderer";
 import { QueryStateMessage } from "@/components/ui/StateMessage";
@@ -8,9 +11,6 @@ import { colors } from "@/theme/colors";
 import type { ChartRange } from "@/types/coin";
 import { buildCompareSeries } from "@/utils/compareSeries";
 import { formatChartTick, formatSignedPercent } from "@/utils/format";
-import { useCallback, useMemo } from "react";
-import { ActivityIndicator, useWindowDimensions, View } from "react-native";
-import { CartesianChart, Line } from "victory-native";
 
 const CHART_HEIGHT = 460;
 const LINE_WIDTH = 1.5;

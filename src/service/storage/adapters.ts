@@ -1,6 +1,6 @@
+import { cacheStorage, userStorage } from "./mmkv";
 import type { AsyncStorage } from "@tanstack/react-query-persist-client";
 import type { StateStorage } from "zustand/middleware";
-import { cacheStorage, userStorage } from "./mmkv";
 
 export const cacheQueryStorage: AsyncStorage<string> = {
   getItem: (key) => cacheStorage.getString(key),

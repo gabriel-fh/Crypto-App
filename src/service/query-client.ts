@@ -1,14 +1,12 @@
+import { AppState, type AppStateStatus } from "react-native";
 import NetInfo from "@react-native-community/netinfo";
 import { QueryCache, QueryClient, focusManager, onlineManager } from "@tanstack/react-query";
-import { AppState, type AppStateStatus } from "react-native";
-import { isApiError } from "./api/errors";
-import { showToast } from "@/utils/toast";
-import { collapseMarketsToFirstPage } from "./queries/coins.queries";
 import { DATA_STALE_TIME } from "@/constants/api";
+import { showToast } from "@/utils/toast";
+import { isApiError } from "./api/errors";
+import { collapseMarketsToFirstPage } from "./queries/coins.queries";
 
-onlineManager.setEventListener((setOnline) =>
-  NetInfo.addEventListener((state) => setOnline(!!state.isConnected)),
-);
+onlineManager.setEventListener((setOnline) => NetInfo.addEventListener((state) => setOnline(!!state.isConnected)));
 
 const queryCache = new QueryCache({
   onError: (error, query) => {

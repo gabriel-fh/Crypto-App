@@ -1,7 +1,7 @@
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { Text, TouchableOpacity, View } from "react-native";
-import { colors } from "@/theme/colors";
+import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useGoBack } from "@/hooks/useGoBack";
+import { colors } from "@/theme/colors";
 
 type ConverterHeaderProps = {
   symbol: string;

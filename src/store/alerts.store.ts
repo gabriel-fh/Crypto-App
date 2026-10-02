@@ -45,8 +45,7 @@ export const useAlertsStore = create<AlertsState>()(
       version: 3,
       // Até a v2 o valor digitado era um preço-alvo; a partir da v3 é uma variação, e os antigos
       // guardam um número que hoje significa outra coisa.
-      migrate: (state, version) =>
-        version < 3 ? { alerts: [] } : (state as { alerts: PriceAlert[] }),
+      migrate: (state, version) => (version < 3 ? { alerts: [] } : (state as { alerts: PriceAlert[] })),
       partialize: ({ alerts }) => ({ alerts }),
     },
   ),

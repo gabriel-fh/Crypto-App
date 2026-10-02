@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
+import { Text } from "react-native";
 import Feather from "@expo/vector-icons/Feather";
 import Animated, { FadeInUp, FadeOutUp } from "react-native-reanimated";
-import { Text } from "react-native";
 import { useIsOnline } from "@/hooks/useIsOnline";
 import { useDataAge } from "@/store/dataAge.store";
 import { colors } from "@/theme/colors";

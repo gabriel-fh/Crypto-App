@@ -1,7 +1,7 @@
+import { useCallback } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { coinByIdQuery, coinChartByIdQuery } from "@/service/queries/coins.queries";
 import type { ChartDays } from "@/types/coin";
-import { useQueryClient } from "@tanstack/react-query";
-import { useCallback } from "react";
 import { useIsRefetching } from "./useIsRefetching";
 
 export const useCoinDetailsRefresh = (id: string, days: ChartDays) => {

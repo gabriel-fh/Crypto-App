@@ -1,18 +1,18 @@
 import { useCallback, useRef, useState } from "react";
 import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import AmountKeypad from "@/components/ui/AmountKeypad";
-import ConverterDisplay from "@/components/ui/ConverterDisplay";
-import ConverterHeader from "@/components/ui/ConverterHeader";
 import CoinPickerCard from "@/components/ui/CoinPickerCard";
 import CoinPickerSheet from "@/components/ui/CoinPickerSheet";
+import ConverterDisplay from "@/components/ui/ConverterDisplay";
+import ConverterHeader from "@/components/ui/ConverterHeader";
 import { QueryStateMessage } from "@/components/ui/StateMessage";
 import { useAmountInput } from "@/hooks/useAmountInput";
 import { useCoinQuote } from "@/hooks/useCoinQuote";
 import { useReportDataAge } from "@/hooks/useReportDataAge";
-import { formatCryptoAmount } from "@/utils/format";
 import type { Coin } from "@/types/coin";
+import { formatCryptoAmount } from "@/utils/format";
+import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 
 const DEFAULT_COIN_ID = "bitcoin";
 const DEFAULT_SYMBOL = "BTC";

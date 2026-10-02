@@ -1,6 +1,6 @@
-import { coinsMarketsInfiniteQuery, collapseMarketsToFirstPage } from "@/service/queries/coins.queries";
-import { onlineManager, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
+import { onlineManager, useQueryClient } from "@tanstack/react-query";
+import { coinsMarketsInfiniteQuery, collapseMarketsToFirstPage } from "@/service/queries/coins.queries";
 import { useIsRefetching } from "./useIsRefetching";
 
 export const useMarketsRefresh = () => {

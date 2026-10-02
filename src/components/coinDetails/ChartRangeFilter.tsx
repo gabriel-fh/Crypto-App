@@ -1,7 +1,7 @@
+import { Pressable, Text, View } from "react-native";
 import type { ChartRangeOption } from "@/constants/chart";
 import type { ChartRange } from "@/types/coin";
 import { tabPressHaptic } from "@/utils/haptics";
-import { Pressable, Text, View } from "react-native";
 
 type ChartRangeFilterProps = {
   value: ChartRange;

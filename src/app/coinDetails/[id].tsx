@@ -1,7 +1,10 @@
+import { useCallback, useRef, useState } from "react";
+import { ActivityIndicator, RefreshControl, ScrollView, View } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
+import ChartRangeFilter from "@/components/coinDetails/ChartRangeFilter";
 import CoinChart from "@/components/coinDetails/CoinChart";
 import CoinDetailsHeader from "@/components/coinDetails/CoinDetailsHeader";
 import CoinMarketStats from "@/components/coinDetails/CoinMarketStats";
-import ChartRangeFilter from "@/components/coinDetails/ChartRangeFilter";
 import CoinPriceSummary from "@/components/coinDetails/CoinPriceSummary";
 import CompareChart from "@/components/coinDetails/CompareChart";
 import CompareSummary from "@/components/coinDetails/CompareSummary";
@@ -9,24 +12,21 @@ import AlertsSection from "@/components/ui/AlertsSection";
 import Coincard from "@/components/ui/Coincard";
 import CoinPickerSheet from "@/components/ui/CoinPickerSheet";
 import { QueryStateMessage } from "@/components/ui/StateMessage";
+import { CURRENCY, DATA_STALE_TIME } from "@/constants/api";
+import { CHART_RANGES, CHART_RANGE_DAYS, DETAIL_CHART_RANGES } from "@/constants/chart";
+import { useAutoRefreshOnFocus } from "@/hooks/useAutoRefreshOnFocus";
 import { useCoinById } from "@/hooks/useCoinById";
 import { useCoinDetailsRefresh } from "@/hooks/useCoinDetailsRefresh";
-import { useAutoRefreshOnFocus } from "@/hooks/useAutoRefreshOnFocus";
 import { useIsOnline } from "@/hooks/useIsOnline";
-import { useReportDataAge } from "@/hooks/useReportDataAge";
 import { usePeriodPriceChange } from "@/hooks/usePeriodPriceChange";
+import { useReportDataAge } from "@/hooks/useReportDataAge";
 import { useUnavailableChartRanges } from "@/hooks/useUnavailableChartRanges";
 import { useCoinAlerts, useRemoveAlert } from "@/store/alerts.store";
 import { useIsFavorite, useToggleFavorite } from "@/store/favorites.store";
-import { CURRENCY, DATA_STALE_TIME } from "@/constants/api";
-import { CHART_RANGES, CHART_RANGE_DAYS, DETAIL_CHART_RANGES } from "@/constants/chart";
-import type { ChartRange, Coin } from "@/types/coin";
-import type { BottomSheetModal } from "@gorhom/bottom-sheet";
-import { router, useLocalSearchParams } from "expo-router";
-import { useCallback, useRef, useState } from "react";
-import { ActivityIndicator, RefreshControl, ScrollView, View } from "react-native";
 import { colors } from "@/theme/colors";
 import { refreshControlTheme } from "@/theme/refreshControl";
+import type { ChartRange, Coin } from "@/types/coin";
+import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 
 export { default as ErrorBoundary } from "@/components/ui/RouteErrorFallback";
 
@@ -91,10 +91,7 @@ export default function CoinDetails() {
   if (state !== "ok" || coin == null) {
     return (
       <View className="flex-1">
-        <CoinDetailsHeader
-          isFavorite={isFavorite}
-          onToggleFavorite={() => toggleFavorite(id)}
-        />
+        <CoinDetailsHeader isFavorite={isFavorite} onToggleFavorite={() => toggleFavorite(id)} />
         {state === "loading" ? (
           <View className="flex-1 items-center justify-center">
             <ActivityIndicator
@@ -189,13 +186,7 @@ export default function CoinDetails() {
         )}
       </ScrollView>
 
-      <CoinPickerSheet
-        ref={compareRef}
-        title="Comparar"
-        renderCoin={renderCompareCoin}
-        searchable
-        excludeId={id}
-      />
+      <CoinPickerSheet ref={compareRef} title="Comparar" renderCoin={renderCompareCoin} searchable excludeId={id} />
     </View>
   );
 }

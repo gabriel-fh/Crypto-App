@@ -1,6 +1,6 @@
-import { EXTREME_LABEL_FONT_SIZE } from "@/components/coinDetails/ChartExtremeLabels";
-import { useFont } from "@shopify/react-native-skia";
 import { useCallback, useEffect, useState } from "react";
+import { useFont } from "@shopify/react-native-skia";
+import { EXTREME_LABEL_FONT_SIZE } from "@/components/coinDetails/ChartExtremeLabels";
 
 export const TICK_FONT_SIZE = 10;
 

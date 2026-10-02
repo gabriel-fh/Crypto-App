@@ -1,12 +1,12 @@
-import { colors } from "@/theme/colors";
-import { formatCurrency, formatPercent } from "@/utils/format";
-import type { Coin } from "@/types/coin";
+import { memo, useCallback } from "react";
+import { Text, TouchableOpacity, View } from "react-native";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { Image } from "expo-image";
 import { cssInterop } from "nativewind";
-import { Text, TouchableOpacity, View } from "react-native";
+import { colors } from "@/theme/colors";
+import type { Coin } from "@/types/coin";
+import { formatCurrency, formatPercent } from "@/utils/format";
 import { Sparkline } from "../home/Sparkline";
-import { memo, useCallback } from "react";
 
 cssInterop(Image, { className: "style" });
 
@@ -35,7 +35,9 @@ const Coincard = ({
   }, [onPress, coin]);
 
   const changeLabel =
-    change === null ? "variação indisponível" : `${isUp ? "alta" : "queda"} de ${formatPercent(Math.abs(change))} em 24 horas`;
+    change === null
+      ? "variação indisponível"
+      : `${isUp ? "alta" : "queda"} de ${formatPercent(Math.abs(change))} em 24 horas`;
 
   const label = `${coin.name}, ${coin.symbol.toUpperCase()}, ${formatCurrency(coin.current_price)}, ${changeLabel}`;
 

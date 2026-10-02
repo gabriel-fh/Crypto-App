@@ -12,7 +12,6 @@ const toPercentChange = (points: ChartPoint[]) => {
   return points.map((point) => ((point.price - start) / start) * 100);
 };
 
-
 export const buildCompareSeries = (base: ChartPoint[], target: ChartPoint[], maxPoints: number): ComparePoint[] => {
   const count = Math.min(base.length, target.length, maxPoints);
   if (count < 2) return [];

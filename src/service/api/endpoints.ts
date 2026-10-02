@@ -1,6 +1,4 @@
 import { CURRENCY, MARKETS_PER_PAGE } from "@/constants/api";
-import { api } from "./client";
-import { ApiError } from "./errors";
 import type {
   ChartDays,
   Coin,
@@ -11,6 +9,8 @@ import type {
 } from "@/types/coin";
 import type { GlobalMarketData } from "@/types/market";
 import { toSparklineShape } from "@/utils/sparkline";
+import { api } from "./client";
+import { ApiError } from "./errors";
 
 type MarketsOrder = "market_cap_desc" | "market_cap_asc" | "volume_desc" | "volume_asc" | "id_asc" | "id_desc";
 
@@ -57,7 +57,6 @@ export const getCoinsMarkets = async ({
   });
   return response.data.map(toCoin);
 };
-
 
 // A /search devolve id, nome e rank, mas nenhum preço: o que sai daqui são os ids
 // para hidratar na /coins/markets. Moeda sem market_cap_rank não tem mercado listado

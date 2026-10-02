@@ -1,5 +1,5 @@
-import * as Haptics from "expo-haptics";
 import { Platform } from "react-native";
+import * as Haptics from "expo-haptics";
 
 function trigger(feedback: Promise<void>) {
   feedback.catch((error) => {

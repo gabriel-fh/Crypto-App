@@ -1,8 +1,8 @@
+import { useCallback } from "react";
+import { useReorderableDrag } from "react-native-reorderable-list";
 import Coincard from "@/components/ui/Coincard";
 import type { Coin } from "@/types/coin";
 import { dragStartHaptic } from "@/utils/haptics";
-import { useCallback } from "react";
-import { useReorderableDrag } from "react-native-reorderable-list";
 
 type DraggableCoincardProps = {
   coin: Coin;

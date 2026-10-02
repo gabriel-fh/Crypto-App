@@ -1,11 +1,11 @@
-import { colors } from "@/theme/colors";
-import { formatCompact, formatCompactCurrency } from "@/utils/format";
+import type { ReactNode } from "react";
+import { Text, View } from "react-native";
 import FontAwesome5 from "@expo/vector-icons/FontAwesome5";
 import Fontisto from "@expo/vector-icons/Fontisto";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
-import type { ReactNode } from "react";
-import { Text, View } from "react-native";
+import { colors } from "@/theme/colors";
+import { formatCompact, formatCompactCurrency } from "@/utils/format";
 
 export type MarketStats = {
   marketCap?: number | null;

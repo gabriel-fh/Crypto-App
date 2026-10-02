@@ -7,11 +7,8 @@ type Props = {
 };
 
 const ScreenHeader = ({ title, action }: Props) => {
-
   return (
-    <View
-      className="flex-row items-center justify-between bg-background px-4 pb-1 pt-4"
-    >
+    <View className="flex-row items-center justify-between bg-background px-4 pb-1 pt-4">
       <Text className="font-semibold text-2xl text-ink" accessibilityRole="header">
         {title}
       </Text>
@@ -19,6 +16,6 @@ const ScreenHeader = ({ title, action }: Props) => {
       {action}
     </View>
   );
-}
+};
 
 export default ScreenHeader;
