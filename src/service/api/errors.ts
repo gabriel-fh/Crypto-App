@@ -32,7 +32,3 @@ export class ApiError extends Error {
 export function isApiError(error: unknown): error is ApiError {
   return error instanceof ApiError;
 }
-
-export function getErrorMessage(error: unknown): string {
-  return isApiError(error) ? error.message : DEFAULT_MESSAGES.unknown;
-}
