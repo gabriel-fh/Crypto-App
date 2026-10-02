@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, ActivityIndicator, View } from "react-native";
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
-import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import FavoritesList from "@/components/market/FavoritesList";
 import MarketHeader from "@/components/market/MarketHeader";
@@ -10,19 +9,16 @@ import MarketTabs from "@/components/market/MarketTabs";
 import Coincard, { coinKeyExtractor } from "@/components/ui/Coincard";
 import SearchInput from "@/components/ui/SearchInput";
 import StateMessage, { QueryStateMessage } from "@/components/ui/StateMessage";
-import { DATA_STALE_TIME, MARKETS_STALE_TIME, MIN_SEARCH_TERM_LENGTH, SEARCH_DEBOUNCE } from "@/constants/api";
+import { DATA_STALE_TIME, MARKETS_STALE_TIME } from "@/constants/api";
 import { useAutoRefreshOnFocus } from "@/hooks/useAutoRefreshOnFocus";
-import { useBackHandler } from "@/hooks/useBackHandler";
-import { useCoinSearch } from "@/hooks/useCoinSearch";
-import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useFavoriteCoins } from "@/hooks/useFavoriteCoins";
 import { useGlobalMarket } from "@/hooks/useGetGlobalMarket";
-import { useIsOnline } from "@/hooks/useIsOnline";
+import { useMarketSearch } from "@/hooks/useMarketSearch";
 import { useMarketsList } from "@/hooks/useMarketsList";
 import { useMarketsRefresh } from "@/hooks/useMarketsRefresh";
 import { useReportDataAge } from "@/hooks/useReportDataAge";
+import { useSearchMode } from "@/hooks/useSearchMode";
 import { useTabPressScrollToTop } from "@/hooks/useTabPressScrollToTop";
-import { coinSearchQuery } from "@/service/queries/coins.queries";
 import { onMarketsCollapsed } from "@/service/query-client";
 import { colors } from "@/theme/colors";
 import type { Coin } from "@/types/coin";
@@ -31,21 +27,17 @@ import { oldestTimestamp } from "@/utils/dataAge";
 
 const contentContainerStyle = { paddingVertical: 16 };
 
-const NO_COINS: Coin[] = [];
-
 const ItemSeparator = () => <View className="h-3" />;
 
 export default function Market() {
   const [tab, setTab] = useState<MarketTab>("all");
   const [sort, setSort] = useState<MarketSort>("default");
-  const [isSearching, setIsSearching] = useState(false);
-  const [term, setTerm] = useState("");
+  const { isSearching, term, setTerm, openSearch, closeSearch, clearTerm } = useSearchMode();
 
   // A busca corre sobre a lista inteira, e não sobre o recorte da aba aberta.
   const activeTab = isSearching ? "all" : tab;
   const isFavorites = activeTab === "favorites";
 
-  const isOnline = useIsOnline();
   const market = useMarketsList(activeTab, sort);
   const marketRefresh = useMarketsRefresh();
   const favorites = useFavoriteCoins();
@@ -56,27 +48,10 @@ export default function Market() {
   const { refresh: refreshCoins, isRefreshing: isRefreshingCoins } = isFavorites ? favorites : marketRefresh;
   const { loadMore, isFetchingMore } = market;
 
-  const { term: searchTerm, results: localCoins } = useCoinSearch(coins, term, isSearching);
+  const { listCoins, hasTerm, isRemoteLoading, isEmptySearch } = useMarketSearch(coins, { isSearching, term });
 
   // Paginar com a lista reordenada injetaria moedas no meio do que já está na tela.
   const paginate = isSearching || sort !== "default" ? undefined : loadMore;
-
-  const debouncedTerm = useDebouncedValue(searchTerm, SEARCH_DEBOUNCE);
-  const hasTerm = searchTerm.length > 0;
-  const noLocalMatch = isSearching && hasTerm && localCoins.length === 0;
-
-  // O filtro local só enxerga as páginas já carregadas. Quando ele não acha nada, a /search
-  // alcança o catálogo inteiro e é o que faz uma moeda fora do top 250 aparecer com preço.
-  const canSearchRemotely = noLocalMatch && isOnline && searchTerm.length >= MIN_SEARCH_TERM_LENGTH;
-
-  const remoteSearch = useQuery({
-    ...coinSearchQuery(debouncedTerm),
-    enabled: canSearchRemotely && debouncedTerm === searchTerm,
-  });
-
-  const isRemoteLoading = canSearchRemotely && (debouncedTerm !== searchTerm || remoteSearch.isFetching);
-  const listCoins = noLocalMatch ? (remoteSearch.data ?? NO_COINS) : localCoins;
-  const isEmptySearch = noLocalMatch && !isRemoteLoading && listCoins.length === 0;
 
   const refresh = useCallback(() => {
     refreshCoins();
@@ -112,20 +87,9 @@ export default function Market() {
 
   const showAllCoins = useCallback(() => setTab("all"), []);
 
-  const openSearch = useCallback(() => setIsSearching(true), []);
-
-  const closeSearch = useCallback(() => {
-    setIsSearching(false);
-    setTerm("");
-  }, []);
-
-  const clearTerm = useCallback(() => setTerm(""), []);
-
   useEffect(() => {
     listRef.current?.scrollToTop({ animated: false });
   }, [activeTab, isSearching, term, sort]);
-
-  useBackHandler(isSearching, closeSearch);
 
   // O leitor de tela não tem como perceber a lista encolhendo, mas anunciar a cada
   // tecla atropelaria a digitação, o aviso sai quando o termo para de mudar
