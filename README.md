@@ -124,6 +124,10 @@ A busca é um modo da própria tela de Mercado, e não uma rota: o campo substit
 
 O filtro local só enxerga as páginas já carregadas. Quando ele não acha nada, a `/search` alcança o catálogo inteiro, em duas chamadas encadeadas: ela devolve id, nome e rank, mas nenhum preço, então os ids são hidratados na mesma `/coins/markets` que já servia os favoritos. A chamada só sai depois que a digitação para, a partir de duas letras e com rede, uma requisição por tecla estouraria a cota.
 
+### Abas de Alta e Baixa
+
+As abas Alta e Baixa, e o top 10 da tela de Início, são calculados sobre as 250 primeiras moedas por capitalização, e não sobre o catálogo inteiro. A API gratuita não ordena por variação (aceita apenas capitalização, volume e id), então o ranking é feito no cliente, sobre a primeira página. O recorte também tem um efeito desejável: sem ele, o topo das moedas em alta seria ocupado por microcaps com variação de milhares por cento, no lugar de moedas com mercado real.
+
 ### Ordenação da lista
 
 O critério de ordenação é um ícone na linha das abas, com um ponto que acende quando ele foge do padrão, e as opções num bottom sheet. "Padrão" é a ordem natural de cada aba (capitalização em Todas, variação em Alta e Baixa), e não um critério fixo: aplicar capitalização ao pé da letra na aba Alta tiraria o sentido dela. Nome, preço e variação são ordenados no cliente, porque a API só aceita capitalização, volume e id.
@@ -139,6 +143,8 @@ A série é reamostrada para cerca de um ponto a cada dois pixels de largura, pa
 ### Comparação
 
 A comparação acontece dentro do detalhamento, e não numa rota nova: o botão abre o mesmo bottom sheet de busca de moedas, e escolher a segunda moeda troca o conteúdo da tela. São duas moedas por vez, com a de origem já definida pela tela em que o usuário estava.
+
+A moeda de origem fica fora da lista do modal. Compará-la com ela mesma desenharia duas curvas idênticas, uma sobre a outra, com todas as market stats repetidas: um estado sem informação nenhuma, que não vale ocupar a tela.
 
 O gráfico sobreposto desenha **variação percentual desde o início do período**, e não preço. Em preço absoluto, uma moeda de centavos ao lado do Bitcoin viraria uma linha reta rente ao eixo, normalizar é o que torna as duas curvas comparáveis. As duas séries são reamostradas para o mesmo número de pontos, porque cada moeda volta da API com uma densidade diferente. As market stats reaproveitam o mesmo componente do detalhamento, com os valores das duas moedas na mesma linha.
 
@@ -203,6 +209,8 @@ O design usa Montserrat como fonte principal e Circular Std em alguns elementos.
 | 30/09/2026 | Ordenação explícita desliga a paginação                                             | A página seguinte injetaria moedas no meio da lista ordenada, com o conteúdo pulando sob o dedo                                                 |
 | 30/09/2026 | Ordenação e aba ativa não persistidas                                               | São recorte de leitura; um critério restaurado abriria o app com a paginação desligada sem motivo visível                                       |
 | 01/10/2026 | Gráfico comparativo em variação percentual, e não em preço                          | Em preço absoluto, uma moeda de centavos ao lado do Bitcoin vira uma linha reta rente ao eixo                                                   |
+| 01/10/2026 | Moeda de origem fica fora do modal de comparação                                    | Comparar uma moeda com ela mesma sobrepõe duas curvas idênticas e repete todas as stats                                                         |
+| 02/10/2026 | Alta, Baixa e Início calculados sobre as 250 primeiras moedas                       | A API gratuita não ordena por variação, e o recorte evita microcaps de milhares por cento no topo                                               |
 | 02/10/2026 | Nomes normalizados uma vez por lista, fora do React                                 | Renormalizar a cada tecla digitada, e a cada comparação da ordenação, travava a lista no Hermes                                                 |
 | 02/10/2026 | Só os preços da série do gráfico vão para o cache                                   | `market_caps` e `total_volumes` vêm do mesmo tamanho de `prices`, e nada no app os lê                                                           |
 | 02/10/2026 | Período de 15 dias adicionado ao filtro do gráfico                                  | O Figma não traz esse botão, mas o documento de escopo pede, e a API aceita `days=15`                                                           |
